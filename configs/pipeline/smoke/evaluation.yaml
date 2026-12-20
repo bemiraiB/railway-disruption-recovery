@@ -1,0 +1,15 @@
+# Smoke pipeline, stage 5: evaluate every method on 2 held-out smoke scenarios.
+scenario_config: ../../scenarios/smoke.yaml
+scenarios: {base_seed: 50, count: 2}
+budgets_seconds: [0.2]
+solver_seeds: [0]
+methods: [best_fixed, schedule, bandit, bandit_warm, learned]
+actions_file: ../../../results/smoke-pipeline/sweep/actions.json
+budget_table: ../../../results/smoke-pipeline/sweep/budget_table.json
+schedule: ../../../results/smoke-pipeline/schedule/schedule.json
+model_dir: ../../../results/smoke-pipeline/model
+epochs: 2
+bandit_epochs: 2
+oracle: true
+teacher: {scenarios: 1, budgets_seconds: [0.2], continuation_seeds: 2}
+workers: 1

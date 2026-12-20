@@ -1,0 +1,9 @@
+# Smoke pipeline, stage 2: rollout labels (2 epochs, 2 continuation seeds).
+scenario_config: ../../scenarios/smoke.yaml
+scenarios: {base_seed: 1, count: 2}
+budgets_seconds: [0.2]
+epochs: 2
+actions_file: ../../../results/smoke-pipeline/sweep/actions.json
+continuation_seeds: 2
+follow_teacher_probability: 0.7
+workers: 1

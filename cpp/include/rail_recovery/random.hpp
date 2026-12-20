@@ -3,6 +3,19 @@
 // std::mt19937_64 produces the same sequence on every platform, but the standard
 // distributions and std::shuffle do not. These helpers keep runs reproducible
 // across compilers for a given seed.
+//
+// Purpose:
+//   Give reproducible random numbers on every compiler for a given seed.
+//
+// Inputs:
+//   A 64-bit seed.
+//
+// Outputs:
+//   Uniform integers and reals, and in-place shuffles.
+//
+// Example:
+//   Random random(7);
+//   random.shuffle(order);
 
 #pragma once
 

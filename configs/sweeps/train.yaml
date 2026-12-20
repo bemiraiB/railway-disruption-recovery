@@ -1,0 +1,20 @@
+# Training sweep: every candidate action as a fixed setting on the 60 training scenarios.
+# Produces budget_table.json (best fixed action per budget) and actions.json (action space,
+# base actions, bandit priors) for the label, schedule and evaluation stages.
+#   rail-recovery sweep --config configs/sweeps/train.yaml --output results/train-sweep --workers 6
+
+scenario_config: ../scenarios/baseline.yaml
+
+scenarios:
+  count: 60
+  base_seed: 2000         # training split: seeds 2000-2059
+  max_seed_attempts: 5
+
+policy:
+  group_sizes: [2, 4, 8, 16, 32]
+  neighbourhood: delay_based
+  replan_orders: [random]   # add orders here only if Gate 1 says they matter
+
+time_budgets_seconds: [1, 5, 10, 30, 60]
+solver_seed: 0
+workers: 6

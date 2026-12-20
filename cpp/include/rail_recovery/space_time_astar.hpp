@@ -1,5 +1,19 @@
 // Single-train planner: A* over (state, time) that avoids the reserved trajectories
 // of all other trains.
+//
+// Purpose:
+//   Declare the single-train space-time A* search and its request type.
+//
+// Inputs:
+//   A SearchRequest.
+//
+// Outputs:
+//   The earliest-arrival Path, or std::nullopt.
+//
+// Example:
+//   SearchRequest request;
+//   request.target_cell = 5;
+//   auto path = find_path(graph, reservations, request);
 
 #pragma once
 

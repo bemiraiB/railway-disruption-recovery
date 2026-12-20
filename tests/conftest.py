@@ -18,6 +18,6 @@ def _quiet_flatland_generator_warnings():
 @pytest.fixture(scope="session")
 def smoke_scenario_config():
     pytest.importorskip("flatland")
-    from rail_recovery.env.scenarios import load_scenario_config
+    from rail_recovery.adapters.flatland.scenarios import load_scenario_config
 
     return load_scenario_config(CONFIGS / "scenarios" / "smoke.yaml")

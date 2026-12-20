@@ -1,0 +1,17 @@
+# Held-out evaluation on the 50 test scenarios (seeds 3000-3049), 3 solver seeds.
+#   rail-recovery evaluate --config configs/evaluation/test.yaml --output results/evaluation
+
+scenario_config: ../scenarios/baseline.yaml
+scenarios: {base_seed: 3000, count: 50}
+budgets_seconds: [1, 5, 10, 30, 60]
+solver_seeds: [0, 1, 2]
+methods: [best_fixed, schedule, bandit, bandit_warm, learned]
+actions_file: ../../results/train-sweep/actions.json
+budget_table: ../../results/train-sweep/budget_table.json
+schedule: ../../results/schedule/schedule.json
+model_dir: ../../models/controller-v1
+epochs: 8
+bandit_epochs: 16
+oracle: true                   # per-action grid, single seed, for the hindsight oracle
+teacher: {scenarios: 10, budgets_seconds: [1, 5, 10], continuation_seeds: 3}
+workers: 6

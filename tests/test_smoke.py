@@ -1,15 +1,30 @@
-"""Smoke tests: the package and its subpackages import, and the simulator runs if installed."""
+"""Smoke tests: the package and its subpackages import, and the simulator runs if installed.
+
+Purpose:
+    Check that the package and every subpackage import, and that Flatland
+    runs if installed.
+
+Inputs:
+    The installed package.
+
+Outputs:
+    Test pass or fail.
+
+Example:
+    pytest tests/test_smoke.py
+"""
 
 import importlib
 
 import pytest
 
 SUBPACKAGES = [
-    "rail_recovery.env",
-    "rail_recovery.solver",
-    "rail_recovery.controller",
-    "rail_recovery.baselines",
-    "rail_recovery.evaluation",
+    "rail_recovery.core",
+    "rail_recovery.core.policies",
+    "rail_recovery.core.model",
+    "rail_recovery.adapters.lns",
+    "rail_recovery.adapters.flatland",
+    "rail_recovery.experiments.sweep",
 ]
 
 

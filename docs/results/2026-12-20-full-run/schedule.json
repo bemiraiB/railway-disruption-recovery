@@ -1,0 +1,55 @@
+{
+  "schema_version": 1,
+  "schedules": {
+    "1": [
+      "g8-random",
+      "g8-random",
+      "g16-random",
+      "g4-random",
+      "g16-random",
+      "g2-random",
+      "g16-random",
+      "g16-random"
+    ],
+    "5": [
+      "g8-random",
+      "g16-random",
+      "g16-random",
+      "g16-random",
+      "g2-random",
+      "g16-random",
+      "g16-random",
+      "g16-random"
+    ],
+    "10": [
+      "g32-random",
+      "g8-random",
+      "g16-random",
+      "g2-random",
+      "g16-random",
+      "g2-random",
+      "g16-random",
+      "g16-random"
+    ],
+    "30": [
+      "g8-random",
+      "g16-random",
+      "g16-random",
+      "g16-random",
+      "g16-random",
+      "g4-random",
+      "g16-random",
+      "g16-random"
+    ],
+    "60": [
+      "g16-random",
+      "g32-random",
+      "g16-random",
+      "g16-random",
+      "g4-random",
+      "g16-random",
+      "g4-random",
+      "g16-random"
+    ]
+  }
+}

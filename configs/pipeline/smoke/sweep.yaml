@@ -1,0 +1,10 @@
+# Smoke pipeline, stage 1: fixed-action sweep on 2 small scenarios.
+scenario_config: ../../scenarios/smoke.yaml
+scenarios: {count: 2, base_seed: 1, max_seed_attempts: 5}
+policy:
+  group_sizes: [2, 4]
+  neighbourhood: delay_based
+  replan_orders: [random]
+time_budgets_seconds: [0.2]
+solver_seed: 0
+workers: 1

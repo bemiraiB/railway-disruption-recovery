@@ -1,3 +1,19 @@
+// rail_graph.cpp
+//
+// Purpose:
+//   Implement RailGraph: decode Flatland bitmasks into successor lists and run backward
+//   breadth-first search for distances.
+//
+// Inputs:
+//   Grid size and transition bitmasks (see rail_graph.hpp).
+//
+// Outputs:
+//   The successor table and distance vectors.
+//
+// Example:
+//   RailGraph graph(height, width, masks);
+//   int h = graph.distances_to(target)[state];
+
 #include "rail_recovery/rail_graph.hpp"
 
 #include <deque>

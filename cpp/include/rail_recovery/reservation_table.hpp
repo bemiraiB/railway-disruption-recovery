@@ -3,6 +3,21 @@
 // Flatland forbids two trains in one cell at the same time and two trains
 // swapping cells in one step. A train may enter a cell that another train
 // leaves in the same step, so following is allowed.
+//
+// Purpose:
+//   Track which train occupies each cell at each time, so single-train searches avoid
+//   conflicts.
+//
+// Inputs:
+//   Train indices and their Paths.
+//
+// Outputs:
+//   Occupancy and conflict queries.
+//
+// Example:
+//   ReservationTable table(num_cells);
+//   table.add_path(0, path);
+//   bool ok = table.is_move_free(from, to, time, /*agent=*/1);
 
 #pragma once
 

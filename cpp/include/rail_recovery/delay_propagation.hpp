@@ -9,6 +9,18 @@
 // plan did not have it there any earlier. Because the previous plan
 // was conflict-free, the result is conflict-free and deadlock-free; it only
 // adds delay.
+//
+// Purpose:
+//   Declare delay propagation, the always-feasible first repair after a disruption.
+//
+// Inputs:
+//   The rail graph, agents with reference paths, the current time and a time guard.
+//
+// Outputs:
+//   One Path per agent, or std::nullopt with an error.
+//
+// Example:
+//   auto paths = propagate_delays(graph, agents, now, max_time, &error);
 
 #pragma once
 

@@ -19,3 +19,16 @@ repos:
       - id: ruff-check
         args: ["--fix"]
       - id: ruff-format
+
+  - repo: local
+    hooks:
+      - id: check-file-length
+        name: no file over 300 lines
+        entry: python tools/check_file_length.py
+        language: system
+        types: [text]
+      - id: check-headers
+        name: Purpose/Inputs/Outputs/Example headers
+        entry: python tools/check_headers.py
+        language: system
+        types_or: [python, c++]

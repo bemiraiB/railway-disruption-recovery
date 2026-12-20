@@ -1,0 +1,8 @@
+# Smoke pipeline, stage 4: open-loop schedule fit (2 epochs, 1 sweep).
+scenario_config: ../../scenarios/smoke.yaml
+scenarios: {base_seed: 1, count: 2}
+budgets_seconds: [0.2]
+actions_file: ../../../results/smoke-pipeline/sweep/actions.json
+epochs: 2
+sweeps: 1
+workers: 1

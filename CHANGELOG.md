@@ -6,8 +6,27 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 
 ## [Unreleased]
 
+## [controller-v0.1.0] - 2026-12-20
+
+First complete version of the controller, evaluated in one full run on 50 unseen
+scenarios (`docs/results/2026-12-20-full-run/`). The learned controller does not yet beat
+the best fixed setting at short budgets (-1.25 %, 95 % lower bound -3.46 %); the oracle
+shows about 4 % headroom.
+
 ### Added
 
+- Budget-conditioned controller and its pipeline: step-wise C++ `LnsSession`, the episode loop,
+  12 observation features, fixed, budget-table, schedule, Thompson-bandit and learned
+  controllers, rollout labels with a DAgger round, model training, gates and a held-out
+  evaluation with bootstrap bounds and Holm-corrected tests (`rail-recovery` command).
+- Package restructured into `core`, `adapters` and `experiments` layers, with a test that
+  enforces the layering.
+- Guardrails in CI: no file over 300 lines, a Purpose/Inputs/Outputs/Example header in every
+  file, and `mypy --strict`.
+- Documentation site (MkDocs Material, Diataxis, C4 diagrams), optional MLflow run tracking,
+  cloud scripts and a Terraform stack for a self-deleting training VM.
+- Results page of the first full run, with checksums of every artifact; the full
+  artifact archive is attached to the `controller-v0.1.0` release.
 - Design of the budget-conditioned search controller (`docs/design/`), reviewed with the Elephant-Goldfish protocol (`docs/design/reviews/`), and architecture decision records 0001-0009 (`docs/adr/`).
 
 ## [0.1.0] - 2026-12-19

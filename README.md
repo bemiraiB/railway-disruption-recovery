@@ -58,7 +58,9 @@ The **baseline test bench** is in place:
 - **Anytime curves.** Every run logs total delay against computation time.
 - **Sweep.** One command sweeps repair-group sizes and time budgets over many scenarios and writes a results table (CSV) and a figure.
 
-Every repaired plan can be checked by running it in Flatland, and the tests do so: the trains follow it exactly. The learned controller is not implemented yet. See [`docs/test_bench.md`](docs/test_bench.md) for how the bench works.
+Every repaired plan can be checked by running it in Flatland, and the tests do so: the trains follow it exactly. The budget-conditioned controller and its training pipeline are on the `controller_0.1` branch (release `controller-v0.1.0`). See [`docs/explanation/test-bench.md`](docs/explanation/test-bench.md) for how the bench works.
+
+**Documentation site:** https://bemiraib.github.io/railway-disruption-recovery/
 
 ## Roadmap
 

@@ -1,0 +1,18 @@
+# Gates 0 and 1 on development scenarios (seeds 1000-1019).
+# Gate 0: noise floor of g8 and g16 over 3 seeds. Gate 1: does the replanning order matter?
+#   rail-recovery gates --config configs/gates/dev.yaml --output results/gates
+
+scenario_config: ../scenarios/baseline.yaml
+scenarios: {base_seed: 1000, count: 20}
+budgets_seconds: [1, 5, 10]
+solver_seeds: [0, 1, 2]
+actions:
+  - g8-random
+  - g8-most_delayed_first
+  - g8-shortest_route_first
+  - g8-longest_route_first
+  - g16-random
+  - g16-most_delayed_first
+  - g16-shortest_route_first
+  - g16-longest_route_first
+workers: 6

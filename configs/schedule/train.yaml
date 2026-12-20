@@ -1,0 +1,11 @@
+# Fit the open-loop schedule baseline on 15 training scenarios.
+#   rail-recovery fit-schedule --config configs/schedule/train.yaml --output results/schedule
+
+scenario_config: ../scenarios/baseline.yaml
+scenarios: {base_seed: 2000, count: 15}
+budgets_seconds: [1, 5, 10, 30, 60]
+actions_file: ../../results/train-sweep/actions.json
+epochs: 8
+sweeps: 2
+solver_seed: 0
+workers: 6

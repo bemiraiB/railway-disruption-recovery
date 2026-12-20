@@ -1,3 +1,20 @@
+// reservation_table.cpp
+//
+// Purpose:
+//   Implement the space-time reservation table: add and remove train paths and answer vertex
+//   and swap conflict queries.
+//
+// Inputs:
+//   Train indices and their Paths.
+//
+// Outputs:
+//   Occupancy answers for the single-train search.
+//
+// Example:
+//   ReservationTable table(num_cells);
+//   table.add_path(0, path);
+//   bool free = table.is_cell_free(cell, time, /*agent=*/1);
+
 #include "rail_recovery/reservation_table.hpp"
 
 #include <stdexcept>

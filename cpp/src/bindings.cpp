@@ -1,4 +1,22 @@
-// Python bindings for the rail_recovery C++ core.
+// Python bindings for the rail_recovery C++ core (module rail_recovery._lns_core).
+//
+// Purpose:
+//   Expose the rail graph, the value types, the one-shot RepairSolver and the
+//   step-wise LnsSession to Python with pybind11.
+//
+// Inputs:
+//   Python objects: numpy transition masks, AgentSpec lists, settings and
+//   segment requests.
+//
+// Outputs:
+//   Python classes and enums mirroring the C++ API; long-running calls
+//   release the GIL so worker threads can run in parallel.
+//
+// Example:
+//   >>> from rail_recovery import _lns_core
+//   >>> session = _lns_core.LnsSession(graph, agents, 0, 200, 7)
+//   >>> session.initialize(_lns_core.InitialSolution.DELAY_PROPAGATION, 2000000)
+//   >>> result = session.run(_lns_core.SegmentRequest())
 
 #include <pybind11/numpy.h>
 #include <pybind11/pybind11.h>
@@ -9,6 +27,7 @@
 #include <string>
 #include <vector>
 
+#include "rail_recovery/lns_session.hpp"
 #include "rail_recovery/rail_graph.hpp"
 #include "rail_recovery/repair_solver.hpp"
 #include "rail_recovery/types.hpp"
@@ -53,7 +72,8 @@ PYBIND11_MODULE(_lns_core, m) {
       .value("RANDOM", ReplanOrder::kRandom)
       .value("MOST_DELAYED_FIRST", ReplanOrder::kMostDelayedFirst)
       .value("SHORTEST_ROUTE_FIRST", ReplanOrder::kShortestRouteFirst)
-      .value("AGENT_ID", ReplanOrder::kAgentId);
+      .value("AGENT_ID", ReplanOrder::kAgentId)
+      .value("LONGEST_ROUTE_FIRST", ReplanOrder::kLongestRouteFirst);
 
   py::class_<RailGraph, std::shared_ptr<RailGraph>>(m, "RailGraph")
       .def(py::init(&make_graph), py::arg("height"), py::arg("width"), py::arg("transitions"),
@@ -121,6 +141,52 @@ PYBIND11_MODULE(_lns_core, m) {
       .def_readonly("sum_of_costs", &SolveResult::sum_of_costs)
       .def_readonly("paths", &SolveResult::paths)
       .def_readonly("free_flow_arrivals", &SolveResult::free_flow_arrivals);
+
+  py::class_<SegmentRequest>(m, "SegmentRequest")
+      .def(py::init<>())
+      .def_readwrite("group_size", &SegmentRequest::group_size)
+      .def_readwrite("neighbourhood", &SegmentRequest::neighbourhood)
+      .def_readwrite("order", &SegmentRequest::order)
+      .def_readwrite("max_seconds", &SegmentRequest::max_seconds)
+      .def_readwrite("max_iterations", &SegmentRequest::max_iterations)
+      .def_readwrite("stop_at_zero_delay", &SegmentRequest::stop_at_zero_delay);
+
+  py::class_<SegmentResult>(m, "SegmentResult")
+      .def_readonly("iterations", &SegmentResult::iterations)
+      .def_readonly("accepted", &SegmentResult::accepted)
+      .def_readonly("failed", &SegmentResult::failed)
+      .def_readonly("delay_before", &SegmentResult::delay_before)
+      .def_readonly("delay_after", &SegmentResult::delay_after)
+      .def_readonly("seconds", &SegmentResult::seconds)
+      .def_readonly("improvements", &SegmentResult::improvements);
+
+  py::class_<LnsSession>(m, "LnsSession")
+      .def(py::init<std::shared_ptr<const RailGraph>, std::vector<AgentSpec>, int, int,
+                    std::uint64_t>(),
+           py::arg("graph"), py::arg("agents"), py::arg("current_time"), py::arg("horizon"),
+           py::arg("seed"))
+      .def("initialize", &LnsSession::initialize, py::arg("initial"),
+           py::arg("max_expansions_per_search"), py::call_guard<py::gil_scoped_release>(),
+           "Build the first feasible plan; raises RuntimeError when none is found.")
+      .def("run", &LnsSession::run, py::arg("request"),
+           py::call_guard<py::gil_scoped_release>(),
+           "Run LNS iterations with one action until a limit in the request is reached.")
+      .def("reseed", &LnsSession::reseed, py::arg("seed"))
+      .def("clone", [](const LnsSession& session) { return LnsSession(session); },
+           "Return an independent copy that continues from the same state.")
+      .def("__copy__", [](const LnsSession& session) { return LnsSession(session); })
+      .def_property_readonly("total_delay", &LnsSession::total_delay)
+      .def_property_readonly("initial_delay", &LnsSession::initial_delay)
+      .def_property_readonly("sum_of_costs", &LnsSession::sum_of_costs)
+      .def_property_readonly("train_delays", &LnsSession::train_delays)
+      .def_property_readonly("num_active", &LnsSession::num_active)
+      .def_property_readonly("iterations", &LnsSession::iterations)
+      .def_property_readonly("elapsed_seconds", &LnsSession::elapsed_seconds)
+      .def_property_readonly("initial_solution_seconds", &LnsSession::initial_solution_seconds)
+      .def_property_readonly("initialized", &LnsSession::initialized)
+      .def_property_readonly("horizon", &LnsSession::horizon)
+      .def_property_readonly("paths", &LnsSession::paths)
+      .def_property_readonly("free_flow", &LnsSession::free_flow);
 
   py::class_<RepairSolver>(m, "RepairSolver")
       .def(py::init<std::shared_ptr<const RailGraph>, std::vector<AgentSpec>, int, int>(),

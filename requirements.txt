@@ -11,6 +11,8 @@
 # Do not edit by hand. To change a dependency, edit requirements/requirements.in
 # and regenerate (see requirements/README.md).
 
+ast-serialize==0.13.1
+    # via mypy
 asttokens==3.0.2
     # via stack-data
 async-timeout==5.0.1 ; python_full_version < '3.11.3'
@@ -113,12 +115,16 @@ ipywidgets==8.1.9
     # via ipycanvas
 jedi==0.20.2
     # via ipython
+joblib==1.5.3
+    # via scikit-learn
 jupyterlab-widgets==3.0.17
     # via ipywidgets
 kiwisolver==1.5.1
     # via matplotlib
 lazy-importer==0.1.0 ; python_full_version >= '3.11' and python_full_version < '3.15'
     # via importlib-metadata
+librt==0.17.0 ; platform_python_implementation != 'PyPy'
+    # via mypy
 lxml==6.2.1
     # via svgutils
 matplotlib==3.10.9 ; python_full_version < '3.11'
@@ -137,6 +143,14 @@ msgpack==1.2.4
     #   msgpack-numpy
 msgpack-numpy==0.4.8
     # via flatland-rl
+mypy==2.5.0
+    # via -r requirements/requirements.in
+mypy-extensions==1.2.0
+    # via
+    #   librt
+    #   mypy
+narwhals==2.31.0 ; python_full_version >= '3.11'
+    # via scikit-learn
 networkx==3.4.2 ; python_full_version < '3.11'
     # via flatland-rl
 networkx==3.6.1 ; python_full_version == '3.11.*'
@@ -158,6 +172,8 @@ numpy==1.26.4
     #   matplotlib
     #   msgpack-numpy
     #   pandas
+    #   pandas-stubs
+    #   scikit-learn
     #   scipy
 packaging==26.4
     # via
@@ -171,10 +187,14 @@ pandas==2.3.3
     # via
     #   -r requirements/requirements.in
     #   flatland-rl
+pandas-stubs==2.3.3.260113
+    # via -r requirements/requirements.in
 parso==0.8.8
     # via jedi
 pathspec==1.1.1
-    # via scikit-build-core
+    # via
+    #   mypy
+    #   scikit-build-core
 pexpect==4.9.0 ; sys_platform != 'emscripten' and sys_platform != 'win32'
     # via ipython
 pillow==12.3.0 ; python_full_version < '3.11'
@@ -282,10 +302,24 @@ ruff==0.17.8
     # via -r requirements/requirements.in
 scikit-build-core==1.2.1
     # via -r requirements/requirements.in
+scikit-learn==1.7.2 ; python_full_version < '3.11'
+    # via -r requirements/requirements.in
+scikit-learn==1.9.1 ; python_full_version == '3.11.*'
+    # via -r requirements/requirements.in
+scikit-learn==1.10.0 ; python_full_version >= '3.12'
+    # via -r requirements/requirements.in
 scipy==1.15.3 ; python_full_version < '3.11'
-    # via gym
+    # via
+    #   -r requirements/requirements.in
+    #   gym
+    #   scikit-learn
 scipy==1.17.1 ; python_full_version >= '3.11'
-    # via gym
+    # via
+    #   -r requirements/requirements.in
+    #   gym
+    #   scikit-learn
+setuptools==80.10.2
+    # via -r requirements/requirements.in
 six==1.17.0
     # via
     #   flatland-rl
@@ -296,11 +330,14 @@ stack-data==0.6.3
     # via ipython
 svgutils==0.3.4
     # via flatland-rl
+threadpoolctl==3.8.0
+    # via scikit-learn
 timeout-decorator==0.5.0
     # via flatland-rl
 tomli==2.5.0 ; python_full_version < '3.11'
     # via
     #   coverage
+    #   mypy
     #   pyproject-api
     #   pytest
     #   scikit-build-core
@@ -309,17 +346,22 @@ tomli-w==1.2.0
     # via tox
 tox==4.65.0 ; python_full_version < '3.11'
     # via flatland-rl
-tox==4.71.0 ; python_full_version >= '3.11'
+tox==4.71.1 ; python_full_version >= '3.11'
     # via flatland-rl
 traitlets==5.16.1
     # via
     #   ipython
     #   ipywidgets
     #   matplotlib-inline
-typing-extensions==4.16.0 ; python_full_version < '3.13'
+types-pytz==2026.6.0.20261217
+    # via pandas-stubs
+types-pyyaml==6.0.12.20261217
+    # via -r requirements/requirements.in
+typing-extensions==4.16.0
     # via
     #   exceptiongroup
     #   ipython
+    #   mypy
     #   scikit-build-core
     #   tox
     #   virtualenv

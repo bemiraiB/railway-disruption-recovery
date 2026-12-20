@@ -1,0 +1,10 @@
+# Trial labels: 20 training scenarios at 1, 5 and 10 s.
+scenario_config: ../scenarios/baseline.yaml
+scenarios: {base_seed: 2000, count: 20}
+budgets_seconds: [1, 5, 10]
+epochs: 8
+actions_file: ../../results/trial/sweep/actions.json
+continuation_seeds: 3
+follow_teacher_probability: 0.7
+solver_seed: 0
+workers: 16

@@ -1,12 +1,13 @@
 """Budget-conditioned search control for railway disruption recovery.
 
-The package is organised into subpackages that mirror the research pipeline:
+The package follows a ports-and-adapters layout (see ``docs/adr/0002``):
 
-- :mod:`rail_recovery.env`: Flatland 3 environment wrappers and disruption injection.
-- :mod:`rail_recovery.solver`: Python bridge to the C++ MAPF-LNS replanner.
-- :mod:`rail_recovery.controller`: budget-conditioned learned search controller.
-- :mod:`rail_recovery.baselines`: fixed and adaptive baseline policies.
-- :mod:`rail_recovery.evaluation`: metrics, experiment runners and reporting.
+- :mod:`rail_recovery.core`: pure logic (domain types, actions, features,
+  controllers, episode loop, model inference). Imports only NumPy.
+- :mod:`rail_recovery.adapters`: the C++ MAPF-LNS core and the Flatland 3
+  simulator behind the interfaces ``core`` defines.
+- :mod:`rail_recovery.experiments`: sweeps, gates, label generation, training,
+  evaluation and reporting, with their command lines.
 """
 
 from importlib.metadata import PackageNotFoundError, version

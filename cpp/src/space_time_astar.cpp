@@ -1,3 +1,18 @@
+// space_time_astar.cpp
+//
+// Purpose:
+//   Implement space-time A*: earliest-arrival search for one train over (state, time) that
+//   respects every other train's reservations.
+//
+// Inputs:
+//   A SearchRequest (start, earliest move time, target, horizon, distances, expansion limit).
+//
+// Outputs:
+//   The earliest-arrival Path, or std::nullopt.
+//
+// Example:
+//   std::optional<Path> path = find_path(graph, reservations, request);
+
 #include "rail_recovery/space_time_astar.hpp"
 
 #include <algorithm>

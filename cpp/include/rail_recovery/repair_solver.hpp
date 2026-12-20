@@ -1,22 +1,33 @@
-// Anytime MAPF-LNS replanner for a Flatland disruption.
+// One-shot anytime MAPF-LNS replanner with a fixed action.
 //
-// The solver builds a feasible plan (by prioritized planning or by delay
-// propagation from the previous plan) and then improves it with large
-// neighbourhood search: each iteration releases a group of trains, replans them
-// one by one in a chosen order against the others, and keeps the result when the
-// total delay does not get worse. Every improvement is logged with its time, which
-// gives the anytime curve of total delay against computation time.
+// Purpose:
+//   Keep the original single-call interface used by the baseline sweep and
+//   the scenario generator: build a feasible plan and improve it with one
+//   fixed group size, neighbourhood rule and replanning order until a time or
+//   iteration limit, logging every improvement. It is a thin loop over an
+//   LnsSession (see lns_session.hpp).
+//
+// Inputs:
+//   A rail graph, one AgentSpec per train, the current time and a horizon;
+//   then an InitialSolution choice and LnsSettings for each solve() call.
+//
+// Outputs:
+//   A SolveResult with the best plan, its delays and the anytime curve.
+//
+// Example:
+//   RepairSolver solver(graph, agents, /*current_time=*/12, /*horizon=*/600);
+//   LnsSettings settings;
+//   settings.group_size = 16;
+//   settings.time_budget_seconds = 5.0;
+//   SolveResult result = solver.solve(InitialSolution::kDelayPropagation, settings);
 
 #pragma once
 
 #include <memory>
-#include <optional>
-#include <unordered_map>
 #include <vector>
 
+#include "rail_recovery/lns_session.hpp"
 #include "rail_recovery/rail_graph.hpp"
-#include "rail_recovery/random.hpp"
-#include "rail_recovery/reservation_table.hpp"
 #include "rail_recovery/types.hpp"
 
 namespace rail_recovery {
@@ -24,43 +35,20 @@ namespace rail_recovery {
 class RepairSolver {
  public:
   // `horizon` is the latest time step a single-train search may use. It is
-  // extended automatically when the initial solution ends later.
+  // extended automatically when the initial solution ends later. Throws
+  // std::invalid_argument for invalid trains, as LnsSession does.
   RepairSolver(std::shared_ptr<const RailGraph> graph, std::vector<AgentSpec> agents,
                int current_time, int horizon);
 
-  SolveResult solve(InitialSolution initial, const LnsSettings& settings);
+  // Each call starts from scratch on a fresh copy of the prototype session.
+  SolveResult solve(InitialSolution initial, const LnsSettings& settings) const;
 
-  int current_time() const { return current_time_; }
-  int horizon() const { return horizon_; }
-  const std::vector<AgentSpec>& agents() const { return agents_; }
+  int current_time() const { return prototype_.current_time(); }
+  int horizon() const { return prototype_.horizon(); }
+  const std::vector<AgentSpec>& agents() const { return prototype_.agents(); }
 
  private:
-  const std::vector<int>& distances(int target_cell);
-  int start_state(int agent) const;
-  std::optional<Path> plan_single(int agent, int max_expansions);
-
-  bool build_prioritized(Random& random, int max_expansions);
-  bool build_delay_propagation(std::string* error);
-
-  std::vector<int> select_neighbourhood(int size, NeighbourhoodStrategy strategy,
-                                        Random& random);
-  void order_group(std::vector<int>& group, ReplanOrder order, Random& random) const;
-
-  long long delay_of(int agent) const;
-  long long total_delay() const;
-
-  std::shared_ptr<const RailGraph> graph_;
-  std::vector<AgentSpec> agents_;
-  int current_time_;
-  int horizon_;
-
-  std::vector<int> active_;           // indices of trains that still need a plan
-  std::vector<int> free_flow_;        // earliest possible arrival of each train alone
-  std::unordered_map<int, std::vector<int>> distance_cache_;
-
-  std::vector<Path> paths_;
-  ReservationTable reservations_;
-  long long sum_of_costs_ = 0;
+  LnsSession prototype_;
 };
 
 }  // namespace rail_recovery

@@ -1,0 +1,15 @@
+# Gate 2: does the rollout teacher beat the best fixed setting and the open-loop schedule
+# on development scenarios? Run after the training sweep and schedule fit.
+#   rail-recovery evaluate --config configs/gates/headroom.yaml --output results/gate2
+
+scenario_config: ../scenarios/baseline.yaml
+scenarios: {base_seed: 1000, count: 15}
+budgets_seconds: [1, 5, 10]
+solver_seeds: [0]
+methods: [best_fixed, schedule]
+actions_file: ../../results/train-sweep/actions.json
+budget_table: ../../results/train-sweep/budget_table.json
+schedule: ../../results/schedule/schedule.json
+oracle: false
+teacher: {scenarios: 15, budgets_seconds: [1, 5, 10], continuation_seeds: 3}
+workers: 6

@@ -1,8 +1,25 @@
-// Plain data types shared by the planner, the repair routine and the bindings.
+// Plain data types shared by the planner, the LNS session and the bindings.
+//
+// Purpose:
+//   Define the value types that cross module boundaries: paths, train
+//   snapshots, solver settings, segment requests and results, and the
+//   anytime curve.
+//
+// Inputs:
+//   None (header of plain structs and enums).
+//
+// Outputs:
+//   Types used by RailGraph users, LnsSession, RepairSolver and bindings.cpp.
+//
+// Example:
+//   SegmentRequest request;
+//   request.group_size = 16;
+//   request.max_seconds = 0.5;
 
 #pragma once
 
 #include <cstdint>
+#include <limits>
 #include <string>
 #include <vector>
 
@@ -60,6 +77,7 @@ enum class ReplanOrder : int {
   kMostDelayedFirst = 1,
   kShortestRouteFirst = 2,
   kAgentId = 3,
+  kLongestRouteFirst = 4,  // longest free-flow travel time first (mirror of kShortestRouteFirst)
 };
 
 struct LnsSettings {
@@ -79,6 +97,28 @@ struct AnytimePoint {
   int iteration = 0;
   long long total_delay = 0;
   long long sum_of_costs = 0;
+};
+
+// One LNS segment: run iterations with a fixed action until a limit is reached.
+struct SegmentRequest {
+  int group_size = 8;
+  NeighbourhoodStrategy neighbourhood = NeighbourhoodStrategy::kDelayBased;
+  ReplanOrder order = ReplanOrder::kRandom;
+  double max_seconds = std::numeric_limits<double>::infinity();  // <= 0: run no iteration
+  int max_iterations = -1;                                       // < 0: no iteration limit
+  bool stop_at_zero_delay = true;
+};
+
+// What one segment did. Improvement times are on the session clock and
+// iteration numbers count across the whole session.
+struct SegmentResult {
+  int iterations = 0;
+  int accepted = 0;
+  int failed = 0;
+  long long delay_before = 0;
+  long long delay_after = 0;
+  double seconds = 0.0;
+  std::vector<AnytimePoint> improvements;
 };
 
 struct SolveResult {

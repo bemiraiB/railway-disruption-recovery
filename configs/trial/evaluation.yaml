@@ -1,0 +1,14 @@
+# Trial evaluation: 20 held-out test scenarios, 2 solver seeds, no schedule baseline.
+scenario_config: ../scenarios/baseline.yaml
+scenarios: {base_seed: 3000, count: 20}
+budgets_seconds: [1, 5, 10]
+solver_seeds: [0, 1]
+methods: [best_fixed, bandit, bandit_warm, learned]
+actions_file: ../../results/trial/sweep/actions.json
+budget_table: ../../results/trial/sweep/budget_table.json
+model_dir: ../../results/trial/model
+epochs: 8
+bandit_epochs: 16
+oracle: true
+teacher: {scenarios: 5, budgets_seconds: [1, 5], continuation_seeds: 3}
+workers: 16

@@ -1,0 +1,12 @@
+# Rollout labels on the training scenarios (design: Training method, step 3).
+#   rail-recovery labels --config configs/labels/train.yaml --output results/labels
+
+scenario_config: ../scenarios/baseline.yaml
+scenarios: {base_seed: 2000, count: 60}
+budgets_seconds: [1, 5, 10]
+epochs: 8
+actions_file: ../../results/train-sweep/actions.json   # from the training sweep
+continuation_seeds: 3          # M: continuation seeds per action and state
+follow_teacher_probability: 0.7
+solver_seed: 0
+workers: 6

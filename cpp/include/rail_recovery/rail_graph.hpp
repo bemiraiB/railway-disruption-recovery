@@ -4,6 +4,20 @@
 // encodes, for every cell and incoming heading, the set of headings a train may
 // leave with. A move in heading `d` always enters the neighbouring cell in that
 // direction and leaves the train facing `d`.
+//
+// Purpose:
+//   Build the directed (cell, heading) graph of a Flatland grid and compute exact distances to
+//   a target cell, used as the A* heuristic.
+//
+// Inputs:
+//   Grid height and width and height * width * 4 transition bitmasks.
+//
+// Outputs:
+//   Successor states and backward breadth-first distances (kUnreachable where no path exists).
+//
+// Example:
+//   RailGraph graph(1, 6, masks);
+//   std::vector<int> d = graph.distances_to(/*target_cell=*/5);
 
 #pragma once
 

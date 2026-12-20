@@ -1,3 +1,19 @@
+// delay_propagation.cpp
+//
+// Purpose:
+//   Implement delay propagation: replay every train's previous route while keeping the order
+//   of visitors in each cell, so the repaired plan is conflict-free and deadlock-free.
+//
+// Inputs:
+//   The rail graph, agents with reference paths, the current time and a time guard.
+//
+// Outputs:
+//   One Path per agent, or std::nullopt with an error message.
+//
+// Example:
+//   std::string error;
+//   auto paths = propagate_delays(graph, agents, now, max_time, &error);
+
 #include "rail_recovery/delay_propagation.hpp"
 
 #include <algorithm>

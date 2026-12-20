@@ -1,0 +1,12 @@
+# One DAgger round: label the states the first learned controller visits.
+#   rail-recovery labels --config configs/labels/dagger.yaml --output results/labels-dagger
+
+scenario_config: ../scenarios/baseline.yaml
+scenarios: {base_seed: 2000, count: 20}
+budgets_seconds: [1, 5]
+epochs: 8
+actions_file: ../../results/train-sweep/actions.json
+continuation_seeds: 3
+model_dir: ../../models/controller-v0   # the controller trained on teacher-walk labels
+solver_seed: 0
+workers: 6
