@@ -1,5 +1,6 @@
 site_name: Railway disruption recovery
 site_description: Budget-conditioned search control for MAPF-LNS on Flatland 3
+site_url: https://bemiraib.github.io/railway-disruption-recovery/
 repo_url: https://github.com/bemiraiB/railway-disruption-recovery
 edit_uri: edit/main/docs/
 docs_dir: docs

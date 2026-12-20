@@ -1,0 +1,44 @@
+# Purpose: publish the documentation site to GitHub Pages (the gh-pages branch).
+# Inputs:  pushes to main or controller_0.1 that touch the docs, or a manual run.
+# Outputs: the built site on the gh-pages branch, served at
+#          https://bemiraib.github.io/railway-disruption-recovery/
+# Example: Actions tab -> "Publish docs" -> Run workflow
+
+name: Publish docs
+
+on:
+  push:
+    branches: [main, controller_0.1]
+    paths:
+      - "docs/**"
+      - "src/**"
+      - "mkdocs.yml"
+      - "requirements/docs.txt"
+      - ".github/workflows/docs.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: publish-docs
+  cancel-in-progress: true
+
+jobs:
+  publish:
+    name: Publish docs
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.11"
+      - run: pip install --no-deps -r requirements/docs.txt
+      - name: Configure git
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+      - name: Build and push to gh-pages
+        run: mkdocs gh-deploy --strict --force --no-history -m "Publish docs from {sha}"
