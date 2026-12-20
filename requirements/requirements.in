@@ -2,6 +2,7 @@
 
 # Simulator: Flatland 3 (last 3.x release). Needs numpy<2 and pandas<3.
 flatland-rl==3.0.15
+setuptools<81  # flatland imports pkg_resources, removed in setuptools 81
 numpy>=1.24,<2
 pandas>=1.5,<3
 pyyaml>=6.0
