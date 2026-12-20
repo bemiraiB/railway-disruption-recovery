@@ -40,7 +40,7 @@ $SSH "mkdir -p repo && tar xzf /tmp/source.tgz -C repo && cd repo && bash script
   > "$OUT/setup.log" 2>&1 || { log "setup failed, see setup.log"; exit 1; }
 log "setup done; starting the pipeline on $WORKERS workers"
 # setsid fully detaches the job, so the SSH session returns at once (plink waits otherwise)
-timeout 60 $SSH "cd repo && mkdir -p logs && WORKERS=$WORKERS setsid nohup bash \
+timeout 60 $SSH "cd repo && mkdir -p logs && RAIL_RECOVERY_GIT_COMMIT=$(git rev-parse HEAD) WORKERS=$WORKERS setsid nohup bash \
   scripts/cloud/run_full_pipeline.sh > logs/pipeline.log 2>&1 < /dev/null & disown" || true
 
 deadline=$(( $(date +%s) + MAX_HOURS * 3600 ))

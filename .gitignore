@@ -78,3 +78,4 @@ mlartifacts/
 *.tfvars
 cloud-run.log
 !docs/results/**/model.npz
+cloud-watch.log

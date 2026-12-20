@@ -34,7 +34,11 @@ from typing import Any
 
 
 def git_commit() -> str:
-    """Current commit hash with a ``-dirty`` suffix for local changes, or ``"unknown"``."""
+    """Current commit hash with a ``-dirty`` suffix for local changes, or ``"unknown"``.
+
+    Outside a git checkout (such as a source archive on a cloud VM) the
+    ``RAIL_RECOVERY_GIT_COMMIT`` environment variable supplies it.
+    """
     try:
         commit = subprocess.run(
             ["git", "rev-parse", "HEAD"], check=True, capture_output=True, text=True
@@ -46,7 +50,7 @@ def git_commit() -> str:
             text=True,
         ).stdout.strip()
     except (OSError, subprocess.CalledProcessError):
-        return "unknown"
+        return os.environ.get("RAIL_RECOVERY_GIT_COMMIT", "unknown")
     return f"{commit}-dirty" if dirty else commit
 
 

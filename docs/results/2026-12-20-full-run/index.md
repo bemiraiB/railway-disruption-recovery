@@ -45,3 +45,26 @@ the best fixed setting (those budgets are outside its training range) and is non
 2. More labels and more DAgger rounds, and features that describe the conflict structure
    (for example how many trains share the most congested cells).
 3. Train on, or clamp to, the long budgets as well, so 30 and 60 s use the model.
+
+## Files
+
+In this folder: the evaluation report and tables, the figure, the training report, the chosen
+best fixed settings (`budget_table.json`), the fitted schedule (`schedule.json`) and the
+trained controller (`model.npz`, `model_card.json`).
+
+Everything else (label sets, per-run results, the training sweep and all logs) is in
+`full-run-2026-12-20.tgz`, attached to the
+[controller-v0.1.0 release](https://github.com/bemiraiB/railway-disruption-recovery/releases/tag/controller-v0.1.0).
+
+| file | SHA-256 |
+|---|---|
+| `full-run-2026-12-20.tgz` | `d6c99dfaf9625ed365b9eb2048f7cd846bb5153f9f003f7d10c6b1a2a8d2a13b` |
+| `results/labels/labels.csv` | `f5a84a3110af447cf578f4d1183ef51e8f8324eb185f1340ac65f961704492ae` |
+| `results/labels-dagger/labels.csv` | `a920de96839f5bc97941095dd5e392b0b41de3235484bf021ece10a1360e322d` |
+| `results/evaluation/results.csv` | `1cef4746c3b326ef4372cef9d6872898430ff3f4cda0642bffea9451c9243669` |
+| `results/train-sweep/budget_table.json` | `9d8f4c00ff3bf7087b7976c7d9af0440186ff734a41a7598d00420f23e77c214` |
+| `models/controller-v1/model.npz` | `c3cc5a676b1576fec62913c1d52fbb7ccba08ecc1f4b5f551b41dfa8a408e6db` |
+
+Code: the run used commit `3bfe308` of `controller_0.1`. It was uploaded as a source archive
+without git history, so `run_info.json` shows `git_commit: unknown`; later runs record it.
+MLflow was added after this run, so it has no MLflow records.
