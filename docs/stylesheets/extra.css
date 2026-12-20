@@ -1,0 +1,129 @@
+/*
+ * Purpose: the site's visual identity on top of MkDocs Material.
+ * Inputs:  Material's CSS variables and the markup in overrides/.
+ * Outputs: palette (black, white, grey, signal red), typography, hero and card styles.
+ * Example: loaded through extra_css in mkdocs.yml.
+ */
+@import url("https://fonts.googleapis.com/css2?family=Sofia+Sans+Condensed:wght@500;600;700;800&display=swap");
+
+:root {
+  --rr-red: #ff4a1c;
+  --rr-red-dark: #d93a12;
+  --rr-ink: #0a0a0a;
+  --rr-grey-1: #f4f4f2;
+  --rr-grey-2: #e4e4e0;
+  --rr-grey-5: #6b6b66;
+  --rr-display: "Sofia Sans Condensed", "Arial Narrow", sans-serif;
+}
+
+/* Light scheme */
+[data-md-color-scheme="default"] {
+  --md-primary-fg-color: var(--rr-ink);
+  --md-primary-fg-color--light: #2a2a2a;
+  --md-primary-fg-color--dark: #000000;
+  --md-primary-bg-color: #ffffff;
+  --md-accent-fg-color: var(--rr-red);
+  --md-typeset-a-color: var(--rr-red-dark);
+  --md-default-fg-color--light: var(--rr-grey-5);
+  --md-code-bg-color: var(--rr-grey-1);
+}
+
+/* Dark scheme */
+[data-md-color-scheme="slate"] {
+  --md-hue: 0;
+  --md-primary-fg-color: #000000;
+  --md-primary-bg-color: #ffffff;
+  --md-accent-fg-color: var(--rr-red);
+  --md-default-bg-color: #101010;
+  --md-default-fg-color: rgba(255, 255, 255, 0.88);
+  --md-typeset-a-color: var(--rr-red);
+  --md-code-bg-color: #1a1a1a;
+  --md-footer-bg-color: #000000;
+  --md-footer-bg-color--dark: #000000;
+}
+
+/* Header and tabs: solid black, red marker on the active tab */
+.md-header, .md-tabs { background-color: #000000; }
+.md-header { box-shadow: none; border-bottom: 1px solid #1f1f1f; }
+.md-tabs__link { font-weight: 600; letter-spacing: 0.02em; opacity: 0.8; }
+.md-tabs__item--active .md-tabs__link { opacity: 1; box-shadow: inset 0 -3px 0 var(--rr-red); }
+.md-header__topic:first-child { font-family: var(--rr-display); font-weight: 700; letter-spacing: 0.01em; }
+.md-banner { background-color: var(--rr-red); color: #000000; }
+.md-banner a { color: #000000; text-decoration: underline; font-weight: 600; }
+
+/* Typography */
+.md-typeset h1, .md-typeset h2, .md-typeset h3 {
+  font-family: var(--rr-display);
+  font-weight: 700;
+  letter-spacing: -0.01em;
+  color: var(--md-default-fg-color);
+}
+.md-typeset h1 { font-size: 2.4em; line-height: 1.1; }
+.md-typeset h2 { font-size: 1.65em; margin-top: 2em; padding-top: 0.6em; border-top: 1px solid var(--md-default-fg-color--lightest); }
+.md-typeset { font-size: 0.82rem; line-height: 1.7; }
+.md-typeset table:not([class]) { font-size: 0.78rem; border-radius: 4px; }
+.md-typeset table:not([class]) th { background-color: var(--md-default-fg-color--lightest); font-weight: 700; }
+
+/* Buttons */
+.md-typeset .md-button, .rr-hero .md-button {
+  border-radius: 3px;
+  font-weight: 600;
+  padding: 0.6em 1.4em;
+  border-width: 1px;
+}
+.md-button--primary, .md-typeset .md-button--primary {
+  background-color: var(--rr-red) !important;
+  border-color: var(--rr-red) !important;
+  color: #000000 !important;
+}
+.md-button--primary:hover { background-color: #ffffff !important; border-color: #ffffff !important; }
+
+/* Hero */
+.rr-hero { background: #000000; color: #ffffff; border-bottom: 4px solid var(--rr-red); }
+.rr-hero__inner { padding: 3.5rem 0.8rem 3.2rem; }
+.rr-hero__eyebrow {
+  margin: 0 0 1rem;
+  color: var(--rr-red);
+  font-weight: 600;
+  font-size: 0.75rem;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+}
+.rr-hero__title {
+  margin: 0 0 1.2rem;
+  font-family: var(--rr-display);
+  font-weight: 800;
+  font-size: clamp(2rem, 4.6vw, 3.4rem);
+  line-height: 1.02;
+  letter-spacing: -0.015em;
+  color: #ffffff;
+}
+.rr-hero__lead { max-width: 40rem; margin: 0 0 2rem; font-size: 0.95rem; line-height: 1.65; color: rgba(255, 255, 255, 0.75); }
+.rr-hero__actions { display: flex; flex-wrap: wrap; gap: 0.6rem; }
+.rr-hero .md-button { font-size: 0.8rem; color: #ffffff; border-color: rgba(255, 255, 255, 0.4); margin: 0; }
+.rr-hero .md-button:hover { border-color: #ffffff; color: #ffffff; background: transparent; }
+.rr-hero__ghost { border-color: transparent !important; text-decoration: underline; text-underline-offset: 4px; }
+
+/* Key figures */
+.rr-stats { display: grid; grid-template-columns: repeat(auto-fit, minmax(10rem, 1fr)); gap: 0; margin: 0 0 1rem; border: 1px solid var(--md-default-fg-color--lightest); border-radius: 4px; overflow: hidden; }
+.rr-stat { padding: 1.1rem 1.2rem; border-right: 1px solid var(--md-default-fg-color--lightest); }
+.rr-stat:last-child { border-right: none; }
+.rr-stat__value { display: block; font-family: var(--rr-display); font-weight: 800; font-size: 2.1rem; line-height: 1; color: var(--md-default-fg-color); }
+.rr-stat__value--signal { color: var(--rr-red); }
+.rr-stat__label { display: block; margin-top: 0.45rem; font-size: 0.68rem; line-height: 1.4; color: var(--md-default-fg-color--light); }
+
+/* Cards */
+.md-typeset .grid.cards > ul > li, .md-typeset .grid > .card {
+  border-radius: 4px;
+  border: 1px solid var(--md-default-fg-color--lightest);
+  transition: border-color 120ms ease, transform 120ms ease;
+}
+.md-typeset .grid.cards > ul > li:hover { border-color: var(--rr-red); box-shadow: none; transform: translateY(-1px); }
+.md-typeset .grid.cards .lg { color: var(--rr-red); }
+
+/* Home page: no title duplication, comfortable width */
+.rr-home h2:first-of-type { border-top: none; margin-top: 0.5em; }
+
+/* Footer */
+.md-footer-meta { background-color: #000000; }
+.md-copyright { font-size: 0.68rem; }
