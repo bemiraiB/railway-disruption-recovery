@@ -63,8 +63,14 @@ class ScenarioOutcome:
     skipped_reason: str | None = None
 
 
-def run_scenario(config: SweepConfig, scenario_index: int) -> ScenarioOutcome:
-    """Generate scenario ``scenario_index`` and repair it with every fixed setting."""
+def run_scenario(
+    config: SweepConfig, scenario_index: int, solver_seed: int | None = None
+) -> ScenarioOutcome:
+    """Generate scenario ``scenario_index`` and repair it with every fixed setting.
+
+    The search seed is ``solver_seed + scenario_index`` (default: the config's seed).
+    """
+    base = config.solver_seed if solver_seed is None else solver_seed
     seed, scenario = scenario_for_slot(
         config.scenario, config.base_seed, scenario_index, config.max_seed_attempts
     )
@@ -74,7 +80,7 @@ def run_scenario(config: SweepConfig, scenario_index: int) -> ScenarioOutcome:
     outcome = ScenarioOutcome(scenario_index, seed)
     for group_size, order in product(config.group_sizes, config.replan_orders):
         policy = FixedPolicy(group_size, config.neighbourhood, order)
-        settings = policy.search_settings(config.max_budget, config.solver_seed + scenario_index)
+        settings = policy.search_settings(config.max_budget, base + scenario_index)
         result = solve(scenario.problem, settings, InitialSolution.DELAY_PROPAGATION)
         if not result.success:
             raise RuntimeError(f"Seed {seed}, {policy.name}: {result.message}")
@@ -85,6 +91,7 @@ def run_scenario(config: SweepConfig, scenario_index: int) -> ScenarioOutcome:
                     "scenario_seed": seed,
                     "group_size": group_size,
                     "replan_order": order.value,
+                    "solver_seed": base,
                     "elapsed_seconds": point.elapsed_seconds,
                     "iteration": point.iteration,
                     "total_delay": point.total_delay,
@@ -92,6 +99,7 @@ def run_scenario(config: SweepConfig, scenario_index: int) -> ScenarioOutcome:
             )
         for budget in config.time_budgets_seconds:
             row = _result_row(scenario, scenario_index, seed, policy, order, budget, result)
+            row["solver_seed"] = base
             outcome.results.append(row)
     return outcome
 
@@ -145,20 +153,20 @@ def run_sweep(config: SweepConfig, output_dir: str | Path, *, plot: bool = True)
     )
 
     outcomes: list[ScenarioOutcome] = []
-    indices = range(config.num_scenarios)
+    tasks = list(product(range(config.num_scenarios), config.seeds))
     if config.workers == 1:
-        for index in indices:
-            outcomes.append(_report(run_scenario(config, index), len(outcomes) + 1, config))
+        for index, seed in tasks:
+            outcomes.append(_report(run_scenario(config, index, seed), len(outcomes) + 1, config))
     else:
         with ProcessPoolExecutor(max_workers=config.workers) as pool:
-            futures = [pool.submit(run_scenario, config, index) for index in indices]
+            futures = [pool.submit(run_scenario, config, index, seed) for index, seed in tasks]
             for future in as_completed(futures):
                 outcomes.append(_report(future.result(), len(outcomes) + 1, config))
     outcomes.sort(key=lambda outcome: outcome.scenario_index)
+    skipped = sorted({outcome.scenario_index for outcome in outcomes if outcome.skipped_reason})
 
     results = pd.DataFrame([row for outcome in outcomes for row in outcome.results])
     curves = pd.DataFrame([row for outcome in outcomes for row in outcome.curves])
-    skipped = [outcome.scenario_index for outcome in outcomes if outcome.skipped_reason]
     if results.empty:
         raise RuntimeError("No scenario produced a disruption; check the scenario config")
 
@@ -198,7 +206,7 @@ def _report(outcome: ScenarioOutcome, done: int, config: SweepConfig) -> Scenari
         LOGGER.warning(
             "[%d/%d] scenario %d skipped: %s",
             done,
-            config.num_scenarios,
+            config.num_scenarios * len(config.seeds),
             outcome.scenario_index,
             outcome.skipped_reason,
         )
@@ -207,7 +215,7 @@ def _report(outcome: ScenarioOutcome, done: int, config: SweepConfig) -> Scenari
         LOGGER.info(
             "[%d/%d] scenario %d (seed %d): breakdown at step %d, initial delay %d",
             done,
-            config.num_scenarios,
+            config.num_scenarios * len(config.seeds),
             outcome.scenario_index,
             outcome.seed,
             first["disruption_step"],
