@@ -72,3 +72,7 @@ site/
 mlruns/
 mlflow.db
 mlartifacts/
+.terraform/
+*.tfstate
+*.tfstate.*
+*.tfvars

@@ -1,0 +1,20 @@
+#!/usr/bin/env bash
+# Purpose: boot script of the training VM: run the pipeline, upload results, delete the VM.
+# Inputs:  values filled in by Terraform (repository, git_ref, workers, bucket, run_id, zone).
+# Outputs: gs://${bucket}/runs/${run_id}/ with results, models and logs.
+# Example: rendered by templatefile() in main.tf; not run by hand.
+set -uo pipefail
+exec > /var/log/rail-pipeline.log 2>&1
+DEST="gs://${bucket}/runs/${run_id}"
+cd /root
+finish() {
+  tar czf /tmp/out.tgz -C /root/repo results models logs 2>/dev/null
+  gcloud storage cp /tmp/out.tgz /var/log/rail-pipeline.log "$DEST/"
+  gcloud compute instances delete "$(hostname)" --zone="${zone}" --quiet
+}
+trap finish EXIT
+apt-get update -qq && apt-get install -y -qq git > /dev/null
+git clone --depth 50 "${repository}" repo && cd repo && git checkout "${git_ref}"
+echo "commit $(git rev-parse HEAD)" | gcloud storage cp - "$DEST/STARTED"
+bash scripts/cloud/setup_vm.sh
+WORKERS=${workers} bash scripts/cloud/run_full_pipeline.sh > logs/pipeline.log 2>&1
