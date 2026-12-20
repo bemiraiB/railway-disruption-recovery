@@ -1,0 +1,25 @@
+{#- Purpose: site-wide template additions: social-card meta tags and the release banner.
+    Inputs:  page and config from MkDocs.
+    Outputs: extra <head> tags and the announcement bar.
+    Example: used automatically through theme.custom_dir. -#}
+{% extends "base.html" %}
+
+{% block extrahead %}
+  {% set title = config.site_name if page.is_homepage else page.title ~ " · " ~ config.site_name %}
+  {% set image = config.site_url ~ "assets/social-card.png" %}
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="{{ title }}">
+  <meta property="og:description" content="{{ config.site_description }}">
+  <meta property="og:image" content="{{ image }}">
+  <meta property="og:url" content="{{ page.canonical_url }}">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="{{ title }}">
+  <meta name="twitter:description" content="{{ config.site_description }}">
+  <meta name="twitter:image" content="{{ image }}">
+{% endblock %}
+
+{% block announce %}
+  <strong>controller-v0.1.0</strong> is out: the first complete controller and its evaluation on
+  50 unseen scenarios.
+  <a href="{{ 'results/2026-12-20-full-run/' | url }}">Read the results</a>
+{% endblock %}

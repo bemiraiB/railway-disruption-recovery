@@ -2,7 +2,12 @@
 
 **Budget-conditioned search control for multi-agent railway replanning**
 
-![Status](https://img.shields.io/badge/status-early%20development-orange)
+📖 **Documentation: [bemiraib.github.io/railway-disruption-recovery](https://bemiraib.github.io/railway-disruption-recovery/)**
+
+[![Docs](https://img.shields.io/badge/docs-bemiraib.github.io-ff4a1c)](https://bemiraib.github.io/railway-disruption-recovery/)
+[![CI](https://github.com/bemiraiB/railway-disruption-recovery/actions/workflows/ci.yml/badge.svg)](https://github.com/bemiraiB/railway-disruption-recovery/actions/workflows/ci.yml)
+[![Release](https://img.shields.io/github/v/release/bemiraiB/railway-disruption-recovery?include_prereleases&label=release)](https://github.com/bemiraiB/railway-disruption-recovery/releases)
+![Status](https://img.shields.io/badge/status-research-orange)
 ![Language](https://img.shields.io/badge/language-Python-blue)
 ![Environment](https://img.shields.io/badge/environment-Flatland%203-informational)
 
