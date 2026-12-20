@@ -61,7 +61,7 @@ def _physical_cores() -> list[tuple[int, int]]:
     """``(efficiency class, lowest logical CPU)`` per physical core (Windows only)."""
     if not IS_WINDOWS:
         return []
-    kernel32 = ctypes.WinDLL("kernel32", use_last_error=True)
+    kernel32 = ctypes.WinDLL("kernel32", use_last_error=True)  # type: ignore[attr-defined,unused-ignore]
     size = ctypes.c_uint32(0)
     kernel32.GetLogicalProcessorInformationEx(_RELATION_PROCESSOR_CORE, None, ctypes.byref(size))
     buffer = ctypes.create_string_buffer(size.value)
@@ -86,7 +86,7 @@ def pin_current_process(cpu: int) -> bool:
     """Restrict this process to logical CPU ``cpu``; returns whether it worked."""
     try:
         if IS_WINDOWS:
-            kernel32 = ctypes.WinDLL("kernel32", use_last_error=True)
+            kernel32 = ctypes.WinDLL("kernel32", use_last_error=True)  # type: ignore[attr-defined,unused-ignore]
             kernel32.GetCurrentProcess.restype = ctypes.c_void_p
             handle = kernel32.GetCurrentProcess()
             return bool(kernel32.SetProcessAffinityMask(ctypes.c_void_p(handle), 1 << cpu))

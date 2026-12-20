@@ -15,6 +15,7 @@ Example:
 """
 
 import json
+import sys
 
 import pytest
 from tests.golden_cases import GOLDEN_FILE, scenario_digests, solver_digests
@@ -35,6 +36,11 @@ def test_solver_runs_match_golden(golden):
 
 
 @pytest.mark.sim
+@pytest.mark.skipif(
+    sys.version_info[:2] != (3, 11),
+    reason="Flatland generates the 40-train baseline network differently on Python 3.10; "
+    "the digests are recorded on Python 3.11, the project's reference version",
+)
 def test_scenarios_match_golden(golden):
     pytest.importorskip("flatland")
     current = scenario_digests()
