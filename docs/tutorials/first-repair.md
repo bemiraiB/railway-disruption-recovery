@@ -22,7 +22,9 @@ python -c "import rail_recovery._lns_core as core; print(core.version())"
 
 ```python
 from rail_recovery.adapters.flatland.scenarios import (
-    generate_disruption_scenario, load_scenario_config)
+    generate_disruption_scenario,
+    load_scenario_config,
+)
 
 config = load_scenario_config("configs/scenarios/smoke.yaml")
 scenario = generate_disruption_scenario(config, seed=2)

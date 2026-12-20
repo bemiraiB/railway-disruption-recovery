@@ -99,6 +99,13 @@ def run_labels(config: LabelConfig, output_dir: str | Path) -> pd.DataFrame:
         config.to_dict(),
         time.perf_counter() - started,
         hashed_files={"labels.csv": output / "labels.csv"},
+        stage="labels",
+        metrics={
+            "states": float(len(labels)),
+            "teacher_differs_from_base": float(
+                (labels["teacher_action"] != labels["base_action"]).mean()
+            ),
+        },
     )
     LOGGER.info("%d labelled states written to %s", len(labels), output)
     return labels

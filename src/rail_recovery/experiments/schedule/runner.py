@@ -105,5 +105,10 @@ def run(args: argparse.Namespace) -> int:
     if args.sweeps:
         data["sweeps"] = args.sweeps
     fit_all(data, args.config.parent, args.output)
-    write_run_info(args.output, data, time.perf_counter() - started)
+    fit_log = pd.read_csv(args.output / "schedule_fit.csv")
+    best = fit_log.groupby("time_budget_seconds")["mean"].min()
+    metrics = {f"best_mean_delay.{b:g}s": float(v) for b, v in best.items()}
+    write_run_info(
+        args.output, data, time.perf_counter() - started, stage="fit-schedule", metrics=metrics
+    )
     return 0

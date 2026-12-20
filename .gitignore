@@ -69,3 +69,6 @@ wandb/
 Thumbs.db
 cloud-results/
 site/
+mlruns/
+mlflow.db
+mlartifacts/

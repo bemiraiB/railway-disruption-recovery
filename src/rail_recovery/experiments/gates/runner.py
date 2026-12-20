@@ -125,5 +125,10 @@ def run(args: argparse.Namespace) -> int:
     started = time.perf_counter()
     data = yaml.safe_load(args.config.read_text(encoding="utf-8"))
     print(run_gates(data, args.config.parent, args.output))
-    write_run_info(args.output, data, time.perf_counter() - started)
+    noise = pd.read_csv(args.output / "noise.csv")
+    metrics = {
+        f"noise_floor.{b:g}s": sd
+        for b, sd in noise.groupby("time_budget_seconds")["seed_sd"].mean().items()
+    }
+    write_run_info(args.output, data, time.perf_counter() - started, stage="gates", metrics=metrics)
     return 0

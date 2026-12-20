@@ -44,6 +44,8 @@ train = [
   "scikit-learn>=1.5",
   "scipy>=1.11",
 ]
+# Optional experiment tracking (rail-recovery logs runs when MLflow is installed).
+track = ["mlflow>=2.15"]
 # Build the C++ core in cpp/ on its own, outside pip.
 bindings = [
   "pybind11>=3.0",
@@ -121,5 +123,5 @@ warn_unreachable = true
 
 
 [[tool.mypy.overrides]]
-module = ["flatland.*", "sklearn.*", "scipy.*", "matplotlib.*", "rail_recovery._lns_core"]
+module = ["flatland.*", "sklearn.*", "scipy.*", "matplotlib.*", "mlflow.*", "rail_recovery._lns_core"]
 ignore_missing_imports = true

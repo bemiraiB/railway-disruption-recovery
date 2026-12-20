@@ -181,7 +181,14 @@ def run_sweep(config: SweepConfig, output_dir: str | Path, *, plot: bool = True)
         )
 
     elapsed = time.perf_counter() - started
-    write_run_info(output_dir, config.to_dict(), elapsed, extra={"skipped_scenarios": skipped})
+    write_run_info(
+        output_dir,
+        config.to_dict(),
+        elapsed,
+        extra={"skipped_scenarios": skipped},
+        stage="sweep",
+        metrics={f"best_mean_delay.{e.budget_seconds:g}s": e.mean_delay for e in table.entries},
+    )
     LOGGER.info("Done in %.1f s. Results in %s", elapsed, output_dir)
     return summary
 

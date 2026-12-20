@@ -7,7 +7,8 @@ Purpose:
 
 Inputs:
     The output folder, a JSON-serialisable config dictionary, the elapsed
-    time and optional extra fields and files to hash.
+    time and optional extra fields and files to hash; optionally a stage
+    name and metrics to log to MLflow.
 
 Outputs:
     ``run_info.json`` in the output folder; helper functions return the git
@@ -95,8 +96,14 @@ def write_run_info(
     *,
     extra: Mapping[str, Any] | None = None,
     hashed_files: Mapping[str, str | Path] | None = None,
+    stage: str | None = None,
+    metrics: Mapping[str, float] | None = None,
 ) -> Path:
-    """Write ``run_info.json`` to ``output_dir`` and return its path."""
+    """Write ``run_info.json`` to ``output_dir`` and return its path.
+
+    With ``stage`` set, the run is also logged to MLflow (if available) with
+    ``metrics`` and the folder's small output files.
+    """
     import rail_recovery._lns_core as _lns_core
     from rail_recovery import __version__
 
@@ -124,4 +131,9 @@ def write_run_info(
         info.update(extra)
     path = Path(output_dir) / "run_info.json"
     path.write_text(json.dumps(info, indent=2), encoding="utf-8")
+    if stage is not None:
+        from rail_recovery.experiments.common.tracking import log_run
+
+        tags = {"git_commit": info["git_commit"], "cpu": str(info["machine"]["cpu"])}
+        log_run(stage, info["config"], metrics or {}, Path(output_dir), tags)
     return path

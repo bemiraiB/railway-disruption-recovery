@@ -31,7 +31,17 @@ from rail_recovery.experiments.common.parallel import run_jobs
 from rail_recovery.experiments.common.run_info import write_run_info
 from rail_recovery.experiments.evaluation.config import EvaluationConfig
 from rail_recovery.experiments.evaluation.methods import FIXED_PREFIX, action_space, evaluation_job
-from rail_recovery.experiments.evaluation.report import write_report
+from rail_recovery.experiments.evaluation.report import (
+    LONG_BUDGET_SECONDS,
+    REFERENCE,
+    write_report,
+)
+from rail_recovery.experiments.evaluation.stats import (
+    per_scenario,
+    pooled_gain,
+    relative_gains,
+    with_oracle,
+)
 
 LOGGER = logging.getLogger(__name__)
 
@@ -63,6 +73,20 @@ def build_jobs(config: EvaluationConfig) -> list[tuple[Any, ...]]:
     return jobs
 
 
+def headline_metrics(results: pd.DataFrame) -> dict[str, float]:
+    """Pooled short-budget gain and its lower bound per method, for tracking."""
+    scenarios = with_oracle(per_scenario(results))
+    budgets = [b for b in scenarios["time_budget_seconds"].unique() if b < LONG_BUDGET_SECONDS]
+    metrics: dict[str, float] = {}
+    for method in sorted(set(scenarios["method"]) - {REFERENCE}):
+        if method.startswith("fixed:"):
+            continue
+        mean, lower, _ = pooled_gain(relative_gains(scenarios, method, REFERENCE), budgets)
+        metrics[f"gain_short.{method}"] = mean
+        metrics[f"gain_short_lower.{method}"] = lower
+    return metrics
+
+
 def run_evaluation(config: EvaluationConfig, output_dir: str | Path) -> pd.DataFrame:
     """Run every job, write the outputs and return the raw results."""
     output = Path(output_dir)
@@ -86,5 +110,12 @@ def run_evaluation(config: EvaluationConfig, output_dir: str | Path) -> pd.DataF
     hashed = {"results.csv": output / "results.csv"}
     if config.model_dir is not None:
         hashed["model.npz"] = config.model_dir / "model.npz"
-    write_run_info(output, config.to_dict(), time.perf_counter() - started, hashed_files=hashed)
+    write_run_info(
+        output,
+        config.to_dict(),
+        time.perf_counter() - started,
+        hashed_files=hashed,
+        stage="evaluate",
+        metrics=headline_metrics(results),
+    )
     return results

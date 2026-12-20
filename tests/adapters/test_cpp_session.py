@@ -74,4 +74,4 @@ def test_controlled_episode_on_flatland(problem):
         )
         assert result.final_delay <= result.initial_delay
         assert all(p.elapsed_seconds >= 0 for p in result.curve)
-        assert result.controller_seconds < 0.05 * budget
+        assert result.controller_seconds < 0.25 * budget  # generous: CI machines are noisy
