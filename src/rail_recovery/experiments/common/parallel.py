@@ -5,7 +5,9 @@ Purpose:
     of CPU core. On hybrid CPUs (performance + efficiency cores) each worker
     pins itself to one logical CPU of a distinct performance core, so no
     run lands on a slow core and no two workers share a core (design:
-    Compute). Pinning uses ``SetProcessAffinityMask`` on Windows and
+    Compute). Asking for more workers than there are fast cores pins one
+    worker per physical core of any kind (faster but noisier timing).
+    Pinning uses ``SetProcessAffinityMask`` on Windows and
     ``os.sched_setaffinity`` on Linux, and is skipped elsewhere.
 
 Inputs:
@@ -42,6 +44,20 @@ def performance_cpus() -> list[int]:
 
     Returns an empty list when the information is unavailable.
     """
+    cores = _physical_cores()
+    if not cores:
+        return []
+    fastest = max(efficiency for efficiency, _ in cores)
+    return sorted(cpu for efficiency, cpu in cores if efficiency == fastest)
+
+
+def all_core_cpus() -> list[int]:
+    """One logical CPU id per physical core of any kind, fastest cores first."""
+    return [cpu for _, cpu in sorted(_physical_cores(), key=lambda core: (-core[0], core[1]))]
+
+
+def _physical_cores() -> list[tuple[int, int]]:
+    """``(efficiency class, lowest logical CPU)`` per physical core (Windows only)."""
     if sys.platform != "win32":
         return []
     kernel32 = ctypes.WinDLL("kernel32", use_last_error=True)
@@ -62,10 +78,7 @@ def performance_cpus() -> list[int]:
             lowest = (mask & -mask).bit_length() - 1
             cores.append((efficiency, lowest))
         offset += record_size
-    if not cores:
-        return []
-    fastest = max(efficiency for efficiency, _ in cores)
-    return sorted(cpu for efficiency, cpu in cores if efficiency == fastest)
+    return cores
 
 
 def pin_current_process(cpu: int) -> bool:
@@ -93,6 +106,9 @@ def _pin_from_queue(cpus: Any) -> None:
 def choose_cpus(workers: int, cpus: Sequence[int] | None = None) -> list[int | None]:
     """CPU id for each worker, or ``None`` (unpinned) when not enough are known."""
     available = list(cpus) if cpus is not None else performance_cpus()
+    if cpus is None and len(available) < workers:
+        LOGGER.warning("More workers than fast cores: pinning one worker per core of any kind")
+        available = all_core_cpus()
     if len(available) < workers:
         if available:
             LOGGER.warning(
