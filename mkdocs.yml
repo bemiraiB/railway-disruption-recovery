@@ -1,0 +1,93 @@
+site_name: Railway disruption recovery
+site_description: Budget-conditioned search control for MAPF-LNS on Flatland 3
+repo_url: https://github.com/bemiraiB/railway-disruption-recovery
+edit_uri: edit/main/docs/
+docs_dir: docs
+strict: true
+
+theme:
+  name: material
+  features:
+    - navigation.sections
+    - navigation.indexes
+    - navigation.top
+    - content.code.copy
+    - search.suggest
+  palette:
+    - scheme: default
+      toggle: {icon: material/weather-night, name: Dark mode}
+    - scheme: slate
+      toggle: {icon: material/weather-sunny, name: Light mode}
+
+markdown_extensions:
+  - admonition
+  - tables
+  - toc: {permalink: true}
+  - pymdownx.details
+  - pymdownx.highlight
+  - pymdownx.superfences:
+      custom_fences:
+        - name: mermaid
+          class: mermaid
+          format: !!python/name:pymdownx.superfences.fence_code_format
+
+plugins:
+  - search
+  - mkdocstrings:
+      handlers:
+        python:
+          paths: [src]
+          options:
+            docstring_style: google
+            show_source: false
+            show_root_heading: true
+            members_order: source
+            filters: ["!^_"]
+
+validation:
+  links:
+    not_found: info
+    unrecognized_links: info
+
+exclude_docs: |
+  /README.md
+
+nav:
+  - Home: index.md
+  - Tutorials:
+      - Your first repair: tutorials/first-repair.md
+  - How-to guides:
+      - Run a sweep: how-to/run-a-sweep.md
+      - Run the gates: how-to/run-the-gates.md
+      - Generate labels: how-to/generate-labels.md
+      - Train the controller: how-to/train-the-controller.md
+      - Evaluate methods: how-to/evaluate-methods.md
+      - Track experiments: how-to/track-experiments.md
+      - Run in the cloud: how-to/run-in-the-cloud.md
+      - Add a controller: how-to/add-a-controller.md
+  - Reference:
+      - Core package: reference/python-core.md
+      - Adapters: reference/python-adapters.md
+      - Experiments: reference/python-experiments.md
+      - Configs: reference/configs.md
+      - Output files: reference/outputs.md
+  - Explanation:
+      - Architecture (C4): explanation/architecture.md
+      - The controller: explanation/controller.md
+      - The test bench: explanation/test-bench.md
+  - Design:
+      - Design document: design/budget-controller.md
+      - Implementation plan: design/budget-controller-implementation.md
+      - Contracts: design/budget-controller-contracts.md
+      - Goldfish reviews: design/reviews/README.md
+  - Decisions (ADRs):
+      - adr/README.md
+      - adr/0001-record-architecture-decisions.md
+      - adr/0002-layered-architecture.md
+      - adr/0003-stepwise-lns-session.md
+      - adr/0004-decision-epochs.md
+      - adr/0005-rollout-labels.md
+      - adr/0006-model-and-inference.md
+      - adr/0007-evaluation-protocol.md
+      - adr/0008-engineering-guardrails.md
+      - adr/0009-documentation-system.md
