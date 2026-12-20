@@ -1,0 +1,65 @@
+{
+  "created_utc": "2026-12-20T10:54:10+00:00",
+  "elapsed_seconds": 4781.42,
+  "git_commit": "unknown",
+  "config": {
+    "scenarios": {
+      "scenario_config": "/home/Sanjitsriram/repo/configs/scenarios/baseline.yaml",
+      "base_seed": 3000,
+      "count": 50,
+      "max_seed_attempts": 5
+    },
+    "budgets_seconds": [
+      1.0,
+      5.0,
+      10.0,
+      30.0,
+      60.0
+    ],
+    "methods": [
+      "best_fixed",
+      "schedule",
+      "bandit",
+      "bandit_warm",
+      "learned"
+    ],
+    "solver_seeds": [
+      0,
+      1,
+      2
+    ],
+    "actions_file": "/home/Sanjitsriram/repo/results/train-sweep/actions.json",
+    "budget_table": "/home/Sanjitsriram/repo/results/train-sweep/budget_table.json",
+    "schedule": "/home/Sanjitsriram/repo/results/schedule/schedule.json",
+    "model_dir": "/home/Sanjitsriram/repo/models/controller-v1",
+    "epochs": 8,
+    "bandit_epochs": 16,
+    "oracle": true,
+    "teacher": {
+      "scenarios": 10,
+      "budgets_seconds": [
+        1.0,
+        5.0,
+        10.0
+      ],
+      "continuation_seeds": 3
+    },
+    "workers": 28
+  },
+  "versions": {
+    "rail_recovery": "0.1.0",
+    "lns_core": "0.1.0",
+    "flatland_rl": "3.0.15",
+    "scikit_learn": "1.9.1",
+    "python": "3.11.18"
+  },
+  "machine": {
+    "platform": "Linux-6.8.0-1077-gcp-x86_64-with-glibc2.35",
+    "cpu": "AMD EPYC 7B13",
+    "cpu_count": 56
+  },
+  "input_sha256": {
+    "results.csv": "1cef4746c3b326ef4372cef9d6872898430ff3f4cda0642bffea9451c9243669",
+    "model.npz": "c3cc5a676b1576fec62913c1d52fbb7ccba08ecc1f4b5f551b41dfa8a408e6db"
+  }
+}

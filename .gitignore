@@ -51,7 +51,7 @@ data/*
 !data/README.md
 experiments/runs/
 outputs/
-results/
+/results/
 logs/
 wandb/
 *.pkl
@@ -77,3 +77,4 @@ mlartifacts/
 *.tfstate.*
 *.tfvars
 cloud-run.log
+!docs/results/**/model.npz

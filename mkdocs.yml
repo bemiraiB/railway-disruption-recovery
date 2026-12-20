@@ -71,6 +71,8 @@ nav:
       - Experiments: reference/python-experiments.md
       - Configs: reference/configs.md
       - Output files: reference/outputs.md
+  - Results:
+      - Full run, 20 Dec 2026: results/2026-12-20-full-run/index.md
   - Explanation:
       - Architecture (C4): explanation/architecture.md
       - The controller: explanation/controller.md

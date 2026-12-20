@@ -1,0 +1,14 @@
+{
+  "cv_offline_regret": {
+    "ridge(alpha=0.1)": 0.018545645319885153,
+    "ridge(alpha=1)": 0.018523649491071555,
+    "ridge(alpha=10)": 0.018430272911728603,
+    "mlp": 0.02206541085916563
+  },
+  "chosen": "ridge(alpha=10)",
+  "rows": 1760,
+  "labels": [
+    "results/labels/labels.csv",
+    "results/labels-dagger/labels.csv"
+  ]
+}
