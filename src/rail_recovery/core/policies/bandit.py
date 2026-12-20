@@ -27,6 +27,7 @@ from __future__ import annotations
 import math
 from collections.abc import Mapping
 from dataclasses import dataclass
+from typing import TypeVar
 
 import numpy as np
 
@@ -35,6 +36,8 @@ from rail_recovery.core.domain import ReplanOrder
 from rail_recovery.core.observation import Observation
 from rail_recovery.core.policies.base import Decision, EpisodeContext
 from rail_recovery.core.session import SegmentOutcome
+
+K = TypeVar("K")
 
 NOISE_FLOOR = 1e-3
 #: Noise scale used until two rewards have been seen.
@@ -106,19 +109,18 @@ class ThompsonBanditController:
             return INITIAL_NOISE_SD
         return max(NOISE_FLOOR, float(np.std(self._rewards)))
 
-    def _sample(self, arms: Mapping[object, GaussianArm]) -> object:
+    def _sample(self, arms: Mapping[K, GaussianArm]) -> K:
         noise = self._noise_sd()
         draws = {key: self._rng.normal(*arm.posterior(noise)) for key, arm in arms.items()}
         return max(draws, key=lambda key: draws[key])
 
     def act(self, observation: Observation) -> Decision:
         """Sample an order (if several), then a size within it."""
-        candidates: Mapping[object, GaussianArm] = self.arms
+        candidates: Mapping[Action, GaussianArm] = self.arms
         if len(self._orders) > 1:
             order = self._sample(self.order_arms)
             candidates = {a: arm for a, arm in self.arms.items() if a.order is order}
         action = self._sample(candidates)
-        assert isinstance(action, Action)
         return Decision(action)
 
     def observe(self, observation: Observation) -> None:

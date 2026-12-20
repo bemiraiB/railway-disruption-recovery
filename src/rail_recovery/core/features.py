@@ -26,8 +26,11 @@ from __future__ import annotations
 import math
 
 import numpy as np
+from numpy.typing import NDArray
 
 from rail_recovery.core.observation import Observation
+
+FloatArray = NDArray[np.float64]
 
 FEATURE_SCHEMA_VERSION = 1
 
@@ -53,7 +56,7 @@ def _ratio(numerator: float, denominator: float) -> float:
     return numerator / denominator if denominator else 0.0
 
 
-def extract_features(observation: Observation, default_group_size: int) -> np.ndarray:
+def extract_features(observation: Observation, default_group_size: int) -> FloatArray:
     """Feature vector of ``observation`` in :data:`FEATURE_NAMES` order."""
     status = observation.status
     delays = status.train_delays

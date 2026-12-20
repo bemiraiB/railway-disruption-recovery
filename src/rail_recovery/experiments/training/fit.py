@@ -27,6 +27,7 @@ from datetime import datetime, timezone
 from typing import Any
 
 import numpy as np
+from numpy.typing import NDArray
 from sklearn.linear_model import Ridge
 from sklearn.model_selection import GroupKFold
 from sklearn.neural_network import MLPRegressor
@@ -38,6 +39,8 @@ from rail_recovery.core.model.artifact import ModelBundle, ModelCard
 from rail_recovery.core.model.mlp import CostModel
 from rail_recovery.experiments.common.run_info import git_commit
 from rail_recovery.experiments.training.dataset import Dataset
+
+FloatArray = NDArray[np.float64]
 
 
 @dataclass(frozen=True)
@@ -53,7 +56,7 @@ class TrainingConfig:
     seed: int = 0
 
 
-def offline_policy_regret(predicted: np.ndarray, regret: np.ndarray) -> float:
+def offline_policy_regret(predicted: FloatArray, regret: FloatArray) -> float:
     """Mean true regret of the action with the lowest predicted cost."""
     chosen = np.argmin(predicted, axis=1)
     return float(regret[np.arange(len(regret)), chosen].mean())

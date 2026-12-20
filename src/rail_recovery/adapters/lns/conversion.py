@@ -21,10 +21,12 @@ Example:
 from __future__ import annotations
 
 from collections.abc import Sequence
+from typing import Any
 
 import numpy as np
+from numpy.typing import NDArray
 
-from rail_recovery import _lns_core
+import rail_recovery._lns_core as _lns_core
 from rail_recovery.core.domain import (
     AnytimePoint,
     InitialSolution,
@@ -92,7 +94,7 @@ def to_core_settings(settings: SearchSettings) -> _lns_core.LnsSettings:
     return core
 
 
-def build_rail_graph(height: int, width: int, transitions: np.ndarray) -> _lns_core.RailGraph:
+def build_rail_graph(height: int, width: int, transitions: NDArray[Any]) -> _lns_core.RailGraph:
     """Build the C++ rail graph from ``height * width * 4`` transition bitmasks."""
     masks = np.ascontiguousarray(transitions, dtype=np.uint8).reshape(-1)
     return _lns_core.RailGraph(height, width, masks)

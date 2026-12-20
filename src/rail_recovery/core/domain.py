@@ -26,8 +26,9 @@ from __future__ import annotations
 
 import enum
 from dataclasses import dataclass, field
+from typing import Any
 
-import numpy as np
+from numpy.typing import NDArray
 
 NUM_HEADINGS = 4
 
@@ -123,7 +124,7 @@ class RepairProblem:
 
     height: int
     width: int
-    transitions: np.ndarray = field(repr=False, compare=False)
+    transitions: NDArray[Any] = field(repr=False, compare=False)
     current_time: int
     horizon: int
     trains: tuple[TrainSnapshot, ...]

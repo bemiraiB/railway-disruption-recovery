@@ -33,11 +33,12 @@ from __future__ import annotations
 
 from collections.abc import Sequence
 from dataclasses import dataclass
+from typing import Any
 
-import numpy as np
 from flatland.envs.rail_env import RailEnv
 from flatland.envs.rail_env_action import RailEnvActions
 from flatland.envs.step_utils.states import TrainState
+from numpy.typing import NDArray
 
 from rail_recovery.adapters.flatland.rail_env import (
     cell_index,
@@ -69,7 +70,7 @@ class StepReport:
 class PlanExecutor:
     """Steps a Flatland environment along a plan, one time step at a time."""
 
-    def __init__(self, env: RailEnv, masks: np.ndarray | None = None) -> None:
+    def __init__(self, env: RailEnv, masks: NDArray[Any] | None = None) -> None:
         """Wrap ``env``; ``masks`` defaults to :func:`transition_masks` of ``env``."""
         self.env = env
         self.width = env.width
@@ -127,8 +128,8 @@ class PlanExecutor:
                 deviations.append(handle)
         return StepReport(time, tuple(new_malfunctions), tuple(deviations))
 
-    def _matches_plan(self, agent, path: TrainPath | None, time: int) -> bool:
-        is_done = agent.state == TrainState.DONE
+    def _matches_plan(self, agent: Any, path: TrainPath | None, time: int) -> bool:
+        is_done = bool(agent.state == TrainState.DONE)
         if path is None or time >= path.arrival_time:
             return is_done
         if time < path.start_time:
@@ -197,7 +198,7 @@ class PlanExecutor:
         return tuple(trains)
 
     @staticmethod
-    def _earliest_entry(agent, time: int, counter: int) -> int:
+    def _earliest_entry(agent: Any, time: int, counter: int) -> int:
         """First time step at which an off-map train can be on its initial cell."""
         departure = int(agent.earliest_departure)
         if agent.state == TrainState.READY_TO_DEPART:

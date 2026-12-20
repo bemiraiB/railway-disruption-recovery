@@ -25,16 +25,19 @@ from collections.abc import Sequence
 from dataclasses import dataclass
 
 import numpy as np
+from numpy.typing import NDArray
+
+FloatArray = NDArray[np.float64]
 
 
 @dataclass(frozen=True)
 class CostModel:
     """Feed-forward network over standardised features."""
 
-    weights: tuple[np.ndarray, ...]
-    biases: tuple[np.ndarray, ...]
-    input_mean: np.ndarray
-    input_scale: np.ndarray
+    weights: tuple[FloatArray, ...]
+    biases: tuple[FloatArray, ...]
+    input_mean: FloatArray
+    input_scale: FloatArray
 
     def __post_init__(self) -> None:
         if not self.weights or len(self.weights) != len(self.biases):
@@ -50,12 +53,15 @@ class CostModel:
     @classmethod
     def from_layers(
         cls,
-        layers: Sequence[tuple[np.ndarray, np.ndarray]],
-        input_mean: np.ndarray,
-        input_scale: np.ndarray,
+        layers: Sequence[tuple[FloatArray, FloatArray]],
+        input_mean: FloatArray,
+        input_scale: FloatArray,
     ) -> CostModel:
         """Build from ``(W, b)`` pairs, converting everything to ``float64``."""
-        as_float = lambda a: np.asarray(a, dtype=np.float64)  # noqa: E731
+
+        def as_float(array: FloatArray) -> FloatArray:
+            return np.asarray(array, dtype=np.float64)
+
         return cls(
             tuple(as_float(w) for w, _ in layers),
             tuple(as_float(b) for _, b in layers),
@@ -78,7 +84,7 @@ class CostModel:
         """``"linear"`` for one layer, otherwise ``"mlp"``."""
         return "linear" if len(self.weights) == 1 else "mlp"
 
-    def predict(self, features: np.ndarray) -> np.ndarray:
+    def predict(self, features: FloatArray) -> FloatArray:
         """Predicted cost of every action for one vector or a batch."""
         hidden = (np.asarray(features, dtype=np.float64) - self.input_mean) / self.input_scale
         last = len(self.weights) - 1

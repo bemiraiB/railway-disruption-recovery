@@ -31,8 +31,15 @@ def plot_evaluation(summary: pd.DataFrame, path: Path) -> Path:
     figure, axis = plt.subplots(figsize=(7, 4.5))
     for method, group in summary.groupby("method"):
         group = group.sort_values("time_budget_seconds")
-        style = {"color": "black", "linewidth": 2.5} if method == "best_fixed" else {}
-        axis.plot(group["time_budget_seconds"], group["mean"], marker="o", label=method, **style)
+        reference = method == "best_fixed"
+        axis.plot(
+            group["time_budget_seconds"],
+            group["mean"],
+            marker="o",
+            label=str(method),
+            color="black" if reference else None,
+            linewidth=2.5 if reference else 1.5,
+        )
     axis.set_xscale("log")
     axis.set_xlabel("time budget (s)")
     axis.set_ylabel("mean delay left at the budget (train-steps)")

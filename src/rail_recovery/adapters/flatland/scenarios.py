@@ -130,7 +130,7 @@ class ScenarioConfig:
             raise ValueError(f"Unknown scenario config sections: {sorted(unknown)}")
         values = {}
         for name, section in sections.items():
-            section_type = section.default_factory  # type: ignore[misc]
+            section_type: Any = section.default_factory
             values[name] = _build_section(section_type, data.get(name) or {}, name)
         return cls(**values)
 
@@ -139,7 +139,7 @@ class ScenarioConfig:
         return {f.name: _section_to_dict(getattr(self, f.name)) for f in fields(self)}
 
 
-def _build_section(section_type: type, values: dict[str, Any], name: str):
+def _build_section(section_type: Any, values: dict[str, Any], name: str) -> Any:
     allowed = {f.name for f in fields(section_type)}
     unknown = set(values) - allowed
     if unknown:
@@ -147,7 +147,7 @@ def _build_section(section_type: type, values: dict[str, Any], name: str):
     return section_type(**values)
 
 
-def _section_to_dict(section) -> dict[str, Any]:
+def _section_to_dict(section: Any) -> dict[str, Any]:
     return {f.name: getattr(section, f.name) for f in fields(section)}
 
 
@@ -238,8 +238,8 @@ def generate_disruption_scenario(
                 f"Seed {seed}: trains {report.deviations} left the plan at step "
                 f"{report.time} without a malfunction"
             )
-        if executor.episode_done:
-            break
+        if executor.episode_done:  # step() can end the episode
+            break  # type: ignore[unreachable]
 
         problem = problem_now(paths)
         on_map = [h for h in report.new_malfunctions if env.agents[h].position is not None]

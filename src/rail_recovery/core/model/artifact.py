@@ -27,8 +27,11 @@ from dataclasses import asdict, dataclass, field
 from pathlib import Path
 
 import numpy as np
+from numpy.typing import NDArray
 
 from rail_recovery.core.model.mlp import CostModel
+
+FloatArray = NDArray[np.float64]
 
 MODEL_FILE = "model.npz"
 CARD_FILE = "model_card.json"
@@ -62,15 +65,15 @@ class ModelBundle:
 
     model: CostModel
     card: ModelCard
-    feature_min: np.ndarray
-    feature_max: np.ndarray
+    feature_min: FloatArray
+    feature_max: FloatArray
 
 
 def save_model(directory: str | Path, bundle: ModelBundle) -> Path:
     """Write ``model.npz`` and ``model_card.json`` into ``directory``."""
     target = Path(directory)
     target.mkdir(parents=True, exist_ok=True)
-    arrays: dict[str, np.ndarray] = {
+    arrays: dict[str, FloatArray] = {
         "input_mean": bundle.model.input_mean,
         "input_scale": bundle.model.input_scale,
         "feature_min": np.asarray(bundle.feature_min, dtype=np.float64),
@@ -107,7 +110,7 @@ def load_model(directory: str | Path) -> ModelBundle:
                 "trained_budgets": tuple(float(b) for b in raw["trained_budgets"]),
             }
         )
-        layers = []
+        layers: list[tuple[FloatArray, FloatArray]] = []
         while f"W{len(layers)}" in arrays:
             layers.append((arrays[f"W{len(layers)}"], arrays[f"b{len(layers)}"]))
         model = CostModel.from_layers(layers, arrays["input_mean"], arrays["input_scale"])

@@ -28,6 +28,7 @@ Example:
 from __future__ import annotations
 
 import numpy as np
+from numpy.typing import NDArray
 
 from rail_recovery.core.actions import Action, ActionSpace
 from rail_recovery.core.features import FEATURE_NAMES, FEATURE_SCHEMA_VERSION, extract_features
@@ -35,6 +36,8 @@ from rail_recovery.core.model.artifact import ModelBundle
 from rail_recovery.core.observation import Observation
 from rail_recovery.core.policies.base import Decision, EpisodeContext
 from rail_recovery.core.policies.budget_table import BudgetTable
+
+FloatArray = NDArray[np.float64]
 
 #: Share of a feature's training range allowed beyond each end.
 RANGE_WIDENING = 0.25
@@ -83,7 +86,7 @@ class LearnedController:
         self._budget = context.budget_seconds
         self._base = self.fallback.action_for(context.budget_seconds)
 
-    def _check(self, features: np.ndarray) -> str | None:
+    def _check(self, features: FloatArray) -> str | None:
         if self.schema_problem is not None:
             return "schema"
         low, high = self._budget_range
@@ -94,7 +97,7 @@ class LearnedController:
             return f"feature:{FEATURE_NAMES[int(outside[0])]}"
         return None
 
-    def predict(self, observation: Observation) -> np.ndarray:
+    def predict(self, observation: Observation) -> FloatArray:
         """Predicted final delay of each action (raises if the schema is wrong)."""
         if self.space is None:
             raise ValueError(f"Model cannot be used: {self.schema_problem}")

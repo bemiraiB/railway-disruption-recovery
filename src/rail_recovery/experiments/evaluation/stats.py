@@ -28,6 +28,7 @@ from collections.abc import Sequence
 
 import numpy as np
 import pandas as pd
+from numpy.typing import NDArray
 from scipy.stats import wilcoxon
 
 from rail_recovery.experiments.evaluation.methods import FIXED_PREFIX
@@ -39,11 +40,8 @@ KEYS = ["scenario_seed", "time_budget_seconds"]
 
 def per_scenario(results: pd.DataFrame) -> pd.DataFrame:
     """Mean final delay per method, scenario and budget (seeds averaged)."""
-    return (
-        results.groupby(["method", *KEYS], as_index=False)["final_delay"]
-        .mean()
-        .astype({"final_delay": float})
-    )
+    means = results.groupby(["method", *KEYS])["final_delay"].mean().astype(float)
+    return means.reset_index()
 
 
 def with_oracle(scenarios: pd.DataFrame) -> pd.DataFrame:
@@ -65,7 +63,7 @@ def relative_gains(scenarios: pd.DataFrame, method: str, reference: str) -> pd.D
 
 
 def bootstrap_lower_bound(
-    values: np.ndarray,
+    values: NDArray[np.float64],
     alpha: float = 0.05,
     resamples: int = BOOTSTRAP_RESAMPLES,
     seed: int = BOOTSTRAP_SEED,
@@ -97,7 +95,7 @@ def holm(p_values: Sequence[float]) -> list[float]:
     for rank, index in enumerate(order):
         running = max(running, min(1.0, (len(p) - rank) * p[index]))
         adjusted[index] = running
-    return adjusted.tolist()
+    return [float(value) for value in adjusted]
 
 
 def wilcoxon_by_budget(scenarios: pd.DataFrame, method: str, reference: str) -> pd.DataFrame:

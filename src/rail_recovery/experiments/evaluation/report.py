@@ -62,6 +62,7 @@ def write_report(results: pd.DataFrame, output: Path) -> str:
     summary.to_csv(output / "summary.csv", index=False)
     table = summary.pivot(index="method", columns="time_budget_seconds", values="mean")
 
+    budgets = [float(budget) for budget in table.columns]
     comparisons = []
     lines = ["# Evaluation report", "", "## Mean delay left at the budget", ""]
     lines += [_markdown(table.reset_index().rename(columns=str)), ""]
@@ -71,8 +72,8 @@ def write_report(results: pd.DataFrame, output: Path) -> str:
         tests = wilcoxon_by_budget(scenarios, method, REFERENCE).assign(method=method)
         comparisons.append(tests)
         gains = relative_gains(scenarios, method, REFERENCE)
-        primary = pooled_gain(gains, [b for b in table.columns if b < LONG_BUDGET_SECONDS])
-        long = pooled_gain(gains, [b for b in table.columns if b >= LONG_BUDGET_SECONDS])
+        primary = pooled_gain(gains, [b for b in budgets if b < LONG_BUDGET_SECONDS])
+        long = pooled_gain(gains, [b for b in budgets if b >= LONG_BUDGET_SECONDS])
         verdict = "beats" if primary[1] > 0 else "does not clearly beat"
         lines.append(
             f"- **{method}** {verdict} the best fixed setting at short budgets: mean gain "

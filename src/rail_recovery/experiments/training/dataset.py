@@ -25,22 +25,26 @@ import hashlib
 from collections.abc import Sequence
 from dataclasses import dataclass
 from pathlib import Path
+from typing import Any
 
 import numpy as np
 import pandas as pd
+from numpy.typing import NDArray
 
 from rail_recovery.core.features import FEATURE_NAMES
+
+FloatArray = NDArray[np.float64]
 
 
 @dataclass(frozen=True)
 class Dataset:
     """Arrays for model fitting."""
 
-    features: np.ndarray
-    costs: np.ndarray
-    regret: np.ndarray
-    groups: np.ndarray
-    budgets: np.ndarray
+    features: FloatArray
+    costs: FloatArray
+    regret: FloatArray
+    groups: FloatArray
+    budgets: FloatArray
     action_names: tuple[str, ...]
     sha256: str
 
@@ -52,10 +56,11 @@ def _action_names(columns: Sequence[str]) -> tuple[str, ...]:
     return tuple(column[len("cost_") :] for column in columns if column.startswith("cost_"))
 
 
-def regret_targets(costs: np.ndarray, base_index: np.ndarray) -> np.ndarray:
+def regret_targets(costs: FloatArray, base_index: NDArray[np.integer[Any]]) -> FloatArray:
     """Per-row regret of every action relative to the base action's cost."""
     base_cost = np.maximum(costs[np.arange(len(costs)), base_index], 1.0)
-    return (costs - costs.min(axis=1, keepdims=True)) / base_cost[:, None]
+    regret = (costs - costs.min(axis=1, keepdims=True)) / base_cost[:, None]
+    return np.asarray(regret, dtype=np.float64)
 
 
 def load_dataset(paths: Sequence[str | Path]) -> Dataset:
@@ -83,7 +88,7 @@ def load_dataset(paths: Sequence[str | Path]) -> Dataset:
     return Dataset(
         features=labels[[f"f_{n}" for n in FEATURE_NAMES]].to_numpy(dtype=np.float64),
         costs=costs,
-        regret=regret_targets(costs, base_index.to_numpy(dtype=int)),
+        regret=regret_targets(costs, base_index.to_numpy(dtype=np.int64)),
         groups=labels["scenario_seed"].to_numpy(),
         budgets=labels["budget_seconds"].to_numpy(dtype=np.float64),
         action_names=actions,

@@ -25,6 +25,10 @@ jobs:
       - run: pip install "ruff==$(grep -oP '^ruff==\K\S+' requirements.txt)"
       - run: ruff check .
       - run: ruff format --check .
+      - name: No file over 300 lines
+        run: python tools/check_file_length.py
+      - name: Every file has a Purpose/Inputs/Outputs/Example header
+        run: python tools/check_headers.py
 
   test:
     name: Tests (Python ${{ matrix.python-version }})
@@ -42,6 +46,9 @@ jobs:
           cache-dependency-path: requirements.txt
       - name: Install pinned environment (compiles the C++ replanner)
         run: pip install --no-deps -r requirements.txt
+      - name: Type check
+        if: matrix.python-version == '3.11'
+        run: mypy
       - run: pytest --cov --cov-report=term-missing
       - name: Smoke sweep
         run: python scripts/run_baseline_sweep.py --config configs/sweeps/smoke.yaml --output results/smoke
@@ -51,6 +58,17 @@ jobs:
         with:
           name: smoke-sweep
           path: results/smoke
+
+  docs:
+    name: Docs site
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.11"
+      - run: pip install --no-deps -r requirements/docs.txt
+      - run: mkdocs build --strict
 
   cpp:
     name: C++ bindings

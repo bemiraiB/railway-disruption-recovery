@@ -17,6 +17,7 @@ Example:
 from __future__ import annotations
 
 from pathlib import Path
+from typing import Any
 
 import matplotlib
 import matplotlib.ticker
@@ -26,6 +27,7 @@ matplotlib.use("Agg")
 import matplotlib.pyplot as plt  # noqa: E402
 import numpy as np  # noqa: E402
 import pandas as pd  # noqa: E402
+from numpy.typing import NDArray
 
 # Ordered blue ramp: larger repair groups are darker. Steps chosen so the
 # lightest line still has 2:1 contrast on white.
@@ -44,7 +46,7 @@ def _colours(count: int) -> list[str]:
     return [_ORDINAL_BLUES[int(round(p))] for p in positions]
 
 
-def _style_axes(axes) -> None:
+def _style_axes(axes: Any) -> None:
     axes.set_facecolor("white")
     axes.grid(True, which="major", color=_GRID, linewidth=0.8)
     axes.set_axisbelow(True)
@@ -58,7 +60,7 @@ def _style_axes(axes) -> None:
 
 
 def mean_anytime_curves(
-    curves: pd.DataFrame, results: pd.DataFrame, times: np.ndarray
+    curves: pd.DataFrame, results: pd.DataFrame, times: NDArray[Any]
 ) -> pd.DataFrame:
     """Average remaining-delay fraction over scenarios on a common time grid.
 
@@ -78,7 +80,8 @@ def mean_anytime_curves(
         rows.append(pd.DataFrame({"group_size": group_size, "time": times, "fraction": values}))
     if not rows:
         return pd.DataFrame(columns=["group_size", "time", "fraction"])
-    return pd.concat(rows).groupby(["group_size", "time"], as_index=False)["fraction"].mean()
+    grouped = pd.concat(rows).groupby(["group_size", "time"])["fraction"].mean()
+    return grouped.reset_index()
 
 
 def plot_sweep(results: pd.DataFrame, curves: pd.DataFrame, path: str | Path) -> Path:

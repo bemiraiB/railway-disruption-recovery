@@ -69,7 +69,7 @@ def noise_table(results: pd.DataFrame) -> pd.DataFrame:
     """Mean across scenarios of the per-scenario seed SD, per action and budget."""
     per = results.groupby(["action", "time_budget_seconds", "scenario_seed"])["final_delay"]
     sd = per.std(ddof=1).rename("seed_sd").reset_index()
-    return sd.groupby(["action", "time_budget_seconds"], as_index=False)["seed_sd"].mean()
+    return sd.groupby(["action", "time_budget_seconds"])["seed_sd"].mean().reset_index()
 
 
 def order_table(results: pd.DataFrame, noise: pd.DataFrame) -> pd.DataFrame:

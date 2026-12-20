@@ -48,11 +48,12 @@ def summarise(results: pd.DataFrame) -> pd.DataFrame:
 def best_fixed_per_budget(summary: pd.DataFrame, neighbourhood: str = "delay_based") -> BudgetTable:
     """Lowest mean delay per budget; ties go to the smaller group size."""
     entries = []
-    for budget, rows in summary.groupby("time_budget_seconds"):
+    for budget_value, rows in summary.groupby("time_budget_seconds"):
+        budget = float(budget_value)  # type: ignore[arg-type]
         ranked = rows.sort_values(["mean_total_delay", "group_size", "replan_order"])
         best = ranked.iloc[0]
         action = Action(int(best["group_size"])).with_order(str(best["replan_order"]))
-        entries.append(BudgetEntry(float(budget), action.name, float(best["mean_total_delay"])))
+        entries.append(BudgetEntry(budget, action.name, float(best["mean_total_delay"])))
     return BudgetTable(tuple(entries), neighbourhood)
 
 

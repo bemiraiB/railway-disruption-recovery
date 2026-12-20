@@ -21,7 +21,7 @@ Example:
 
 from __future__ import annotations
 
-from rail_recovery import _lns_core
+import rail_recovery._lns_core as _lns_core
 from rail_recovery.adapters.lns.conversion import (
     INITIAL,
     build_rail_graph,

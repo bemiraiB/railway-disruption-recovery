@@ -21,7 +21,7 @@ Example:
 
 from __future__ import annotations
 
-from typing import TYPE_CHECKING
+from typing import TYPE_CHECKING, Any
 
 import numpy as np
 from flatland.core.env_observation_builder import DummyObservationBuilder
@@ -30,6 +30,7 @@ from flatland.envs.malfunction_generators import MalfunctionParameters, ParamMal
 from flatland.envs.rail_env import RailEnv
 from flatland.envs.rail_env_action import RailEnvActions
 from flatland.envs.rail_generators import sparse_rail_generator
+from numpy.typing import NDArray
 
 from rail_recovery.core.domain import NUM_HEADINGS, decode_state, encode_state
 
@@ -74,7 +75,7 @@ def build_rail_env(
     return env
 
 
-def transition_masks(env: RailEnv) -> np.ndarray:
+def transition_masks(env: RailEnv) -> NDArray[Any]:
     """Return the allowed moves of every ``(cell, heading)`` as 4-bit masks.
 
     Entry ``encode_state(row, column, heading, width)`` has bit ``d`` set when a
@@ -105,7 +106,9 @@ def cell_index(position: tuple[int, int], width: int) -> int:
     return int(position[0]) * width + int(position[1])
 
 
-def movement_action(current: int, following: int, masks: np.ndarray, width: int) -> RailEnvActions:
+def movement_action(
+    current: int, following: int, masks: NDArray[Any], width: int
+) -> RailEnvActions:
     """Flatland action that moves a train from state ``current`` to ``following``.
 
     Raises:

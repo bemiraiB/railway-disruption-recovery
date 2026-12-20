@@ -97,7 +97,8 @@ def write_run_info(
     hashed_files: Mapping[str, str | Path] | None = None,
 ) -> Path:
     """Write ``run_info.json`` to ``output_dir`` and return its path."""
-    from rail_recovery import __version__, _lns_core
+    import rail_recovery._lns_core as _lns_core
+    from rail_recovery import __version__
 
     info: dict[str, Any] = {
         "created_utc": datetime.now(timezone.utc).isoformat(timespec="seconds"),

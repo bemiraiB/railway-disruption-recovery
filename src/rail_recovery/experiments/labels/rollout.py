@@ -30,9 +30,12 @@ from collections.abc import Sequence
 from dataclasses import dataclass
 
 import numpy as np
+from numpy.typing import NDArray
 
 from rail_recovery.core.actions import Action, ActionSpace
 from rail_recovery.core.session import SearchSession, SegmentRequest
+
+FloatArray = NDArray[np.float64]
 
 
 @dataclass(frozen=True)
@@ -40,8 +43,8 @@ class RolloutCosts:
     """Mean final delay and its standard error for each action."""
 
     actions: tuple[Action, ...]
-    mean: np.ndarray
-    sem: np.ndarray
+    mean: FloatArray
+    sem: FloatArray
     base: Action
 
     @property
@@ -53,10 +56,11 @@ class RolloutCosts:
             return self.base
         return self.actions[best]
 
-    def regret(self) -> np.ndarray:
+    def regret(self) -> FloatArray:
         """``(c(a) - min c) / c(base)``: loss relative to the base policy's outcome."""
         base_cost = self.mean[self.actions.index(self.base)]
-        return (self.mean - self.mean.min()) / max(float(base_cost), 1.0)
+        regret = (self.mean - self.mean.min()) / max(float(base_cost), 1.0)
+        return np.asarray(regret, dtype=np.float64)
 
 
 def continue_with(

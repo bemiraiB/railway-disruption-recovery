@@ -32,6 +32,7 @@ from dataclasses import dataclass, field
 from typing import Any
 
 import numpy as np
+from numpy.typing import NDArray
 
 from rail_recovery.core.actions import Action, ActionSpace
 from rail_recovery.core.features import FEATURE_NAMES, extract_features
@@ -39,6 +40,8 @@ from rail_recovery.core.observation import ObservationTracker
 from rail_recovery.core.policies.base import Controller, EpisodeContext
 from rail_recovery.core.session import SearchSession, SegmentRequest
 from rail_recovery.experiments.labels.rollout import rollout_costs
+
+FloatArray = NDArray[np.float64]
 
 
 @dataclass
@@ -51,7 +54,7 @@ class WalkResult:
 
 
 def _row(
-    tag: dict[str, Any], epoch: int, features: np.ndarray, costs: Any, next_action: Action
+    tag: dict[str, Any], epoch: int, features: FloatArray, costs: Any, next_action: Action
 ) -> dict[str, Any]:
     row: dict[str, Any] = {**tag, "epoch": epoch}
     row["state_id"] = f"{tag['scenario_seed']}-{tag['budget_seconds']:g}-{epoch}"

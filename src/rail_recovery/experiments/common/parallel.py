@@ -37,6 +37,7 @@ LOGGER = logging.getLogger(__name__)
 T = TypeVar("T")
 
 _RELATION_PROCESSOR_CORE = 0
+IS_WINDOWS = sys.platform.startswith("win")
 
 
 def performance_cpus() -> list[int]:
@@ -58,7 +59,7 @@ def all_core_cpus() -> list[int]:
 
 def _physical_cores() -> list[tuple[int, int]]:
     """``(efficiency class, lowest logical CPU)`` per physical core (Windows only)."""
-    if sys.platform != "win32":
+    if not IS_WINDOWS:
         return []
     kernel32 = ctypes.WinDLL("kernel32", use_last_error=True)
     size = ctypes.c_uint32(0)
@@ -84,13 +85,14 @@ def _physical_cores() -> list[tuple[int, int]]:
 def pin_current_process(cpu: int) -> bool:
     """Restrict this process to logical CPU ``cpu``; returns whether it worked."""
     try:
-        if sys.platform == "win32":
+        if IS_WINDOWS:
             kernel32 = ctypes.WinDLL("kernel32", use_last_error=True)
             kernel32.GetCurrentProcess.restype = ctypes.c_void_p
             handle = kernel32.GetCurrentProcess()
             return bool(kernel32.SetProcessAffinityMask(ctypes.c_void_p(handle), 1 << cpu))
-        if hasattr(os, "sched_setaffinity"):
-            os.sched_setaffinity(0, {cpu})
+        setter = getattr(os, "sched_setaffinity", None)
+        if setter is not None:
+            setter(0, {cpu})
             return True
     except OSError:
         return False
