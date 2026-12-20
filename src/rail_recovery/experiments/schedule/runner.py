@@ -89,12 +89,21 @@ def add_arguments(parser: argparse.ArgumentParser) -> None:
     """Options of the fit-schedule command."""
     parser.add_argument("--config", type=Path, required=True, help="schedule config YAML")
     parser.add_argument("--output", type=Path, required=True, help="output directory")
+    parser.add_argument("--workers", type=int, help="parallel worker processes")
+    parser.add_argument("--num-scenarios", type=int, help="override the number of scenarios")
+    parser.add_argument("--sweeps", type=int, help="override the coordinate-descent sweeps")
 
 
 def run(args: argparse.Namespace) -> int:
     """Fit schedules from parsed arguments."""
     started = time.perf_counter()
     data = yaml.safe_load(args.config.read_text(encoding="utf-8"))
+    if args.workers:
+        data["workers"] = args.workers
+    if args.num_scenarios:
+        data["scenarios"] = {**data["scenarios"], "count": args.num_scenarios}
+    if args.sweeps:
+        data["sweeps"] = args.sweeps
     fit_all(data, args.config.parent, args.output)
     write_run_info(args.output, data, time.perf_counter() - started)
     return 0

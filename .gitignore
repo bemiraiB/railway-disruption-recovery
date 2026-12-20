@@ -67,3 +67,4 @@ wandb/
 *.swp
 .DS_Store
 Thumbs.db
+cloud-results/
