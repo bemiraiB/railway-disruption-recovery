@@ -76,3 +76,4 @@ mlartifacts/
 *.tfstate
 *.tfstate.*
 *.tfvars
+cloud-run.log

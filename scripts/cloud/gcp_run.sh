@@ -39,8 +39,9 @@ $G compute scp --zone="$ZONE" --quiet "$OUT/source.tgz" "$VM:/tmp/source.tgz"
 $SSH "mkdir -p repo && tar xzf /tmp/source.tgz -C repo && cd repo && bash scripts/cloud/setup_vm.sh" \
   > "$OUT/setup.log" 2>&1 || { log "setup failed, see setup.log"; exit 1; }
 log "setup done; starting the pipeline on $WORKERS workers"
-$SSH "cd repo && mkdir -p logs && WORKERS=$WORKERS nohup bash scripts/cloud/run_full_pipeline.sh \
-  > logs/pipeline.log 2>&1 < /dev/null &"
+# setsid fully detaches the job, so the SSH session returns at once (plink waits otherwise)
+timeout 60 $SSH "cd repo && mkdir -p logs && WORKERS=$WORKERS setsid nohup bash \
+  scripts/cloud/run_full_pipeline.sh > logs/pipeline.log 2>&1 < /dev/null & disown" || true
 
 deadline=$(( $(date +%s) + MAX_HOURS * 3600 ))
 while [ "$(date +%s)" -lt "$deadline" ]; do
