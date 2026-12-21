@@ -75,3 +75,14 @@ def test_controlled_episode_on_flatland(problem):
         assert result.final_delay <= result.initial_delay
         assert all(p.elapsed_seconds >= 0 for p in result.curve)
         assert result.controller_seconds < 0.25 * budget  # generous: CI machines are noisy
+
+
+def test_per_iteration_limit_is_checked_and_kept_by_clones(problem):
+    with pytest.raises(ValueError):
+        CppLnsSession.create(problem, replan_seconds=0.0)
+    session = CppLnsSession.create(problem, seed=2, replan_seconds=1e-9)
+    start = session.status().total_delay
+    outcome = session.clone().run(SegmentRequest(Action(8), max_iterations=10))
+    # With an almost-zero limit every group is abandoned, so nothing is kept.
+    assert outcome.accepted == 0
+    assert outcome.delay_after == start

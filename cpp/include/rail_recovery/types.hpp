@@ -135,7 +135,7 @@ struct SegmentRequest {
 struct SegmentResult {
   int iterations = 0;
   int accepted = 0;
-  int failed = 0;
+  int failed = 0;   // not kept: planning failed, or (kOriginal) stopped once it could not win
   int skipped = 0;  // iterations whose neighbourhood rule found no usable group
   long long delay_before = 0;
   long long delay_after = 0;

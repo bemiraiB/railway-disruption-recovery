@@ -7,6 +7,9 @@ Purpose:
     search mode are fixed per session; by default the MAPF-LNS rules
     (``adaptive`` neighbourhood, ``original`` mode). The controller studies so
     far used ``delay_based`` with ``legacy`` mode (design: Action space).
+    ``replan_seconds`` is the per-iteration limit of ``original`` mode; MAPF-LNS
+    uses one hundredth of the run's budget. Left as ``None`` there is no limit,
+    because a step-wise session does not know the run's budget.
 
 Inputs:
     A :class:`RepairProblem`, an initial-plan rule, a seed, an expansion
@@ -58,13 +61,17 @@ class CppLnsSession:
         core: _lns_core.LnsSession,
         neighbourhood: Neighbourhood = Neighbourhood.ADAPTIVE,
         mode: SearchMode = SearchMode.ORIGINAL,
+        replan_seconds: float | None = None,
     ) -> None:
         """Wrap an initialised C++ session; use :meth:`create` to build one."""
         if not core.initialized:
             raise ValueError("The C++ session must be initialised first")
+        if replan_seconds is not None and replan_seconds <= 0:
+            raise ValueError("replan_seconds must be > 0")
         self._core = core
         self._neighbourhood = neighbourhood
         self._mode = mode
+        self._replan_seconds = replan_seconds
 
     @classmethod
     def create(
@@ -75,13 +82,14 @@ class CppLnsSession:
         max_expansions: int = DEFAULT_MAX_EXPANSIONS,
         neighbourhood: Neighbourhood = Neighbourhood.ADAPTIVE,
         mode: SearchMode = SearchMode.ORIGINAL,
+        replan_seconds: float | None = None,
     ) -> CppLnsSession:
         """Build the session and its safe first plan (this starts the session clock)."""
         graph = build_rail_graph(problem.height, problem.width, problem.transitions)
         agents = [to_core_agent(train) for train in problem.trains]
         core = _lns_core.LnsSession(graph, agents, problem.current_time, problem.horizon, seed)
         core.initialize(INITIAL[initial], max_expansions, MODE[mode])
-        return cls(core, neighbourhood, mode)
+        return cls(core, neighbourhood, mode, replan_seconds)
 
     def run(self, request: SegmentRequest) -> SegmentOutcome:
         """Run LNS iterations with the request's action until a limit is reached."""
@@ -93,6 +101,8 @@ class CppLnsSession:
         raw.max_seconds = math.inf if request.max_seconds is None else request.max_seconds
         raw.max_iterations = -1 if request.max_iterations is None else request.max_iterations
         raw.stop_at_zero_delay = True
+        if self._replan_seconds is not None:
+            raw.replan_seconds = self._replan_seconds
         result = self._core.run(raw)
         return SegmentOutcome(
             iterations=result.iterations,
@@ -109,7 +119,9 @@ class CppLnsSession:
 
     def clone(self) -> CppLnsSession:
         """Independent copy that continues from the same plan, counters and generator."""
-        return CppLnsSession(self._core.clone(), self._neighbourhood, self._mode)
+        return CppLnsSession(
+            self._core.clone(), self._neighbourhood, self._mode, self._replan_seconds
+        )
 
     def reseed(self, seed: int) -> None:
         """Replace the random generator."""
