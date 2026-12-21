@@ -23,6 +23,7 @@
 #include <pybind11/stl.h>
 
 #include <cstdint>
+#include <limits>
 #include <memory>
 #include <string>
 #include <vector>
@@ -66,7 +67,14 @@ PYBIND11_MODULE(_lns_core, m) {
 
   py::enum_<NeighbourhoodStrategy>(m, "NeighbourhoodStrategy")
       .value("RANDOM", NeighbourhoodStrategy::kRandom)
-      .value("DELAY_BASED", NeighbourhoodStrategy::kDelayBased);
+      .value("DELAY_BASED", NeighbourhoodStrategy::kDelayBased)
+      .value("AGENT_BASED", NeighbourhoodStrategy::kAgentBased)
+      .value("MAP_BASED", NeighbourhoodStrategy::kMapBased)
+      .value("ADAPTIVE", NeighbourhoodStrategy::kAdaptive);
+
+  py::enum_<SearchMode>(m, "SearchMode")
+      .value("ORIGINAL", SearchMode::kOriginal)
+      .value("LEGACY", SearchMode::kLegacy);
 
   py::enum_<ReplanOrder>(m, "ReplanOrder")
       .value("RANDOM", ReplanOrder::kRandom)
@@ -117,6 +125,8 @@ PYBIND11_MODULE(_lns_core, m) {
       .def_readwrite("group_size", &LnsSettings::group_size)
       .def_readwrite("neighbourhood", &LnsSettings::neighbourhood)
       .def_readwrite("replan_order", &LnsSettings::replan_order)
+      .def_readwrite("mode", &LnsSettings::mode)
+      .def_readwrite("replan_seconds", &LnsSettings::replan_seconds)
       .def_readwrite("seed", &LnsSettings::seed)
       .def_readwrite("stop_at_zero_delay", &LnsSettings::stop_at_zero_delay)
       .def_readwrite("max_expansions_per_search", &LnsSettings::max_expansions_per_search);
@@ -147,6 +157,8 @@ PYBIND11_MODULE(_lns_core, m) {
       .def_readwrite("group_size", &SegmentRequest::group_size)
       .def_readwrite("neighbourhood", &SegmentRequest::neighbourhood)
       .def_readwrite("order", &SegmentRequest::order)
+      .def_readwrite("mode", &SegmentRequest::mode)
+      .def_readwrite("replan_seconds", &SegmentRequest::replan_seconds)
       .def_readwrite("max_seconds", &SegmentRequest::max_seconds)
       .def_readwrite("max_iterations", &SegmentRequest::max_iterations)
       .def_readwrite("stop_at_zero_delay", &SegmentRequest::stop_at_zero_delay);
@@ -155,6 +167,7 @@ PYBIND11_MODULE(_lns_core, m) {
       .def_readonly("iterations", &SegmentResult::iterations)
       .def_readonly("accepted", &SegmentResult::accepted)
       .def_readonly("failed", &SegmentResult::failed)
+      .def_readonly("skipped", &SegmentResult::skipped)
       .def_readonly("delay_before", &SegmentResult::delay_before)
       .def_readonly("delay_after", &SegmentResult::delay_after)
       .def_readonly("seconds", &SegmentResult::seconds)
@@ -162,11 +175,13 @@ PYBIND11_MODULE(_lns_core, m) {
 
   py::class_<LnsSession>(m, "LnsSession")
       .def(py::init<std::shared_ptr<const RailGraph>, std::vector<AgentSpec>, int, int,
-                    std::uint64_t>(),
+                    std::uint64_t, bool>(),
            py::arg("graph"), py::arg("agents"), py::arg("current_time"), py::arg("horizon"),
-           py::arg("seed"))
+           py::arg("seed"), py::arg("stay_at_target") = false)
       .def("initialize", &LnsSession::initialize, py::arg("initial"),
-           py::arg("max_expansions_per_search"), py::call_guard<py::gil_scoped_release>(),
+           py::arg("max_expansions_per_search"), py::arg("mode") = SearchMode::kOriginal,
+           py::arg("max_seconds") = std::numeric_limits<double>::infinity(),
+           py::call_guard<py::gil_scoped_release>(),
            "Build the first feasible plan; raises RuntimeError when none is found.")
       .def("run", &LnsSession::run, py::arg("request"),
            py::call_guard<py::gil_scoped_release>(),
@@ -186,7 +201,9 @@ PYBIND11_MODULE(_lns_core, m) {
       .def_property_readonly("initialized", &LnsSession::initialized)
       .def_property_readonly("horizon", &LnsSession::horizon)
       .def_property_readonly("paths", &LnsSession::paths)
-      .def_property_readonly("free_flow", &LnsSession::free_flow);
+      .def_property_readonly("free_flow", &LnsSession::free_flow)
+      .def_property_readonly("stay_at_target", &LnsSession::stay_at_target)
+      .def_property_readonly("adaptive_weights", &LnsSession::adaptive_weights);
 
   py::class_<RepairSolver>(m, "RepairSolver")
       .def(py::init<std::shared_ptr<const RailGraph>, std::vector<AgentSpec>, int, int>(),

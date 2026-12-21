@@ -16,6 +16,7 @@
 
 #include "rail_recovery/rail_graph.hpp"
 
+#include <algorithm>
 #include <deque>
 #include <stdexcept>
 #include <utility>
@@ -32,7 +33,13 @@ RailGraph::RailGraph(int height, int width, std::vector<std::uint8_t> transition
   }
   successors_.assign(num_states(), {});
   predecessors_.assign(num_states(), {});
+  cell_neighbours_.assign(num_cells(), {});
   for (int cell = 0; cell < num_cells(); ++cell) {
+    for (int heading = 1; heading < kNumHeadings; ++heading) {
+      if (transitions[encode_state(cell, heading)] != transitions[encode_state(cell, 0)]) {
+        heading_free_ = false;
+      }
+    }
     for (int heading = 0; heading < kNumHeadings; ++heading) {
       const int state = encode_state(cell, heading);
       const std::uint8_t mask = transitions[state];
@@ -43,8 +50,14 @@ RailGraph::RailGraph(int height, int width, std::vector<std::uint8_t> transition
         const int next_state = encode_state(next_cell, next_heading);
         successors_[state].push_back(next_state);
         predecessors_[next_state].push_back(state);
+        cell_neighbours_[cell].push_back(next_cell);
+        cell_neighbours_[next_cell].push_back(cell);
       }
     }
+  }
+  for (std::vector<int>& cells : cell_neighbours_) {
+    std::sort(cells.begin(), cells.end());
+    cells.erase(std::unique(cells.begin(), cells.end()), cells.end());
   }
 }
 

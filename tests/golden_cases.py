@@ -27,6 +27,7 @@ from rail_recovery.core.domain import (
     Neighbourhood,
     RepairProblem,
     ReplanOrder,
+    SearchMode,
 )
 from rail_recovery.core.settings import SearchSettings
 
@@ -34,6 +35,15 @@ GOLDEN_FILE = Path(__file__).parent / "data" / "golden.json"
 CONFIGS = Path(__file__).resolve().parents[1] / "configs"
 #: Orders that existed when the golden file was made; later orders are not pinned.
 PINNED_ORDERS = ("random", "most_delayed_first", "shortest_route_first", "agent_id")
+#: Rules pinned in legacy mode (the earlier behaviour).
+LEGACY_RULES = (Neighbourhood.RANDOM, Neighbourhood.DELAY_BASED)
+#: Rules pinned in MAPF-LNS (original) mode.
+ORIGINAL_RULES = (
+    Neighbourhood.RANDOM,
+    Neighbourhood.AGENT_BASED,
+    Neighbourhood.MAP_BASED,
+    Neighbourhood.ADAPTIVE,
+)
 SCENARIO_CASES = (("smoke", 1), ("smoke", 2), ("smoke", 3), ("baseline", 1000))
 
 
@@ -56,24 +66,27 @@ def solver_digests() -> dict[str, dict[str, object]]:
     """Curve and path digest of iteration-limited runs for every pinned setting."""
     problem = golden_problem()
     digests: dict[str, dict[str, object]] = {}
-    for neighbourhood in Neighbourhood:
-        for order_name in PINNED_ORDERS:
-            for seed in (0, 7):
-                settings = SearchSettings(
-                    group_size=4,
-                    max_iterations=40,
-                    neighbourhood=neighbourhood,
-                    replan_order=ReplanOrder(order_name),
-                    seed=seed,
-                    stop_at_zero_delay=False,
-                )
-                result = solve(problem, settings, InitialSolution.DELAY_PROPAGATION)
-                name = f"smoke2-{neighbourhood.value}-{order_name}-seed{seed}"
-                digests[name] = {
-                    "curve": [[p.iteration, p.total_delay] for p in result.curve],
-                    "paths": _sha(repr(result.paths)),
-                    "iterations": result.iterations,
-                }
+    cases = [(SearchMode.LEGACY, rule, order) for rule in LEGACY_RULES for order in PINNED_ORDERS]
+    cases += [(SearchMode.ORIGINAL, rule, "random") for rule in ORIGINAL_RULES]
+    for mode, neighbourhood, order_name in cases:
+        for seed in (0, 7):
+            settings = SearchSettings(
+                group_size=4,
+                max_iterations=40,
+                neighbourhood=neighbourhood,
+                replan_order=ReplanOrder(order_name),
+                seed=seed,
+                stop_at_zero_delay=False,
+                mode=mode,
+            )
+            result = solve(problem, settings, InitialSolution.DELAY_PROPAGATION)
+            prefix = "smoke2" if mode is SearchMode.LEGACY else "smoke2-original"
+            name = f"{prefix}-{neighbourhood.value}-{order_name}-seed{seed}"
+            digests[name] = {
+                "curve": [[p.iteration, p.total_delay] for p in result.curve],
+                "paths": _sha(repr(result.paths)),
+                "iterations": result.iterations,
+            }
     return digests
 
 

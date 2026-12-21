@@ -50,6 +50,7 @@ from rail_recovery.core.domain import (
     Neighbourhood,
     RepairProblem,
     ReplanOrder,
+    SearchMode,
     TrainPath,
 )
 from rail_recovery.core.settings import SearchSettings
@@ -221,6 +222,9 @@ def generate_disruption_scenario(
             neighbourhood=Neighbourhood.DELAY_BASED,
             replan_order=ReplanOrder.RANDOM,
             seed=seed,
+            # The timetable generator is part of the test bench, not the method under
+            # study: keep the earlier rules so seeded scenarios stay exactly the same.
+            mode=SearchMode.LEGACY,
         ),
         InitialSolution.PRIORITIZED_PLANNING,
     )

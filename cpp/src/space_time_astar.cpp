@@ -2,7 +2,8 @@
 //
 // Purpose:
 //   Implement space-time A*: earliest-arrival search for one train over (state, time) that
-//   respects every other train's reservations.
+//   respects every other train's reservations (and, in stay-at-target mode, only finishes
+//   once no later path crosses the target cell).
 //
 // Inputs:
 //   A SearchRequest (start, earliest move time, target, horizon, distances, expansion limit).
@@ -17,6 +18,7 @@
 
 #include <algorithm>
 #include <cstdint>
+#include <limits>
 #include <queue>
 #include <stdexcept>
 #include <unordered_set>
@@ -35,17 +37,27 @@ struct Node {
 struct QueueEntry {
   int f;
   int time;
+  std::uint64_t tie;  // creation order, or a random number when ties are broken at random
   int node;
 };
 
-// Lowest f first; among equal f prefer later time (deeper nodes).
+// Lowest f first; among equal f prefer later time (deeper nodes, i.e. closer to the target),
+// then the smaller tie value.
 struct QueueOrder {
   bool operator()(const QueueEntry& a, const QueueEntry& b) const {
     if (a.f != b.f) return a.f > b.f;
     if (a.time != b.time) return a.time < b.time;
-    return a.node > b.node;
+    return a.tie > b.tie;
   }
 };
+
+// SplitMix64: a fast, well-mixed hash used to draw per-node tie values.
+std::uint64_t mix(std::uint64_t x) {
+  x += 0x9E3779B97F4A7C15ULL;
+  x = (x ^ (x >> 30)) * 0xBF58476D1CE4E5B9ULL;
+  x = (x ^ (x >> 27)) * 0x94D049BB133111EBULL;
+  return x ^ (x >> 31);
+}
 
 }  // namespace
 
@@ -61,16 +73,33 @@ std::optional<Path> find_path(const RailGraph& graph, const ReservationTable& re
   const int num_states = graph.num_states();
   const int earliest_move = request.earliest_move_time;
 
+  // Stay-at-target mode: the agent keeps its target cell after arriving, so it may only
+  // finish once no other path uses that cell any more.
+  const int holding_time = reservations.stay_at_target()
+                               ? reservations.last_path_time(request.target_cell) + 1
+                               : 0;
+
+  // No path can finish before holding_time, so every node's bound is at least that (this
+  // keeps the search from sweeping the whole map while it waits for the target to clear).
   auto lower_bound = [&](int state, int time) -> int {
     if (state == kOffMap) {
-      return std::max(time + 1, earliest_move) + start_distance;
+      return std::max(std::max(time + 1, earliest_move) + start_distance, holding_time);
     }
     const int h = distance[state];
-    if (h == 0) return time;
-    return std::max(time, earliest_move - 1) + h;
+    if (h == 0) return std::max(time, holding_time);
+    return std::max(std::max(time, earliest_move - 1) + h, holding_time);
   };
+  // On a heading-free graph (open grid) states of one cell are interchangeable, so a
+  // cell is visited once per time step, as in classic space-time A*.
+  const bool merge_headings = graph.heading_free();
+  // Stay-at-target mode: after the last stored path arrives nothing moves any more, so
+  // (as in MAPF-LNS) the search continues in space only: one visit per state and no waiting.
+  const int static_from = reservations.stay_at_target() ? reservations.makespan() + 1
+                                                        : std::numeric_limits<int>::max();
   auto node_key = [&](int state, int time) -> std::int64_t {
-    return static_cast<std::int64_t>(time) * (num_states + 1) + (state + 1);
+    const int key_state = merge_headings && state >= 0 ? encode_state(state_cell(state), 0) : state;
+    const int key_time = std::min(time, static_from);
+    return static_cast<std::int64_t>(key_time) * (num_states + 1) + (key_state + 1);
   };
 
   std::vector<Node> nodes;
@@ -84,7 +113,11 @@ std::optional<Path> find_path(const RailGraph& graph, const ReservationTable& re
     const int f = lower_bound(state, time);
     if (f > request.horizon) return;
     nodes.push_back({state, time, parent});
-    open.push({f, time, static_cast<int>(nodes.size()) - 1});
+    const int index = static_cast<int>(nodes.size()) - 1;
+    const std::uint64_t tie = request.random_ties
+                                  ? mix(request.tie_seed + static_cast<std::uint64_t>(index))
+                                  : static_cast<std::uint64_t>(index);
+    open.push({f, time, tie, index});
   };
 
   push(request.off_map ? kOffMap : request.start_state, request.start_time, -1);
@@ -95,7 +128,8 @@ std::optional<Path> find_path(const RailGraph& graph, const ReservationTable& re
     open.pop();
     const Node node = nodes[entry.node];
 
-    if (node.state != kOffMap && state_cell(node.state) == request.target_cell) {
+    if (node.state != kOffMap && state_cell(node.state) == request.target_cell &&
+        node.time >= holding_time) {
       Path path;
       std::vector<int> reversed;
       int index = entry.node;
@@ -125,7 +159,7 @@ std::optional<Path> find_path(const RailGraph& graph, const ReservationTable& re
     }
 
     const int cell = state_cell(node.state);
-    if (reservations.is_cell_free(cell, next_time, request.agent)) {
+    if (node.time < static_from && reservations.is_cell_free(cell, next_time, request.agent)) {
       push(node.state, next_time, entry.node);
     }
     if (!may_move) continue;

@@ -10,7 +10,8 @@ scenarios:
 
 policy:                   # fixed policy: same choices in every LNS iteration
   group_sizes: [2, 4, 8, 16, 32]
-  neighbourhood: delay_based   # random | delay_based
+  neighbourhood: delay_based   # random | delay_based | agent_based | map_based | adaptive
+  engine: legacy               # legacy = rules used for the earlier results; original = MAPF-LNS
   replan_order: random         # random | most_delayed_first | shortest_route_first | agent_id
 
 time_budgets_seconds: [1, 5, 10, 30, 60]
