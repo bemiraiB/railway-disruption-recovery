@@ -1,0 +1,13 @@
+# The faster clash repair, and what each part adds
+# (see docs/results/2026-12-23-mapf-arp-repair/pass-rule.md).
+solver_seeds: [0, 1, 2]
+checkpoints: [5, 10, 30]
+methods:
+  lns_4: {engine: lns, group_size: 4, budget: 30}
+  lns_8: {engine: lns, group_size: 8, budget: 30}
+  arp_trains: {engine: arp, preset: trains, budget: 10}
+  arp_trains_30s: {engine: arp, preset: trains, budget: 30}
+  arp_trains_5s: {engine: arp, preset: trains, budget: 5}
+  arp_time_step: {engine: arp, preset: trains, search: time_step, budget: 10}
+  arp_no_repair: {engine: arp, preset: trains, repair_share: 0.0, budget: 10}
+  arp_no_sections: {engine: arp, preset: trains, section_prices: false, budget: 10}

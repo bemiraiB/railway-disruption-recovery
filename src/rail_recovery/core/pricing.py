@@ -100,7 +100,7 @@ class PricingSettings:
             starts=(PricingStart.TIMETABLE, PricingStart.SCRATCH),
             search=PricedSearch.INTERVAL,
             section_prices=True,
-            repair_share=0.2,
+            repair_share=0.1,
         )
 
 

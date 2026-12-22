@@ -123,9 +123,8 @@ class LnsSession {
   void finish_first_plan();
 
   // pricing/clash_repair.cpp: makes a plan with a few clashes valid; false when it cannot.
-  // The reservations must hold no active train's path.
-  bool repair_clashes(std::vector<Path>& plan, const std::vector<std::vector<int>>& groups,
-                      double max_seconds);
+  bool repair_clashes(const std::vector<PricedTrain>& trains, std::vector<Path>& plan,
+                      const std::vector<std::vector<int>>& groups, double max_seconds);
 
   // lns_loop.cpp: replan `group` in order; true and `new_cost` when it is kept.
   bool replan_group(const std::vector<int>& group, const SegmentRequest& request,

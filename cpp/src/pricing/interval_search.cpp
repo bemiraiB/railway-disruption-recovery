@@ -151,7 +151,7 @@ void IntervalSearch::push_arrivals(Pending arrivals, Cost limit) {
       cheapest = kInfiniteCost;
     }
     const Cost cost = step_cost(from.state, to, time);
-    if (cost < cheapest) {
+    if (cost < cheapest && !(forbid_clashes_ && cost > 0)) {
       cheapest = cost;
       push(to, time, interval_end, arrivals.from, from.paid + cost);
     }
@@ -182,7 +182,7 @@ void IntervalSearch::expand(int index, Cost f) {
     push_arrivals({index, next, first, last}, f);
   }
   // ... or pay to stay through the first priced time step.
-  if (node.interval_end <= horizon_) {
+  if (node.interval_end <= horizon_ && !forbid_clashes_) {
     push(node.state, node.interval_end, next_priced_time(node.state, node.interval_end), index,
          node.paid + step_cost(node.state, node.state, node.interval_end));
   }

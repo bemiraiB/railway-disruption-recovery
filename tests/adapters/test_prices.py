@@ -217,3 +217,36 @@ def test_both_searches_find_the_same_lowest_cost_for_robots(stay):
             random_prices(table, rng)
         step, interval = both_costs(graph, table, None, agents[0], 0, 0, 80)
         assert step == interval, seed
+
+
+def test_forbidding_clashes_gives_the_earliest_free_arrival():
+    side, too_dear = 6, 10_000.0  # a price nobody pays while a free way exists
+    grid = np.ones((side, side), dtype=bool)
+    grid[2, 1:4] = grid[4, 2:5] = False
+    free = [int(cell) for cell in np.flatnonzero(grid)]
+    graph = core.RailGraph(side, side, grid_transitions(GridMap(grid)))
+    found = blocked = 0
+    for seed in range(60):
+        rng = random.Random(seed)
+        starts, targets = rng.sample(free, 16), rng.sample(free, 16)
+        agents = [corridor_agent(i, s, 0, t) for i, (s, t) in enumerate(zip(starts, targets))]  # noqa: B905
+        table = core.PriceTable(graph, 0, too_dear, False)
+        alone = core.PriceTable(graph, 0, 1.0, False)
+        for index, agent in enumerate(agents[1:], start=1):
+            kind = core.SearchKind.TIME_STEP
+            table.insert(core.find_priced_path(graph, alone, None, agent, index, 0, 60, kind)[0])
+        for start in free:
+            agent = corridor_agent(0, start, 0, targets[0])
+            _, cost = core.find_priced_path(
+                graph, table, None, agent, 0, 0, 60, core.SearchKind.TIME_STEP
+            )
+            path, free_cost = core.find_priced_path(
+                graph, table, None, agent, 0, 0, 60, core.SearchKind.INTERVAL, forbid_clashes=True
+            )
+            if cost < too_dear:
+                found += 1
+                assert free_cost == cost == path.arrival_time
+            else:
+                blocked += 1
+                assert len(path) == 0
+    assert found > 100 and blocked > 10

@@ -50,7 +50,7 @@ PricedTrain priced_train(const AgentSpec& agent, int index, int current_time,
 std::tuple<Path, double> find_priced_path(const RailGraph& graph, const PriceTable& table,
                                           const SectionPrices* sections, const AgentSpec& agent,
                                           int index, int current_time, int horizon,
-                                          SearchKind kind) {
+                                          SearchKind kind, bool forbid_clashes) {
   const std::vector<int> distances = graph.distances_to(agent.target_cell);
   const PricedTrain train = priced_train(agent, index, current_time, &distances);
   const auto run = [&](auto&& search) {
@@ -58,7 +58,11 @@ std::tuple<Path, double> find_priced_path(const RailGraph& graph, const PriceTab
     Path path = search.find(train);
     return std::make_tuple(std::move(path), to_steps(search.last_cost()));
   };
-  if (kind == SearchKind::kInterval) return run(IntervalSearch(graph, table, horizon));
+  if (kind == SearchKind::kInterval) {
+    IntervalSearch search(graph, table, horizon);
+    search.forbid_clashes(forbid_clashes);
+    return run(search);
+  }
   return run(PricedSearch(graph, table, horizon));
 }
 
@@ -118,6 +122,7 @@ void bind_prices(py::module_& m) {
 
   m.def("find_priced_path", &find_priced_path, py::arg("graph"), py::arg("table"),
         py::arg("sections").none(true), py::arg("agent"), py::arg("index"),
-        py::arg("current_time"), py::arg("horizon"), py::arg("kind"));
+        py::arg("current_time"), py::arg("horizon"), py::arg("kind"),
+        py::arg("forbid_clashes") = false);
   m.def("shifted_timetable", &shifted_timetable, py::arg("agent"), py::arg("current_time"));
 }

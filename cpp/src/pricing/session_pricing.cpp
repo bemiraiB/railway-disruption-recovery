@@ -49,7 +49,7 @@ PricingResult LnsSession::run_pricing(const PricingRequest& request) {
     }
   }
 
-  ResourcePricing pricing(*graph_, std::move(trains), current_time_, horizon_, stay_at_target(),
+  ResourcePricing pricing(*graph_, trains, current_time_, horizon_, stay_at_target(),
                           request, random_);
   result.feasible = pricing.run(std::move(first_paths));
   result.rounds = pricing.rounds();
@@ -68,7 +68,7 @@ PricingResult LnsSession::run_pricing(const PricingRequest& request) {
       pricing.complete()) {
     const double used = std::chrono::duration<double>(Clock::now() - start).count();
     result.feasible = result.repaired =
-        repair_clashes(plan, pricing.clashing_groups(),
+        repair_clashes(trains, plan, pricing.clashing_groups(),
                        std::max(request.repair_seconds, request.max_seconds - used));
   }
   if (result.feasible) {

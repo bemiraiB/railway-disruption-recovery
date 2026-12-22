@@ -8,24 +8,24 @@
 //   finds no route, the trains that come near its priced route follow.
 //
 // Inputs:
-//   Paths by position in the session's active trains, the groups of trains
-//   that clash, and a time limit.
+//   The trains, their paths, the groups of trains that clash (all by position
+//   in the session's active trains), and a time limit.
 //
 // Outputs:
-//   True and a clash-free plan, or false. The session's reservations are used
-//   as a scratch pad and hold no path of an active train afterwards.
+//   True and a clash-free plan, or false.
 //
 // Example:
-//   bool valid = repair_clashes(plan, pricing.clashing_groups(), 1.0);
+//   bool valid = repair_clashes(trains, plan, pricing.clashing_groups(), 1.0);
 
 #include <algorithm>
 #include <chrono>
-#include <optional>
 #include <set>
 #include <utility>
 #include <vector>
 
 #include "rail_recovery/lns_session.hpp"
+#include "rail_recovery/pricing/interval_search.hpp"
+#include "rail_recovery/pricing/price_table.hpp"
 
 namespace rail_recovery {
 namespace {
@@ -71,7 +71,7 @@ bool comes_near(const Path& path, const Path& other, int reach) {
 
 }  // namespace
 
-bool LnsSession::repair_clashes(std::vector<Path>& plan,
+bool LnsSession::repair_clashes(const std::vector<PricedTrain>& trains, std::vector<Path>& plan,
                                 const std::vector<std::vector<int>>& groups,
                                 double max_seconds) {
   const Clock::time_point start = Clock::now();
@@ -84,9 +84,7 @@ bool LnsSession::repair_clashes(std::vector<Path>& plan,
     }
   }
   std::vector<char> off_map(plan.size(), 0);
-  for (std::size_t k = 0; k < plan.size(); ++k) {
-    off_map[k] = agents_[active_[k]].status == AgentStatus::kOffMap ? 1 : 0;
-  }
+  for (std::size_t k = 0; k < plan.size(); ++k) off_map[k] = trains[k].off_map ? 1 : 0;
   std::vector<int> order = trains_to_replan(std::move(clashes_with), off_map);
   random_.shuffle(order);
   // Trains on the map block others where they stand, so they go first.
@@ -95,9 +93,10 @@ bool LnsSession::repair_clashes(std::vector<Path>& plan,
 
   const std::vector<Path> priced = plan;
   for (const int k : order) plan[static_cast<std::size_t>(k)] = Path{};
-  for (std::size_t k = 0; k < plan.size(); ++k) {
-    if (!plan[k].empty()) reservations_.add_path(active_[k], plan[k]);
-  }
+  PriceTable table(*graph_, current_time_, kCostUnit, /*stay_at_target=*/false);
+  IntervalSearch search(*graph_, table, horizon_);
+  search.forbid_clashes(true);
+  for (const Path& path : plan) table.insert(path);
   bool solved = false;
   int reach = 4;
   while (!solved) {
@@ -106,16 +105,15 @@ bool LnsSession::repair_clashes(std::vector<Path>& plan,
     for (; done < order.size(); ++done) {
       in_time = std::chrono::duration<double>(Clock::now() - start).count() < max_seconds;
       const std::size_t k = static_cast<std::size_t>(order[done]);
-      std::optional<Path> path = in_time ? plan_single(active_[k]) : std::nullopt;
-      if (!path) break;
-      plan[k] = std::move(*path);
-      reservations_.add_path(active_[k], plan[k]);
+      if (in_time) plan[k] = search.find(trains[k]);
+      if (plan[k].empty()) break;
+      table.insert(plan[k]);
     }
     solved = done == order.size();
     if (solved) break;
     for (std::size_t j = 0; j < done; ++j) {
       const std::size_t k = static_cast<std::size_t>(order[j]);
-      reservations_.remove_path(active_[k], plan[k]);
+      table.erase(plan[k]);
       plan[k] = Path{};
     }
     if (!in_time) break;
@@ -128,7 +126,7 @@ bool LnsSession::repair_clashes(std::vector<Path>& plan,
     const std::size_t before = order.size();
     for (std::size_t k = 0; k < plan.size(); ++k) {
       if (plan[k].empty() || !comes_near(priced[stuck], plan[k], reach)) continue;
-      reservations_.remove_path(active_[k], plan[k]);
+      table.erase(plan[k]);
       plan[k] = Path{};
       order.push_back(static_cast<int>(k));
     }
@@ -136,9 +134,6 @@ bool LnsSession::repair_clashes(std::vector<Path>& plan,
                           [&](int k) { return off_map[static_cast<std::size_t>(k)] == 0; });
     if (order.size() == before && reach > horizon_) break;
     reach *= 4;
-  }
-  for (std::size_t k = 0; k < plan.size(); ++k) {
-    if (!plan[k].empty()) reservations_.remove_path(active_[k], plan[k]);
   }
   return solved;
 }

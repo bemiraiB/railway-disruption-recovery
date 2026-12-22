@@ -39,6 +39,9 @@ def test_the_committed_methods_load():
     assert methods["arp_scratch"].pricing.starts == (PricingStart.SCRATCH,)
     assert not methods["arp_no_sections"].pricing.section_prices
 
+    repair = load_check_config(CONFIGS / "pricing" / "repair_check.yaml")
+    assert {m.name: m for m in repair.methods}["arp_time_step"].pricing.search.value == "time_step"
+
 
 def test_unknown_options_are_rejected(tmp_path):
     for options in ("{engine: lns, budget: 1, preset: paper}", "{engine: other, budget: 1}"):
@@ -82,6 +85,7 @@ def table(new_delay, plan_error="", seconds=10.0):
                     "method": method,
                     "solver_seed": 0,
                     "initial_delay": 120,
+                    "budget": 10 if method == "arp_trains" else 30,
                     "seconds": seconds if method == "arp_trains" else 30.0,
                     "plan_error": plan_error,
                     "delay_10s": 100 + worse if lns else new_delay + scenario,

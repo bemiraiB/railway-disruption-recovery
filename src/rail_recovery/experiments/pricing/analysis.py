@@ -97,7 +97,8 @@ def analyse(runs_path: Path, output: Path) -> dict[str, bool]:
     for trains in sorted(runs["trains"].unique()):
         rows.append(compare(runs, trains, NEW_METHOD, 10, 30))
         for method in sorted(set(runs["method"])):
-            if not method.startswith("lns_"):
+            budget = runs.loc[runs["method"] == method, "budget"].min()
+            if not method.startswith("lns_") and budget >= 10:
                 rows.append(compare(runs, trains, method, 10, 10))
         rows.append(compare(runs, trains, f"{NEW_METHOD}_30s", 30, 30))
     table = pd.DataFrame(rows)

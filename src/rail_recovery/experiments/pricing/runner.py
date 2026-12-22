@@ -37,6 +37,7 @@ from rail_recovery.core.metrics import delay_at_budget
 from rail_recovery.core.plan_check import find_plan_error
 from rail_recovery.core.pricing import (
     PricedRepairSettings,
+    PricedSearch,
     PricingRun,
     PricingSettings,
     PricingStart,
@@ -79,6 +80,8 @@ def _method(name: str, raw: dict[str, Any]) -> Method:
     if engine != "arp":
         raise ValueError(f"{name}: engine must be lns or arp, not {engine!r}")
     settings = PRESETS[options.pop("preset")]()
+    if "search" in options:
+        options["search"] = PricedSearch(options["search"])
     if "starts" in options:
         options["starts"] = tuple(PricingStart(value) for value in options["starts"])
     return Method(name, budget, group_size, replace(settings, **options))

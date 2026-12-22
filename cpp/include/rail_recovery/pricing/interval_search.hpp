@@ -40,6 +40,9 @@ class IntervalSearch {
  public:
   IntervalSearch(const RailGraph& graph, const PriceTable& prices, int horizon);
 
+  // When on, a priced step is not allowed at any price: the search returns the earliest
+  // arrival that clashes with nobody in the table, or an empty Path.
+  void forbid_clashes(bool forbid) { forbid_clashes_ = forbid; }
   void use_sections(const SectionPrices* sections) { sections_ = sections; }
   Path find(const PricedTrain& train, const std::vector<Cost>* heuristic = nullptr);
   // Travel time plus prices of the last path found.
@@ -117,6 +120,7 @@ class IntervalSearch {
   const SectionPrices* sections_ = nullptr;
   int horizon_;
   bool merge_headings_;
+  bool forbid_clashes_ = false;
   const PricedTrain* train_ = nullptr;
   const std::vector<Cost>* heuristic_ = nullptr;
   Cost best_ = 0;

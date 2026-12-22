@@ -102,8 +102,8 @@ Each one is off in `PricingSettings.paper()` and can be switched on alone.
     a path of exactly the same cost as the paper's search. On an open robot grid it is slower, so
     the paper's search stays the default there.
 4.  **Clash repair** (`clash_repair`). With a fixed time limit the prices may not be finished. In
-    the last 20 % of the time, trains that still clash are taken out (those off the map first) and
-    planned again around the others.
+    the last 10 % of the time, trains that still clash are taken out (those off the map first) and
+    planned again around the others, with the interval search and clashes forbidden.
 
 A plan is adopted only when it is valid and has less delay than the current one, so the result is
 never worse than delay propagation.
