@@ -95,7 +95,8 @@ Each one is off in `PricingSettings.paper()` and can be switched on alone.
     track cannot pass. Pricing one cell only moves the meeting to the next cell. So the whole
     section between two switches gets a price, paid once per opposing train met in it. Like the
     paper's target price it has no time index, and past the same threshold it jumps to the time
-    a train needs for the section.
+    a train needs for the section. *In the comparison this gave no measurable gain*, so it is a
+    candidate for removal.
 3.  **Interval search** (`interval_search`). Between two prices, waiting is free, so all those time
     steps are one node, as in safe-interval path planning (Phillips and Likhachev, 2011). It finds
     a path of exactly the same cost as the paper's search. On an open robot grid it is slower, so
