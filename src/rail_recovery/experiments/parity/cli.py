@@ -22,7 +22,10 @@ import argparse
 from dataclasses import replace
 from pathlib import Path
 
+import yaml
+
 from rail_recovery.experiments.parity.analysis import analyse_parity
+from rail_recovery.experiments.parity.paper import compare_with_paper
 from rail_recovery.experiments.parity.runner import load_parity_config, run_parity
 
 
@@ -60,4 +63,8 @@ def main(argv: list[str] | None = None) -> int:
         "final_delay_verdict",
     ]
     print(summary[columns].to_string(index=False))
+    rows = yaml.safe_load(args.config.read_text(encoding="utf-8"))["maps"]
+    if any("paper" in row for row in rows):
+        for line in compare_with_paper(args.out, rows):
+            print(line)
     return 0

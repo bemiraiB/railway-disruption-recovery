@@ -41,15 +41,24 @@ CurvePoint = tuple[float, int, int]
 
 
 @dataclass(frozen=True)
+class MapSpec:
+    """One benchmark row: a map, its number of agents and the settings for that row."""
+
+    name: str
+    agents: int
+    group_size: int  # neighbourhood size N
+    reference_init: str = "PP"  # first-plan solver of the reference program (PP, PPS, EECBS)
+
+
+@dataclass(frozen=True)
 class ParityConfig:
     """Instances and shared settings of a parity check."""
 
     data_dir: Path  # holds maps/<name>.map and scen/scen-random/<name>-random-<i>.scen
     reference_binary: Path  # the reference MAPF-LNS executable (built locally)
-    maps: tuple[tuple[str, int], ...]  # (map name, number of agents)
+    maps: tuple[MapSpec, ...]
     scenarios: tuple[int, ...]
     seeds: tuple[int, ...]
-    group_size: int = 8
     time_budget_seconds: float = 60.0
     workers: int = 1
 
@@ -77,13 +86,24 @@ def load_parity_config(path: str | Path) -> ParityConfig:
     return ParityConfig(
         data_dir=resolve(data["data_dir"]),
         reference_binary=resolve(data["reference_binary"]),
-        maps=tuple((str(m["map"]), int(m["agents"])) for m in data["maps"]),
+        maps=tuple(
+            MapSpec(
+                str(m["map"]),
+                int(m["agents"]),
+                int(m.get("group_size", data.get("group_size", 8))),
+                str(m.get("reference_init", data.get("reference_init", "PP"))),
+            )
+            for m in data["maps"]
+        ),
         scenarios=tuple(int(s) for s in data["scenarios"]),
         seeds=tuple(int(s) for s in data["seeds"]),
-        group_size=int(data.get("group_size", 8)),
         time_budget_seconds=float(data.get("time_budget_seconds", 60.0)),
         workers=int(data.get("workers", 1)),
     )
+
+
+def _spec(config: ParityConfig, task: ParityTask) -> MapSpec:
+    return next(m for m in config.maps if (m.name, m.agents) == (task.map_name, task.num_agents))
 
 
 def _paths(config: ParityConfig, task: ParityTask) -> tuple[Path, Path]:
@@ -96,7 +116,12 @@ def run_ours(config: ParityConfig, task: ParityTask) -> tuple[dict[str, Any], li
     """Run our engine (MAPF-LNS mode, adaptive neighbourhoods) on one instance."""
     map_path, scen = _paths(config, task)
     run = solve_movingai(
-        map_path, scen, task.num_agents, config.group_size, config.time_budget_seconds, task.seed
+        map_path,
+        scen,
+        task.num_agents,
+        _spec(config, task).group_size,
+        config.time_budget_seconds,
+        task.seed,
     )
     row = {
         "initial_cost": run.initial_cost,
@@ -111,8 +136,9 @@ def run_ours(config: ParityConfig, task: ParityTask) -> tuple[dict[str, Any], li
 def run_reference(
     config: ParityConfig, task: ParityTask
 ) -> tuple[dict[str, Any], list[CurvePoint]]:
-    """Run the reference program with prioritized planning for the first plan and for repairs."""
+    """Run the reference program: the row's first-plan solver, then PP repairs."""
     map_path, scen = _paths(config, task)
+    spec = _spec(config, task)
     with tempfile.TemporaryDirectory() as tmp:
         stats = Path(tmp) / "stats.csv"
         command = [
@@ -121,16 +147,23 @@ def run_reference(
             "-a", str(scen),
             "-k", str(task.num_agents),
             "-t", str(config.time_budget_seconds),
-            "--neighborSize", str(config.group_size),
-            "--initAlgo", "PP",
+            "--neighborSize", str(spec.group_size),
+            "--initAlgo", spec.reference_init,
             "--replanAlgo", "PP",
             "--destoryStrategy", "Adaptive",
             "--stats", str(stats),
         ]  # fmt: skip
         env = dict(os.environ, LNS_SEED=str(task.seed))  # read by our local seed patch
-        subprocess.run(command, check=True, capture_output=True, env=env, timeout=10 * 3600)
+        # Its first-plan solvers do not always stop at the limit; a run that overshoots
+        # this much found no plan in time.
+        timeout = 2 * config.time_budget_seconds + 30
+        subprocess.run(command, check=True, capture_output=True, env=env, timeout=timeout)
         with stats.open(encoding="utf-8") as handle:
             rows = list(csv.DictReader(handle))
+    if not rows or int(rows[0]["sum of costs"]) < 0:
+        raise RuntimeError("reference program found no plan")
+    if float(rows[0]["runtime"]) > config.time_budget_seconds:
+        raise RuntimeError("first plan not found within the time limit")
     costs = [int(r["sum of costs"]) for r in rows]
     times = [float(r["runtime"]) for r in rows]
     curve: list[CurvePoint] = [(times[0], 0, costs[0])]
@@ -151,15 +184,20 @@ def _run_task(
     config: ParityConfig, task: ParityTask
 ) -> tuple[ParityTask, dict[str, Any], list[CurvePoint]]:
     runner = run_ours if task.engine == "ours" else run_reference
-    row, curve = runner(config, task)
-    return task, row, curve
+    try:
+        row, curve = runner(config, task)
+    except Exception as error:  # a run that finds no plan is a result, not a crash
+        failed = {"initial_cost": -1, "final_cost": -1, "sum_of_distances": -1, "iterations": 0}
+        message = str(error).splitlines()[0][:200] if str(error) else type(error).__name__
+        return task, {**failed, "initial_seconds": "", "success": 0, "error": message}, []
+    return task, {**row, "success": 1, "error": ""}, curve
 
 
 def parity_tasks(config: ParityConfig) -> list[ParityTask]:
     """Every run of the config, shuffled so both engines share the machine's load evenly."""
     tasks = [
-        ParityTask(engine, name, agents, scenario, seed)
-        for name, agents in config.maps
+        ParityTask(engine, spec.name, spec.agents, scenario, seed)
+        for spec in config.maps
         for scenario in config.scenarios
         for seed in config.seeds
         for engine in ("ours", "reference")
@@ -179,6 +217,8 @@ RUN_FIELDS = [
     "sum_of_distances",
     "iterations",
     "initial_seconds",
+    "success",
+    "error",
 ]
 CURVE_FIELDS = [
     "engine",

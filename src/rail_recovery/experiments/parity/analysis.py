@@ -87,6 +87,8 @@ def load_runs(folder: Path) -> list[Run]:
     runs = []
     with (folder / "runs.csv").open(encoding="utf-8") as handle:
         for row in csv.DictReader(handle):
+            if row.get("success", "1") == "0":
+                continue  # no plan found: counted by the paper comparison, not here
             curve = np.array(sorted(points[_key(row)]), dtype=np.float64)
             runs.append(Run(_key(row), int(row["initial_cost"]), int(row["final_cost"]),
                             int(row["sum_of_distances"]), int(row["iterations"]),
@@ -126,6 +128,18 @@ def checkpoints(runs: Sequence[Run], budget: float) -> list[dict[str, object]]:
     return rows
 
 
+def _relative(ours: dict[int, list[float]], ref: dict[int, list[float]]) -> NDArray[np.float64]:
+    """Per scenario solved by both: (ours - reference) / reference; 0 when both are 0."""
+    out = []
+    for s in sorted(set(ours) & set(ref)):
+        o, r = float(np.mean(ours[s])), float(np.mean(ref[s]))
+        if r > 0:
+            out.append((o - r) / r)
+        elif o == 0:
+            out.append(0.0)
+    return np.array(out, dtype=np.float64)
+
+
 def _bootstrap_ci(values: NDArray[np.float64], rng: np.random.Generator) -> tuple[float, float]:
     means = rng.choice(values, size=(10000, len(values)), replace=True).mean(axis=1)
     return float(np.quantile(means, 0.025)), float(np.quantile(means, 0.975))
@@ -157,8 +171,11 @@ def summarise(
     instances = sorted({(str(p["map_name"]), int(str(p["num_agents"]))) for p in points})
     for name, agents in instances:
         row: dict[str, object] = {"map": name, "agents": agents}
-        matched = values("ours", name, agents, "matched_iterations")
-        row["matched_iterations"] = int(next(iter(matched.values()))[0])
+        row["matched_iterations"] = next(
+            int(str(p["matched_iterations"]))
+            for p in points
+            if (p["map_name"], p["num_agents"]) == (name, agents)
+        )
         for engine in ENGINES:
             for metric in ("delay_matched", "final_delay", "auc", "initial_delay"):
                 flat = [v for vs in values(engine, name, agents, metric).values() for v in vs]
@@ -175,11 +192,8 @@ def summarise(
         for metric in ("delay_matched", "final_delay", "auc"):
             ours = values("ours", name, agents, metric)
             ref = values("reference", name, agents, metric)
-            relative = np.array(
-                [(np.mean(ours[s]) - np.mean(ref[s])) / np.mean(ref[s]) for s in sorted(ref)],
-                dtype=np.float64,
-            )
-            low, high = _bootstrap_ci(relative, rng)
+            relative = _relative(ours, ref)
+            low, high = _bootstrap_ci(relative, rng) if len(relative) else (np.nan, np.nan)
             row[f"{metric}_rel_diff"] = float(relative.mean())
             row[f"{metric}_ci_low"], row[f"{metric}_ci_high"] = low, high
             if metric != "auc":
@@ -208,6 +222,8 @@ def plot(runs: Sequence[Run], path: Path, budget: float) -> None:
     for r, (name, agents) in enumerate(instances):
         for engine in ENGINES:
             mine = [run for run in runs if run.key[:3] == (engine, name, agents)]
+            if not mine:
+                continue  # this engine found no plan on any instance of the row
             last = max(min(run.iterations for run in mine), 2)
             grid_i = np.unique(np.geomspace(1, last, 150).astype(int))
             for axis, column, grid in ((axes[r, 0], "seconds", grid_t),

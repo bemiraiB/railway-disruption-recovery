@@ -20,6 +20,10 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 
 - Classic MAPF mode (agents stay at their targets) and a MovingAI map reader
   (`rail_recovery.adapters.movingai`).
+- Exact reproduction of the MAPF-LNS paper's Table 4 (`configs/parity/paper_table4.yaml`):
+  per-row neighbourhood size and reference first-plan solver, runs that find no plan recorded
+  as unsolved, a paper-comparison table, and the results page
+  `docs/results/2026-12-22-mapf-lns-table4/`.
 - Parity check against the MAPF-LNS reference program (`scripts/run_parity.py`,
   `configs/parity/paper_maps.yaml`), its how-to guide, an explanation page listing every
   difference, and the results page `docs/results/2026-12-21-mapf-lns-parity/`.

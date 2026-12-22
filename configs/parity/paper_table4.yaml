@@ -1,0 +1,48 @@
+# Exact reproduction of Li et al. (IJCAI 2021), Table 4: MAPF-LNS solution quality.
+# Every row uses the paper's map, number of agents and neighbourhood size N, all 25
+# "random" scenarios, a 60 s limit, PP repairs and adaptive LNS. The reference program
+# builds its first plan with the paper's solver for that row (Table 1, column "In":
+# EECBS, PPS or PP); our engine always uses PP (we have no EECBS or PPS).
+# `paper` holds the published averages: sum of delays of the first and final plan,
+# and the suboptimality upper bound.
+# Left out: empty-8-8 with 40 and 48 agents. The benchmark files hold only 32 agents,
+# and the paper generated its own instances for those rows, which were never published.
+#   python scripts/run_parity.py --config configs/parity/paper_table4.yaml --out results/parity/table4
+
+data_dir: ${PARITY_DATA_DIR}
+reference_binary: ${PARITY_REFERENCE_BIN}
+
+maps:
+  - {map: empty-8-8, agents: 16, group_size: 16, reference_init: EECBS, paper: {initial: 7, final: 3, subopt: 1.03}}
+  - {map: empty-8-8, agents: 24, group_size: 16, reference_init: EECBS, paper: {initial: 33, final: 11, subopt: 1.09}}
+  - {map: empty-8-8, agents: 32, group_size: 16, reference_init: EECBS, paper: {initial: 79, final: 25, subopt: 1.16}}
+  - {map: empty-32-32, agents: 300, group_size: 8, reference_init: EECBS, paper: {initial: 1515, final: 367, subopt: 1.06}}
+  - {map: empty-32-32, agents: 350, group_size: 8, reference_init: EECBS, paper: {initial: 2740, final: 743, subopt: 1.10}}
+  - {map: empty-32-32, agents: 400, group_size: 8, reference_init: EECBS, paper: {initial: 4445, final: 1374, subopt: 1.16}}
+  - {map: empty-32-32, agents: 450, group_size: 4, reference_init: PPS, paper: {initial: 40513, final: 5121, subopt: 1.54}}
+  - {map: empty-32-32, agents: 500, group_size: 4, reference_init: PPS, paper: {initial: 55057, final: 33554, subopt: 4.16}}
+  - {map: random-32-32-20, agents: 50, group_size: 16, reference_init: EECBS, paper: {initial: 47, final: 24, subopt: 1.02}}
+  - {map: random-32-32-20, agents: 100, group_size: 16, reference_init: EECBS, paper: {initial: 299, final: 130, subopt: 1.06}}
+  - {map: random-32-32-20, agents: 150, group_size: 16, reference_init: EECBS, paper: {initial: 914, final: 346, subopt: 1.10}}
+  - {map: random-32-32-20, agents: 200, group_size: 8, reference_init: EECBS, paper: {initial: 2139, final: 792, subopt: 1.18}}
+  - {map: random-32-32-20, agents: 250, group_size: 4, reference_init: PPS, paper: {initial: 24455, final: 3390, subopt: 1.60}}
+  - {map: warehouse-10-20-10-2-1, agents: 150, group_size: 16, reference_init: EECBS, paper: {initial: 261, final: 124, subopt: 1.01}}
+  - {map: warehouse-10-20-10-2-1, agents: 200, group_size: 16, reference_init: EECBS, paper: {initial: 526, final: 266, subopt: 1.02}}
+  - {map: warehouse-10-20-10-2-1, agents: 250, group_size: 8, reference_init: PPS, paper: {initial: 13199, final: 635, subopt: 1.03}}
+  - {map: warehouse-10-20-10-2-1, agents: 300, group_size: 8, reference_init: PPS, paper: {initial: 18587, final: 1400, subopt: 1.06}}
+  - {map: warehouse-10-20-10-2-1, agents: 350, group_size: 4, reference_init: PPS, paper: {initial: 25539, final: 3979, subopt: 1.14}}
+  - {map: ost003d, agents: 100, group_size: 8, reference_init: PP, paper: {initial: 1338, final: 37, subopt: 1.00}}
+  - {map: ost003d, agents: 200, group_size: 4, reference_init: PP, paper: {initial: 4103, final: 346, subopt: 1.01}}
+  - {map: ost003d, agents: 300, group_size: 8, reference_init: PP, paper: {initial: 8129, final: 1098, subopt: 1.02}}
+  - {map: ost003d, agents: 400, group_size: 8, reference_init: PP, paper: {initial: 13634, final: 2427, subopt: 1.04}}
+  - {map: ost003d, agents: 500, group_size: 8, reference_init: PP, paper: {initial: 19914, final: 8223, subopt: 1.11}}
+  - {map: den520d, agents: 500, group_size: 8, reference_init: PP, paper: {initial: 12002, final: 869, subopt: 1.01}}
+  - {map: den520d, agents: 600, group_size: 8, reference_init: PP, paper: {initial: 16424, final: 2034, subopt: 1.02}}
+  - {map: den520d, agents: 700, group_size: 16, reference_init: PP, paper: {initial: 20713, final: 4473, subopt: 1.04}}
+  - {map: den520d, agents: 800, group_size: 8, reference_init: PP, paper: {initial: 25885, final: 7408, subopt: 1.05}}
+  - {map: den520d, agents: 900, group_size: 16, reference_init: PP, paper: {initial: 31888, final: 12186, subopt: 1.08}}
+
+scenarios: [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24, 25]
+seeds: [0]                # the paper ran each instance once
+time_budget_seconds: 60   # as in the paper
+workers: 12

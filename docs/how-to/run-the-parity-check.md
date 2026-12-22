@@ -56,10 +56,18 @@ python scripts/run_parity.py --config configs/parity/paper_maps.yaml \
     --out results/parity/paper_maps --workers 8
 ```
 
-`configs/parity/paper_maps.yaml` uses four maps from the paper, four scenarios each, three
-seeds, neighbourhood size 8 and the paper's 60 s limit: 96 runs, about 13 minutes on
+`configs/parity/paper_maps.yaml` uses four maps from the paper, eight scenarios each, three
+seeds, neighbourhood size 8 and the paper's 60 s limit: 192 runs, about 26 minutes on
 8 cores. Both programs use prioritized planning for the first plan and for the repairs,
 and adaptive LNS.
+
+To reproduce the paper's Table 4 exactly, use `configs/parity/paper_table4.yaml` instead.
+It has 28 rows with the paper's neighbourhood size and first-plan solver per row, all 25
+scenarios and one run per instance: 1,400 runs, about 2 hours on 12 cores. Keep the machine
+awake for the whole run, because a run that is in progress while the machine sleeps gets
+broken timing. Runs that find no first plan are recorded with `success = 0`. The command
+also writes `paper_comparison.csv`, which puts the paper's numbers next to both programs'
+numbers.
 
 Re-analyse an earlier run without running it again:
 
