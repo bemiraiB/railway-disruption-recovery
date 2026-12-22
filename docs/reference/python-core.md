@@ -18,3 +18,5 @@ docstrings.
 ::: rail_recovery.core.metrics
 ::: rail_recovery.core.domain
 ::: rail_recovery.core.settings
+::: rail_recovery.core.pricing
+::: rail_recovery.core.plan_check

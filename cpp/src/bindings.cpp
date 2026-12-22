@@ -49,6 +49,9 @@ std::shared_ptr<RailGraph> make_graph(int height, int width,
 
 }  // namespace
 
+void bind_pricing(py::module_& m);  // bindings_pricing.cpp
+void bind_prices(py::module_& m);
+
 PYBIND11_MODULE(_lns_core, m) {
   m.doc() = "C++ core of rail_recovery: anytime MAPF-LNS replanning for Flatland disruptions.";
 
@@ -71,7 +74,8 @@ PYBIND11_MODULE(_lns_core, m) {
       .value("DELAY_BASED", NeighbourhoodStrategy::kDelayBased)
       .value("AGENT_BASED", NeighbourhoodStrategy::kAgentBased)
       .value("MAP_BASED", NeighbourhoodStrategy::kMapBased)
-      .value("ADAPTIVE", NeighbourhoodStrategy::kAdaptive);
+      .value("ADAPTIVE", NeighbourhoodStrategy::kAdaptive)
+      .value("DELAY_WALK", NeighbourhoodStrategy::kDelayWalk);
 
   py::enum_<SearchMode>(m, "SearchMode")
       .value("ORIGINAL", SearchMode::kOriginal)
@@ -174,6 +178,9 @@ PYBIND11_MODULE(_lns_core, m) {
       .def_readonly("seconds", &SegmentResult::seconds)
       .def_readonly("improvements", &SegmentResult::improvements);
 
+  bind_pricing(m);
+  bind_prices(m);
+
   py::class_<LnsSession>(m, "LnsSession")
       .def(py::init<std::shared_ptr<const RailGraph>, std::vector<AgentSpec>, int, int,
                     std::uint64_t, bool>(),
@@ -190,6 +197,9 @@ PYBIND11_MODULE(_lns_core, m) {
       .def("run", &LnsSession::run, py::arg("request"),
            py::call_guard<py::gil_scoped_release>(),
            "Run LNS iterations with one action until a limit in the request is reached.")
+      .def("run_pricing", &LnsSession::run_pricing, py::arg("request"),
+           py::call_guard<py::gil_scoped_release>(),
+           "Rebuild the plan by pricing clashes (MAPF-ARP); keep it when it has less delay.")
       .def("reseed", &LnsSession::reseed, py::arg("seed"))
       .def("clone", [](const LnsSession& session) { return LnsSession(session); },
            "Return an independent copy that continues from the same state.")

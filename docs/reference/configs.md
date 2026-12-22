@@ -42,3 +42,14 @@ with `seed + 100000`, up to `max_seed_attempts` times.
 | `bandit_epochs` | evaluation | decision points for the bandit (default 16) |
 
 Annotated examples are in the [contracts page](../design/budget-controller-contracts.md).
+
+## Pricing check (`configs/pricing/`)
+
+| Key | Meaning |
+|---|---|
+| `solver_seeds` | seeds per problem and method |
+| `checkpoints` | times (s) at which the delay is recorded; a method skips those past its budget |
+| `methods.<name>.engine` | `lns` (MAPF-LNS) or `arp` (adaptive resource pricing, then LNS) |
+| `methods.<name>.budget`, `group_size` | seconds in total; LNS group size (default 8) |
+| `methods.<name>.preset` | `paper` (the published method) or `trains` (with our additions) |
+| other keys of an `arp` method | any field of `PricingSettings`, replacing the preset's value |

@@ -135,6 +135,7 @@ nav:
       - Full run, 20 Dec 2026: results/2026-12-20-full-run/index.md
       - MAPF-LNS parity, 21 Dec 2026: results/2026-12-21-mapf-lns-parity/index.md
       - MAPF-LNS paper benchmark, 22 Dec 2026: results/2026-12-22-mapf-lns-table4/index.md
+      - MAPF-ARP on trains, 23 Dec 2026: results/2026-12-23-mapf-arp-trains/index.md
   - Explanation:
       - Architecture (C4): explanation/architecture.md
       - The controller: explanation/controller.md
@@ -145,6 +146,7 @@ nav:
       - Implementation plan: design/budget-controller-implementation.md
       - Contracts: design/budget-controller-contracts.md
       - Goldfish reviews: design/reviews/README.md
+      - MAPF-ARP for trains: design/mapf-arp-trains.md
   - Decisions (ADRs):
       - adr/README.md
       - adr/0001-record-architecture-decisions.md
@@ -156,3 +158,4 @@ nav:
       - adr/0007-evaluation-protocol.md
       - adr/0008-engineering-guardrails.md
       - adr/0009-documentation-system.md
+      - adr/0010-adaptive-resource-pricing.md

@@ -21,3 +21,5 @@ Pipelines that run the core and adapters at scale and write results.
 ::: rail_recovery.experiments.evaluation.methods
 ::: rail_recovery.experiments.evaluation.stats
 ::: rail_recovery.experiments.evaluation.report
+::: rail_recovery.experiments.pricing.runner
+::: rail_recovery.experiments.pricing.analysis

@@ -40,6 +40,7 @@
 #include <unordered_map>
 #include <vector>
 
+#include "rail_recovery/pricing/pricing_types.hpp"
 #include "rail_recovery/rail_graph.hpp"
 #include "rail_recovery/random.hpp"
 #include "rail_recovery/reservation_table.hpp"
@@ -73,6 +74,12 @@ class LnsSession {
   // Runs LNS iterations with one action until a limit is reached. Throws
   // std::logic_error before initialize() and std::invalid_argument for group_size < 1.
   SegmentResult run(const SegmentRequest& request);
+
+  // Adaptive resource pricing (MAPF-ARP): builds a new plan for all trains by pricing
+  // clashes, and replaces the current plan when the new one is feasible and has less total
+  // delay. The current plan stays the fallback, so the session always holds a valid plan.
+  // Before initialize() it builds the session's first plan, as in the paper.
+  PricingResult run_pricing(const PricingRequest& request);
 
   // Replaces the random generator, so a clone can explore a different future.
   void reseed(std::uint64_t seed) { random_ = Random(seed); }
@@ -112,6 +119,14 @@ class LnsSession {
                         const std::vector<std::vector<int>>& plans, std::string* error);
   void finish_initialize(double start_seconds);
 
+  // lns_session.cpp: costs, horizon and flags once paths_ holds the first plan.
+  void finish_first_plan();
+
+  // pricing/clash_repair.cpp: makes a plan with a few clashes valid; false when it cannot.
+  // The reservations must hold no active train's path.
+  bool repair_clashes(std::vector<Path>& plan, const std::vector<std::vector<int>>& groups,
+                      double max_seconds);
+
   // lns_loop.cpp: replan `group` in order; true and `new_cost` when it is kept.
   bool replan_group(const std::vector<int>& group, const SegmentRequest& request,
                     long long old_cost, long long* new_cost, bool* failed);
@@ -128,7 +143,9 @@ class LnsSession {
   std::vector<int> agent_based_neighbourhood(int size);
   std::vector<int> map_based_neighbourhood(int size);
   std::vector<int> random_neighbourhood(int size);
+  std::vector<int> delay_walk_neighbourhood(int size);
   int most_delayed_outside_tabu();
+  std::vector<int> walk_group(int agent, int size);
   void random_walk(int agent, int index, std::set<int>& group, int size);
   void collect_intersection_agents(int cell, std::set<int>& group, int size);
 

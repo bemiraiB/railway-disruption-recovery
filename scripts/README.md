@@ -9,6 +9,7 @@ Command-line entry points. Scripts stay thin: they parse arguments, load a confi
 | `compute_lower_bound.py` | Delay of every train planned alone on the network (lower bound on total delay) |
 | `run_portfolio_test.py` | k simultaneous size-16 runs per scenario (equal-CPU portfolio test) |
 | `analyse_headroom.py` | Pre-registered analysis of the headroom check (seed sweep, bound, portfolio) |
+| `run_pricing_check.py` | Compare adaptive resource pricing (MAPF-ARP) with MAPF-LNS on large train scenarios: `prepare`, `run`, `analyse` |
 
 ```bash
 python scripts/run_baseline_sweep.py --config configs/sweeps/smoke.yaml

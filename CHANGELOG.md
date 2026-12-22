@@ -24,6 +24,15 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
   solvers unchanged from the submodule (`-Ccmake.define.RAIL_WITH_MAPF_LNS=ON`; off by
   default, non-commercial use only). `LnsSession.initialize_with_plan` starts LNS from a plan
   made elsewhere. The Table 4 results now start from the paper's solver for every row.
+- Adaptive Resource Pricing (MAPF-ARP, arXiv 2612.01756) in the C++ engine
+  (`solve_priced`, `PricingSettings.paper()`), with railway additions that can be switched on
+  one by one: timetable start, prices on single-track sections, interval search and clash repair
+  (`PricingSettings.trains()`). Design: `docs/design/mapf-arp-trains.md`; comparison:
+  `scripts/run_pricing_check.py`.
+- An independent plan check (`rail_recovery.core.plan_check`) and the `delay_walk`
+  neighbourhood (random walks from a train drawn in proportion to its delay).
+- `initial_plan.polish_seconds` in scenario configs, and 200- and 400-train scenarios with a
+  polished timetable.
 - Classic MAPF mode (agents stay at their targets) and a MovingAI map reader
   (`rail_recovery.adapters.movingai`).
 - Exact reproduction of the MAPF-LNS paper's Table 4 (`configs/parity/paper_table4.yaml`):

@@ -166,6 +166,11 @@ void LnsSession::initialize_with_plan(const std::vector<std::vector<int>>& cells
 }
 
 void LnsSession::finish_initialize(double seconds) {
+  finish_first_plan();
+  initial_seconds_ = seconds;
+}
+
+void LnsSession::finish_first_plan() {
   sum_of_costs_ = 0;
   int makespan = current_time_;
   for (const int i : active_) {
@@ -175,7 +180,6 @@ void LnsSession::finish_initialize(double seconds) {
   horizon_ = std::max(horizon_, makespan + (makespan - current_time_));
   initialized_ = true;
   initial_delay_ = total_delay();
-  initial_seconds_ = seconds;
 }
 
 }  // namespace rail_recovery

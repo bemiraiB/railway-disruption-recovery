@@ -56,6 +56,7 @@ NEIGHBOURHOOD = {
     Neighbourhood.AGENT_BASED: _lns_core.NeighbourhoodStrategy.AGENT_BASED,
     Neighbourhood.MAP_BASED: _lns_core.NeighbourhoodStrategy.MAP_BASED,
     Neighbourhood.ADAPTIVE: _lns_core.NeighbourhoodStrategy.ADAPTIVE,
+    Neighbourhood.DELAY_WALK: _lns_core.NeighbourhoodStrategy.DELAY_WALK,
 }
 MODE = {
     SearchMode.ORIGINAL: _lns_core.SearchMode.ORIGINAL,

@@ -74,6 +74,9 @@ enum class NeighbourhoodStrategy : int {
   kAgentBased = 2,  // MAPF-LNS agent-based rule: most delayed train plus restricted random walks
   kMapBased = 3,    // MAPF-LNS map-based rule: trains that visit nearby intersections
   kAdaptive = 4,    // MAPF-LNS adaptive LNS: roulette over agent-based, map-based and random
+  // RandomWalkProb (Tan et al., SoCS 2025): the agent-based rule without its tabu list; the
+  // first train is drawn with probability proportional to its delay.
+  kDelayWalk = 5,
 };
 
 // Which search rules the LNS loop follows.

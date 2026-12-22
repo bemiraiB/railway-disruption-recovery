@@ -17,6 +17,8 @@ The C++ replanner in `cpp/` was written for this project and is covered by the M
 
 Its MAPF-LNS mode (`SearchMode::kOriginal`: the agent-based, map-based and random neighbourhoods, adaptive LNS, strict acceptance) was re-implemented from the MAPF-LNS paper and from the observed behaviour of the reference program, without copying its source.
 
+Its adaptive resource pricing (`cpp/src/pricing/`) implements the method of *Adaptive Resource Pricing for Multi-Agent Path Finding via Space-Time Resource Competition* (arXiv 2612.01756). It was written for this project from the paper and from reading the authors' program (https://github.com/YxuanwKeith/MAPF-ARP, commit `5af560e`; new files MIT, inherited MAPF-LNS2 files USC Research License), without copying its source.
+
 ### Push and Swap (`cpp/src/pps/`)
 
 The Parallel Push and Swap first-plan solver in `cpp/src/pps/` and `cpp/include/rail_recovery/push_and_swap.hpp` is adapted from Keisuke Okumura's implementation in the `PIBT` folder of MAPF-LNS (`src/PIBT/pps.cpp`), which is released under the MIT License, separately from the rest of MAPF-LNS. It keeps that license:

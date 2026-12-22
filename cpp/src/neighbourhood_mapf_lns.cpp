@@ -137,6 +137,25 @@ std::vector<int> LnsSession::agent_based_neighbourhood(int size) {
   if (size >= static_cast<int>(active_.size())) return active_;
   int agent = most_delayed_outside_tabu();
   if (agent < 0) return {};
+  return walk_group(agent, size);
+}
+
+std::vector<int> LnsSession::delay_walk_neighbourhood(int size) {
+  if (size >= static_cast<int>(active_.size())) return active_;
+  long long total = 0;
+  for (const int i : active_) total += delay_of(i);
+  if (total <= 0) return {};
+  long long ticket =
+      static_cast<long long>(random_.below(static_cast<std::uint64_t>(total)));
+  for (const int i : active_) {
+    ticket -= delay_of(i);
+    if (ticket < 0) return walk_group(i, size);
+  }
+  return {};
+}
+
+// The seed train and the trains its random walks run into, up to `size`.
+std::vector<int> LnsSession::walk_group(int agent, int size) {
   std::set<int> group{agent};
   random_walk(agent, 0, group, size);
   for (int walk = 0; static_cast<int>(group.size()) < size && walk < kExtraWalks; ++walk) {

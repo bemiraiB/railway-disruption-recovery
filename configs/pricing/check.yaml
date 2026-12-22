@@ -1,0 +1,13 @@
+# MAPF-ARP on trains against MAPF-LNS (see docs/results/2026-12-23-mapf-arp-trains/pass-rule.md).
+solver_seeds: [0, 1, 2]
+checkpoints: [5, 10, 30]
+methods:
+  lns_4: {engine: lns, group_size: 4, budget: 30}
+  lns_8: {engine: lns, group_size: 8, budget: 30}
+  arp_trains: {engine: arp, preset: trains, budget: 10}
+  arp_trains_30s: {engine: arp, preset: trains, budget: 30}
+  arp_paper: {engine: arp, preset: paper, budget: 10}
+  arp_no_sections: {engine: arp, preset: trains, section_prices: false, budget: 10}
+  arp_scratch: {engine: arp, preset: trains, starts: [scratch], budget: 10}
+  repair_only:
+    {engine: arp, preset: trains, starts: [scratch], max_rounds: 0, repair_share: 0.9, budget: 10}

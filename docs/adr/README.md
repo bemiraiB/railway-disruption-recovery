@@ -14,3 +14,4 @@ Each record explains one decision, the options weighed and the consequences
 | [0007](0007-evaluation-protocol.md) | Data splits, baselines and statistics | Accepted |
 | [0008](0008-engineering-guardrails.md) | Engineering guardrails enforced in CI | Accepted |
 | [0009](0009-documentation-system.md) | Diátaxis docs built with MkDocs Material | Accepted |
+| [0010](0010-adaptive-resource-pricing.md) | Adaptive resource pricing (MAPF-ARP) before LNS | Proposed |
