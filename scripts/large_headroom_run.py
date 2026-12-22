@@ -43,12 +43,12 @@ from rail_recovery.adapters.flatland.scenarios import (
     load_scenario_config,
 )
 from rail_recovery.adapters.lns.solver import solve
-from rail_recovery.core.domain import InitialSolution, Neighbourhood, SearchMode
+from rail_recovery.core.domain import InitialSolution, Neighbourhood, ReplanOrder, SearchMode
 from rail_recovery.core.metrics import delay_at_budget
 from rail_recovery.core.settings import SearchSettings
 
 IST = dt.timezone(dt.timedelta(hours=5, minutes=30))
-KEY = ("trains", "scenario_seed", "group_size", "solver_seed")
+KEY = ("trains", "scenario_seed", "replan_order", "group_size", "solver_seed")
 
 
 def prepare_job(config_path: str, seed: int, folder: str) -> dict[str, Any]:
@@ -77,7 +77,12 @@ def prepare_job(config_path: str, seed: int, folder: str) -> dict[str, Any]:
 
 
 def run_job(
-    problem_path: str, size: int, solver_seed: int, budget: float, checkpoints: list[float]
+    problem_path: str,
+    order: str,
+    size: int,
+    solver_seed: int,
+    budget: float,
+    checkpoints: list[float],
 ) -> dict[str, Any]:
     started = time.perf_counter()
     problem = pickle.loads(Path(problem_path).read_bytes())
@@ -86,6 +91,7 @@ def run_job(
         group_size=size,
         time_budget_seconds=budget,
         seed=solver_seed,
+        replan_order=ReplanOrder(order),
         neighbourhood=Neighbourhood.ADAPTIVE,
         mode=SearchMode.ORIGINAL,
     )
@@ -94,6 +100,7 @@ def run_job(
     row: dict[str, Any] = {
         "trains": trains,
         "scenario_seed": scenario_seed,
+        "replan_order": order,
         "group_size": size,
         "solver_seed": solver_seed,
         "success": result.success,
@@ -171,6 +178,7 @@ def main() -> None:
     parser.add_argument("command", choices=["prepare", "run"])
     parser.add_argument("--configs", nargs="+", default=[])
     parser.add_argument("--seeds", nargs="+", default=[], help="a range per config: 6000-6014")
+    parser.add_argument("--orders", nargs="+", default=["random"])
     parser.add_argument("--sizes", type=int, nargs="+", default=[8, 16, 32])
     parser.add_argument("--solver-seeds", type=int, nargs="+", default=[0, 1, 2, 3])
     parser.add_argument("--budget", type=float, default=60.0)
@@ -199,19 +207,25 @@ def main() -> None:
 
 def run_all(args: argparse.Namespace, out: Path) -> None:
     problems = sorted((out / "full_problems").glob("*.pkl"))
-    jobs = [(str(p), g, s) for p in problems for g in args.sizes for s in args.solver_seeds]
+    jobs = [
+        (str(p), o, g, s)
+        for p in problems
+        for o in args.orders
+        for g in args.sizes
+        for s in args.solver_seeds
+    ]
     random.Random(args.order_seed).shuffle(jobs)
     csv_path, total = out / "full_runs.csv", len(jobs)
-    done_keys: set[tuple[int, ...]] = set()
+    done_keys: set[tuple[str, ...]] = set()
     if csv_path.exists():
         with csv_path.open(encoding="utf-8") as handle:
             done_keys = {
-                tuple(int(r[k]) for k in KEY) for r in csv.DictReader(handle) if r.get("trains")
+                tuple(str(r[k]) for k in KEY) for r in csv.DictReader(handle) if r.get("trains")
             }
 
-    def key(job: tuple[str, int, int]) -> tuple[int, ...]:
-        trains, seed = (int(x) for x in Path(job[0]).stem.split("_"))
-        return (trains, seed, job[1], job[2])
+    def key(job: tuple[str, str, int, int]) -> tuple[str, ...]:
+        trains, seed = Path(job[0]).stem.split("_")
+        return (trains, seed, job[1], str(job[2]), str(job[3]))
 
     todo = [j for j in jobs if key(j) not in done_keys]
     started = dt.datetime.now(IST)
