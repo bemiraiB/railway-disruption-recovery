@@ -61,6 +61,15 @@ class LnsSession {
                   SearchMode mode = SearchMode::kOriginal,
                   double max_seconds = std::numeric_limits<double>::infinity());
 
+  // Starts from a plan made elsewhere (for example the reference MAPF-LNS program's EECBS
+  // plan): one cell sequence per train from the current time, indexed like the trains, empty
+  // for trains that are done. The plan must be conflict-free; each sequence must start at the
+  // train's cell, move only along tracks and end at its target. Throws std::invalid_argument
+  // for a sequence that does not, and std::logic_error when called twice.
+  void initialize_with_plan(const std::vector<std::vector<int>>& cells,
+                            int max_expansions_per_search,
+                            SearchMode mode = SearchMode::kOriginal);
+
   // Runs LNS iterations with one action until a limit is reached. Throws
   // std::logic_error before initialize() and std::invalid_argument for group_size < 1.
   SegmentResult run(const SegmentRequest& request);
@@ -97,6 +106,11 @@ class LnsSession {
   // initial_solution.cpp
   bool build_prioritized(SearchMode mode, double max_seconds);
   bool build_delay_propagation(std::string* error);
+  bool build_push_and_swap(double max_seconds, std::string* error);
+  // Turns cell sequences into paths and reserves them; false and `error` when one is invalid.
+  bool adopt_cell_plans(const std::vector<int>& order,
+                        const std::vector<std::vector<int>>& plans, std::string* error);
+  void finish_initialize(double start_seconds);
 
   // lns_loop.cpp: replan `group` in order; true and `new_cost` when it is kept.
   bool replan_group(const std::vector<int>& group, const SegmentRequest& request,

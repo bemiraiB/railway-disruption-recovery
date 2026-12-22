@@ -69,6 +69,18 @@ broken timing. Runs that find no first plan are recorded with `success = 0`. The
 also writes `paper_comparison.csv`, which puts the paper's numbers next to both programs'
 numbers.
 
+That config sets `ours_init: same`: our engine starts from the original code's first-plan
+solver for the row (EECBS, PPS or PP), then runs its own repair loop. This needs the optional
+`_mapf_lns` module, which compiles the original solvers from the submodule into the package.
+Its license allows only educational, research and non-profit use, so it is off by default:
+
+```bash
+CMAKE_PREFIX_PATH="<boost>;<eigen>" pip install -e . -Ccmake.define.RAIL_WITH_MAPF_LNS=ON
+```
+
+Without it, set `ours_init: PP` or `ours_init: PPS` to use our engine's own first-plan
+solvers.
+
 Re-analyse an earlier run without running it again:
 
 ```bash

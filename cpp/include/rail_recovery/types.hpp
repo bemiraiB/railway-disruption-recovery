@@ -65,6 +65,7 @@ struct AgentSpec {
 enum class InitialSolution : int {
   kPrioritizedPlanning = 0,  // plan trains one by one from scratch
   kDelayPropagation = 1,     // keep the previous routes and their order through each cell
+  kPushAndSwap = 2,          // Parallel Push and Swap; classic MAPF grids only (MAPF-LNS "PPS")
 };
 
 enum class NeighbourhoodStrategy : int {

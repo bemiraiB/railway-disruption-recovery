@@ -10,8 +10,8 @@ Purpose:
 
 Inputs:
     Paths to a map and a scenario file, the number of agents, the
-    neighbourhood size, a time budget and a seed; optionally the search mode
-    and neighbourhood rule.
+    neighbourhood size, a time budget and a seed; optionally the search mode,
+    neighbourhood rule and first-plan solver (prioritized planning or PPS).
 
 Outputs:
     A :class:`MovingAiRun` with the first and final sum of costs, the sum of
@@ -33,8 +33,8 @@ import numpy as np
 from numpy.typing import NDArray
 
 import rail_recovery._lns_core as _lns_core
-from rail_recovery.adapters.lns.conversion import MODE, NEIGHBOURHOOD
-from rail_recovery.core.domain import Neighbourhood, SearchMode
+from rail_recovery.adapters.lns.conversion import INITIAL, MODE, NEIGHBOURHOOD
+from rail_recovery.core.domain import InitialSolution, Neighbourhood, SearchMode
 
 #: Offsets of Flatland's headings N, E, S, W as (row, column) steps.
 _STEPS = ((-1, 0), (0, 1), (1, 0), (0, -1))
@@ -121,8 +121,16 @@ def solve_movingai(
     seed: int,
     mode: SearchMode = SearchMode.ORIGINAL,
     neighbourhood: Neighbourhood = Neighbourhood.ADAPTIVE,
+    initial: InitialSolution = InitialSolution.PRIORITIZED_PLANNING,
+    first_plan: list[list[int]] | None = None,
+    first_plan_seconds: float = 0.0,
 ) -> MovingAiRun:
-    """Build a prioritized first plan, then run LNS until the budget is spent."""
+    """Build the first plan (PP by default, or PPS), then run LNS until the budget is spent.
+
+    ``first_plan`` replaces the first-plan solver with a plan made elsewhere (one cell
+    list per agent, in scenario order); ``first_plan_seconds`` is the time it took,
+    which counts against the budget.
+    """
     grid = load_map(map_path)
     graph = _lns_core.RailGraph(grid.height, grid.width, grid_transitions(grid))
     agents = []
@@ -136,30 +144,33 @@ def solve_movingai(
         agents.append(spec)
     horizon = grid.height * grid.width + num_agents
     session = _lns_core.LnsSession(graph, agents, 0, horizon, seed, stay_at_target=True)
-    session.initialize(
-        _lns_core.InitialSolution.PRIORITIZED_PLANNING,
-        _MAX_EXPANSIONS,
-        MODE[mode],
-        time_budget_seconds,
-    )
+    if first_plan is None:
+        session.initialize(INITIAL[initial], _MAX_EXPANSIONS, MODE[mode], time_budget_seconds)
+        initial_seconds = session.initial_solution_seconds
+    else:
+        session.initialize_with_plan(first_plan, _MAX_EXPANSIONS, MODE[mode])
+        initial_seconds = first_plan_seconds + session.initial_solution_seconds
     sum_of_distances = sum(session.free_flow)
     initial_cost = session.sum_of_costs
-    curve = [(session.initial_solution_seconds, 0, initial_cost)]
+    curve = [(initial_seconds, 0, initial_cost)]
     request = _lns_core.SegmentRequest()
     request.group_size = group_size
     request.neighbourhood = NEIGHBOURHOOD[neighbourhood]
     request.mode = MODE[mode]
-    request.max_seconds = time_budget_seconds - session.initial_solution_seconds
+    request.max_seconds = time_budget_seconds - initial_seconds
     if mode is SearchMode.ORIGINAL:
         request.replan_seconds = time_budget_seconds / 100.0
     request.stop_at_zero_delay = True
     result = session.run(request)
-    curve.extend((p.elapsed_seconds, p.iteration, p.sum_of_costs) for p in result.improvements)
+    offset = initial_seconds - session.initial_solution_seconds  # time spent outside
+    curve.extend(
+        (p.elapsed_seconds + offset, p.iteration, p.sum_of_costs) for p in result.improvements
+    )
     return MovingAiRun(
         initial_cost=initial_cost,
         final_cost=session.sum_of_costs,
         sum_of_distances=sum_of_distances,
-        initial_seconds=session.initial_solution_seconds,
+        initial_seconds=initial_seconds,
         iterations=session.iterations,
         curve=tuple(curve),
     )

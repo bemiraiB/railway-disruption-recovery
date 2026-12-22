@@ -48,6 +48,7 @@ STATUS = {
 INITIAL = {
     InitialSolution.PRIORITIZED_PLANNING: _lns_core.InitialSolution.PRIORITIZED_PLANNING,
     InitialSolution.DELAY_PROPAGATION: _lns_core.InitialSolution.DELAY_PROPAGATION,
+    InitialSolution.PUSH_AND_SWAP: _lns_core.InitialSolution.PUSH_AND_SWAP,
 }
 NEIGHBOURHOOD = {
     Neighbourhood.RANDOM: _lns_core.NeighbourhoodStrategy.RANDOM,

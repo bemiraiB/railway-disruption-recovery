@@ -31,8 +31,12 @@ add_library(rail_recovery_core STATIC
   src/initial_solution.cpp
   src/neighbourhood.cpp
   src/neighbourhood_mapf_lns.cpp
-  src/repair_solver.cpp)
-target_include_directories(rail_recovery_core PUBLIC include)
+  src/repair_solver.cpp
+  src/pps/pps_graph.cpp
+  src/pps/pps_solver.cpp
+  src/pps/pps_swap.cpp
+  src/pps/pps_clear.cpp)
+target_include_directories(rail_recovery_core PUBLIC include PRIVATE src)
 set_target_properties(rail_recovery_core PROPERTIES POSITION_INDEPENDENT_CODE ON)
 
 # Python extension module.
@@ -51,4 +55,41 @@ endforeach()
 # Installed next to the Python sources as rail_recovery/_lns_core.
 if(DEFINED SKBUILD_PROJECT_NAME)
   install(TARGETS _lns_core LIBRARY DESTINATION rail_recovery)
+endif()
+
+# Optional: the original MAPF-LNS first-plan solvers (EECBS, PPS, PP), built unchanged
+# from the third_party/mapf_lns submodule. Their USC Research License allows only
+# educational, research and non-profit use, so this is off by default; a build with it
+# on is for non-commercial use only. Needs Boost (headers) and Eigen 3.3.
+#   pip install -e . -Ccmake.define.RAIL_WITH_MAPF_LNS=ON
+option(RAIL_WITH_MAPF_LNS "Build the original MAPF-LNS first-plan solvers (non-commercial)" OFF)
+if(RAIL_WITH_MAPF_LNS)
+  set(MAPF_LNS_DIR ${CMAKE_CURRENT_SOURCE_DIR}/../third_party/mapf_lns)
+  if(NOT EXISTS ${MAPF_LNS_DIR}/inc/LNS.h)
+    message(FATAL_ERROR "RAIL_WITH_MAPF_LNS: run git submodule update --init third_party/mapf_lns")
+  endif()
+  find_package(Boost REQUIRED)
+  find_package(Eigen3 3.3 REQUIRED NO_MODULE)
+  file(GLOB MAPF_LNS_SOURCES ${MAPF_LNS_DIR}/src/*.cpp ${MAPF_LNS_DIR}/src/CBS/*.cpp
+       ${MAPF_LNS_DIR}/src/PIBT/*.cpp)
+  list(FILTER MAPF_LNS_SOURCES EXCLUDE REGEX ".*/driver\\.cpp$")  # their command line
+  pybind11_add_module(_mapf_lns mapf_lns_link/first_plan_binding.cpp ${MAPF_LNS_SOURCES})
+  target_include_directories(_mapf_lns PRIVATE ${MAPF_LNS_DIR}/inc ${MAPF_LNS_DIR}/inc/CBS
+                             ${MAPF_LNS_DIR}/inc/PIBT)
+  target_link_libraries(_mapf_lns PRIVATE Boost::headers Eigen3::Eigen)
+  # Their code includes <eigen3/Eigen/Core>, so the folder above Eigen's is needed too.
+  get_target_property(EIGEN_DIRS Eigen3::Eigen INTERFACE_INCLUDE_DIRECTORIES)
+  foreach(dir ${EIGEN_DIRS})
+    get_filename_component(parent ${dir} DIRECTORY)
+    target_include_directories(_mapf_lns PRIVATE ${parent})
+  endforeach()
+  set_target_properties(_mapf_lns PROPERTIES CXX_STANDARD 14)  # their code needs C++14
+  if(MSVC)
+    target_compile_options(_mapf_lns PRIVATE /EHsc /bigobj /w
+      /FI${CMAKE_CURRENT_SOURCE_DIR}/mapf_lns_link/msvc_compat.h)
+    target_compile_definitions(_mapf_lns PRIVATE NOMINMAX _USE_MATH_DEFINES)
+  endif()
+  if(DEFINED SKBUILD_PROJECT_NAME)
+    install(TARGETS _mapf_lns LIBRARY DESTINATION rail_recovery)
+  endif()
 endif()

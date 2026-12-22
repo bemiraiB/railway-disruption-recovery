@@ -4,7 +4,7 @@ The MIT License in [`LICENSE`](LICENSE) covers only the code written by this pro
 
 | Component | Source | Pinned commit | License | How it is used here |
 |---|---|---|---|---|
-| MAPF-LNS | https://github.com/Jiaoyang-Li/MAPF-LNS | `95785de` | USC Research License (non-commercial) | Git submodule at `third_party/mapf_lns` |
+| MAPF-LNS | https://github.com/Jiaoyang-Li/MAPF-LNS | `95785de` | USC Research License (non-commercial); bundled PIBT/PPS code under MIT | Git submodule at `third_party/mapf_lns`; its MIT-licensed PPS code is adapted in `cpp/src/pps/`; optionally compiled unchanged into `_mapf_lns` (non-commercial) |
 | MAPF-LNS2 | https://github.com/Jiaoyang-Li/MAPF-LNS2 | `1369823` | USC Research License (non-commercial); bundled PIBT code under MIT | Git submodule at `third_party/mapf_lns2` |
 | Flatland 2020 solution | https://github.com/Jiaoyang-Li/Flatland (branch `Flatland2020_solution`) | `6667f18` | USC Research License (non-commercial) | Git submodule at `third_party/flatland_2020_solution`, for reference only; no code is used |
 | Flatland | https://github.com/flatland-association/flatland-rl | `flatland-rl==3.0.15` | MIT | Python dependency |
@@ -13,9 +13,25 @@ The MIT License in [`LICENSE`](LICENSE) covers only the code written by this pro
 
 ### The replanner in `cpp/`
 
-The C++ replanner in `cpp/` was written for this project and is covered by the MIT License. It implements methods described in published papers (prioritized planning, MAPF-LNS, and the minimum communication policy for delay propagation, as combined by the 2020 Flatland Challenge winners), but it contains no code from MAPF-LNS, MAPF-LNS2 or the Flatland 2020 solution, so their license terms do not apply to it.
+The C++ replanner in `cpp/` was written for this project and is covered by the MIT License, except the Push and Swap first-plan solver in `cpp/src/pps/` (see below). It implements methods described in published papers (prioritized planning, MAPF-LNS, and the minimum communication policy for delay propagation, as combined by the 2020 Flatland Challenge winners), but it contains no code under the USC Research License (MAPF-LNS, MAPF-LNS2 or the Flatland 2020 solution), so those terms do not apply to it.
 
 Its MAPF-LNS mode (`SearchMode::kOriginal`: the agent-based, map-based and random neighbourhoods, adaptive LNS, strict acceptance) was re-implemented from the MAPF-LNS paper and from the observed behaviour of the reference program, without copying its source.
+
+### Push and Swap (`cpp/src/pps/`)
+
+The Parallel Push and Swap first-plan solver in `cpp/src/pps/` and `cpp/include/rail_recovery/push_and_swap.hpp` is adapted from Keisuke Okumura's implementation in the `PIBT` folder of MAPF-LNS (`src/PIBT/pps.cpp`), which is released under the MIT License, separately from the rest of MAPF-LNS. It keeps that license:
+
+Copyright 2019 Keisuke Okumura
+
+Permission is hereby granted, free of charge, to any person obtaining a copy of this software and associated documentation files (the "Software"), to deal in the Software without restriction, including without limitation the rights to use, copy, modify, merge, publish, distribute, sublicense, and/or sell copies of the Software, and to permit persons to whom the Software is furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM, OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
+
+### The optional `_mapf_lns` module (original first-plan solvers)
+
+With `-Ccmake.define.RAIL_WITH_MAPF_LNS=ON` (off by default), the build also compiles the original MAPF-LNS sources from the `third_party/mapf_lns` submodule, unchanged, into a separate Python module, `rail_recovery._mapf_lns`, so our engine can start from their EECBS, PPS or PP first plan. Only the small wrapper in `cpp/mapf_lns_link/` is this project's own (MIT). The compiled module contains USC code, so **a build with this option on may be used only for educational, research and non-profit purposes**, the USC copyright notice and license in `third_party/mapf_lns/license.txt` must be kept with it, and it must not be distributed for commercial use. The default build does not include it.
 
 ### The parity check
 

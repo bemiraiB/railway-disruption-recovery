@@ -58,6 +58,7 @@ class InitialSolution(enum.Enum):
 
     PRIORITIZED_PLANNING = "prioritized_planning"
     DELAY_PROPAGATION = "delay_propagation"
+    PUSH_AND_SWAP = "push_and_swap"  # classic MAPF grids only (MAPF-LNS "PPS")
 
 
 class Neighbourhood(enum.Enum):

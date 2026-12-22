@@ -63,7 +63,8 @@ PYBIND11_MODULE(_lns_core, m) {
 
   py::enum_<InitialSolution>(m, "InitialSolution")
       .value("PRIORITIZED_PLANNING", InitialSolution::kPrioritizedPlanning)
-      .value("DELAY_PROPAGATION", InitialSolution::kDelayPropagation);
+      .value("DELAY_PROPAGATION", InitialSolution::kDelayPropagation)
+      .value("PUSH_AND_SWAP", InitialSolution::kPushAndSwap);
 
   py::enum_<NeighbourhoodStrategy>(m, "NeighbourhoodStrategy")
       .value("RANDOM", NeighbourhoodStrategy::kRandom)
@@ -183,6 +184,9 @@ PYBIND11_MODULE(_lns_core, m) {
            py::arg("max_seconds") = std::numeric_limits<double>::infinity(),
            py::call_guard<py::gil_scoped_release>(),
            "Build the first feasible plan; raises RuntimeError when none is found.")
+      .def("initialize_with_plan", &LnsSession::initialize_with_plan, py::arg("cells"),
+           py::arg("max_expansions_per_search"), py::arg("mode") = SearchMode::kOriginal,
+           "Start from a conflict-free plan made elsewhere: one cell list per train.")
       .def("run", &LnsSession::run, py::arg("request"),
            py::call_guard<py::gil_scoped_release>(),
            "Run LNS iterations with one action until a limit in the request is reached.")

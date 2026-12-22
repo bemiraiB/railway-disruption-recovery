@@ -25,8 +25,6 @@ from __future__ import annotations
 import csv
 import os
 import random
-import subprocess
-import tempfile
 from concurrent.futures import ProcessPoolExecutor, as_completed
 from dataclasses import asdict, dataclass
 from pathlib import Path
@@ -35,9 +33,21 @@ from typing import Any
 import yaml
 
 from rail_recovery.adapters.movingai import solve_movingai
+from rail_recovery.core.domain import InitialSolution
+from rail_recovery.experiments.parity import reference
 
 #: One improvement: (seconds, iteration, cost).
 CurvePoint = tuple[float, int, int]
+
+#: First plan of our engine for each ``ours_init`` value: our own PP or PPS, or the
+#: original MAPF-LNS code's solver ("orig-..."), whose plan our engine then repairs.
+OURS_INIT = {
+    "PP": InitialSolution.PRIORITIZED_PLANNING,
+    "PPS": InitialSolution.PUSH_AND_SWAP,
+    "orig-PP": InitialSolution.PRIORITIZED_PLANNING,
+    "orig-PPS": InitialSolution.PRIORITIZED_PLANNING,
+    "orig-EECBS": InitialSolution.PRIORITIZED_PLANNING,
+}
 
 
 @dataclass(frozen=True)
@@ -48,6 +58,7 @@ class MapSpec:
     agents: int
     group_size: int  # neighbourhood size N
     reference_init: str = "PP"  # first-plan solver of the reference program (PP, PPS, EECBS)
+    ours_init: str = "PP"  # first plan for our engine: PP, PPS, or orig-PP/PPS/EECBS
 
 
 @dataclass(frozen=True)
@@ -74,6 +85,19 @@ class ParityTask:
     seed: int
 
 
+def _ours_init(row: dict[str, Any], data: dict[str, Any]) -> str:
+    """The row's first plan for our engine.
+
+    "same" means the reference program's solver run by the original code ("orig-...").
+    """
+    value = str(row.get("ours_init", data.get("ours_init", "PP")))
+    if value == "same":
+        value = "orig-" + str(row.get("reference_init", data.get("reference_init", "PP")))
+    if value not in OURS_INIT:
+        raise ValueError(f"ours_init must be one of {sorted(OURS_INIT)} or same, not {value}")
+    return value
+
+
 def load_parity_config(path: str | Path) -> ParityConfig:
     """Load a parity config; relative paths are resolved against the file's folder."""
     path = Path(path)
@@ -92,6 +116,7 @@ def load_parity_config(path: str | Path) -> ParityConfig:
                 int(m["agents"]),
                 int(m.get("group_size", data.get("group_size", 8))),
                 str(m.get("reference_init", data.get("reference_init", "PP"))),
+                _ours_init(m, data),
             )
             for m in data["maps"]
         ),
@@ -113,16 +138,22 @@ def _paths(config: ParityConfig, task: ParityTask) -> tuple[Path, Path]:
 
 
 def run_ours(config: ParityConfig, task: ParityTask) -> tuple[dict[str, Any], list[CurvePoint]]:
-    """Run our engine (MAPF-LNS mode, adaptive neighbourhoods) on one instance."""
+    """Run our engine (MAPF-LNS mode, adaptive neighbourhoods) on one instance.
+
+    The first plan comes from the row's ``ours_init``: our PP or PPS, or the original
+    code's solver (its time counts against the budget).
+    """
     map_path, scen = _paths(config, task)
-    run = solve_movingai(
-        map_path,
-        scen,
-        task.num_agents,
-        _spec(config, task).group_size,
-        config.time_budget_seconds,
-        task.seed,
-    )
+    spec = _spec(config, task)
+    plan, plan_seconds = None, 0.0
+    if spec.ours_init.startswith("orig-"):  # the original code's first plan, then our LNS
+        plan, plan_seconds = reference.first_plan(map_path, scen, task.num_agents,
+                                                  config.time_budget_seconds,
+                                                  spec.ours_init[5:], task.seed)  # fmt: skip
+    initial = OURS_INIT[spec.ours_init]
+    run = solve_movingai(map_path, scen, task.num_agents, spec.group_size,
+                         config.time_budget_seconds, task.seed, initial=initial,
+                         first_plan=plan, first_plan_seconds=plan_seconds)  # fmt: skip
     row = {
         "initial_cost": run.initial_cost,
         "final_cost": run.final_cost,
@@ -139,31 +170,9 @@ def run_reference(
     """Run the reference program: the row's first-plan solver, then PP repairs."""
     map_path, scen = _paths(config, task)
     spec = _spec(config, task)
-    with tempfile.TemporaryDirectory() as tmp:
-        stats = Path(tmp) / "stats.csv"
-        command = [
-            str(config.reference_binary),
-            "-m", str(map_path),
-            "-a", str(scen),
-            "-k", str(task.num_agents),
-            "-t", str(config.time_budget_seconds),
-            "--neighborSize", str(spec.group_size),
-            "--initAlgo", spec.reference_init,
-            "--replanAlgo", "PP",
-            "--destoryStrategy", "Adaptive",
-            "--stats", str(stats),
-        ]  # fmt: skip
-        env = dict(os.environ, LNS_SEED=str(task.seed))  # read by our local seed patch
-        # Its first-plan solvers do not always stop at the limit; a run that overshoots
-        # this much found no plan in time.
-        timeout = 2 * config.time_budget_seconds + 30
-        subprocess.run(command, check=True, capture_output=True, env=env, timeout=timeout)
-        with stats.open(encoding="utf-8") as handle:
-            rows = list(csv.DictReader(handle))
-    if not rows or int(rows[0]["sum of costs"]) < 0:
-        raise RuntimeError("reference program found no plan")
-    if float(rows[0]["runtime"]) > config.time_budget_seconds:
-        raise RuntimeError("first plan not found within the time limit")
+    rows = reference.anytime_run(config.reference_binary, map_path, scen, task.num_agents,
+                                 config.time_budget_seconds, spec.group_size,
+                                 spec.reference_init, task.seed)  # fmt: skip
     costs = [int(r["sum of costs"]) for r in rows]
     times = [float(r["runtime"]) for r in rows]
     curve: list[CurvePoint] = [(times[0], 0, costs[0])]
@@ -188,7 +197,7 @@ def _run_task(
         row, curve = runner(config, task)
     except Exception as error:  # a run that finds no plan is a result, not a crash
         failed = {"initial_cost": -1, "final_cost": -1, "sum_of_distances": -1, "iterations": 0}
-        message = str(error).splitlines()[0][:200] if str(error) else type(error).__name__
+        message = reference.short_error(error)
         return task, {**failed, "initial_seconds": "", "success": 0, "error": message}, []
     return task, {**row, "success": 1, "error": ""}, curve
 

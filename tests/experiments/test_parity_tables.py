@@ -79,3 +79,20 @@ def test_a_run_that_cannot_start_is_recorded_as_failed(tmp_path):
     for engine in ("ours", "reference"):
         _, row, curve = _run_task(config, ParityTask(engine, "nowhere", 3, 1, 0))
         assert row["success"] == 0 and row["error"] and curve == []
+
+
+def test_our_first_plan_follows_the_row(tmp_path):
+    config_path = tmp_path / "c.yaml"
+    config_path.write_text(
+        "data_dir: .\nreference_binary: missing.exe\nours_init: same\n"
+        "maps:\n"
+        "  - {map: a, agents: 3, group_size: 2, reference_init: PPS}\n"
+        "  - {map: b, agents: 3, group_size: 2, reference_init: EECBS, ours_init: PP}\n"
+        "scenarios: [1]\nseeds: [0]\n",
+        encoding="utf-8",
+    )
+    config = load_parity_config(config_path)
+    assert [m.ours_init for m in config.maps] == ["orig-PPS", "PP"]
+    config_path.write_text(config_path.read_text().replace("ours_init: same", "ours_init: X"))
+    with pytest.raises(ValueError):
+        load_parity_config(config_path)

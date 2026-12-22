@@ -18,6 +18,12 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 
 ### Added
 
+- First-plan solvers from MAPF-LNS: Push and Swap in our engine
+  (`InitialSolution.PUSH_AND_SWAP`, adapted from Okumura's MIT-licensed PPS code), and an
+  optional module `rail_recovery._mapf_lns` that compiles the original EECBS, PPS and PP
+  solvers unchanged from the submodule (`-Ccmake.define.RAIL_WITH_MAPF_LNS=ON`; off by
+  default, non-commercial use only). `LnsSession.initialize_with_plan` starts LNS from a plan
+  made elsewhere. The Table 4 results now start from the paper's solver for every row.
 - Classic MAPF mode (agents stay at their targets) and a MovingAI map reader
   (`rail_recovery.adapters.movingai`).
 - Exact reproduction of the MAPF-LNS paper's Table 4 (`configs/parity/paper_table4.yaml`):

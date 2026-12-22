@@ -139,12 +139,33 @@ void LnsSession::initialize(InitialSolution initial, int max_expansions_per_sear
   bool built = false;
   if (initial == InitialSolution::kDelayPropagation) {
     built = build_delay_propagation(&error);
+  } else if (initial == InitialSolution::kPushAndSwap) {
+    built = build_push_and_swap(max_seconds, &error);
   } else {
     built = build_prioritized(mode, max_seconds);
     if (!built) error = "prioritized planning found no plan";
   }
   if (!built) throw std::runtime_error(error);
+  finish_initialize(seconds_since(start));
+}
 
+void LnsSession::initialize_with_plan(const std::vector<std::vector<int>>& cells,
+                                      int max_expansions_per_search, SearchMode mode) {
+  if (initialized_) throw std::logic_error("LnsSession: initialize() called twice");
+  const Clock::time_point start = Clock::now();
+  max_expansions_ = max_expansions_per_search;
+  random_ties_ = mode == SearchMode::kOriginal;
+  if (cells.size() != agents_.size()) {
+    throw std::invalid_argument("initialize_with_plan: one cell sequence per train is needed");
+  }
+  std::vector<std::vector<int>> plans;
+  for (const int i : active_) plans.push_back(cells[i]);
+  std::string error;
+  if (!adopt_cell_plans(active_, plans, &error)) throw std::invalid_argument(error);
+  finish_initialize(seconds_since(start));
+}
+
+void LnsSession::finish_initialize(double seconds) {
   sum_of_costs_ = 0;
   int makespan = current_time_;
   for (const int i : active_) {
@@ -154,7 +175,7 @@ void LnsSession::initialize(InitialSolution initial, int max_expansions_per_sear
   horizon_ = std::max(horizon_, makespan + (makespan - current_time_));
   initialized_ = true;
   initial_delay_ = total_delay();
-  initial_seconds_ = seconds_since(start);
+  initial_seconds_ = seconds;
 }
 
 }  // namespace rail_recovery
