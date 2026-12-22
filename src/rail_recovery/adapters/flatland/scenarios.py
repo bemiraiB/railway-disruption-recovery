@@ -103,6 +103,10 @@ class InitialPlanConfig:
 
     group_size: int = 8
     max_iterations: int = 100
+    #: If set, plan the timetable instead with this many seconds of MAPF-LNS
+    #: (original rules, adaptive neighbourhoods). Time-limited, so not bit-for-bit
+    #: reproducible across machines: save the generated problems.
+    polish_seconds: float | None = None
 
 
 @dataclass(frozen=True)
@@ -214,9 +218,16 @@ def generate_disruption_scenario(
             trains=executor.snapshot(paths),
         )
 
-    timetable = solve(
-        problem_now(None),
-        SearchSettings(
+    if config.initial_plan.polish_seconds:
+        timetable_settings = SearchSettings(
+            group_size=config.initial_plan.group_size,
+            time_budget_seconds=config.initial_plan.polish_seconds,
+            neighbourhood=Neighbourhood.ADAPTIVE,
+            seed=seed,
+            mode=SearchMode.ORIGINAL,
+        )
+    else:
+        timetable_settings = SearchSettings(
             group_size=config.initial_plan.group_size,
             max_iterations=config.initial_plan.max_iterations,
             neighbourhood=Neighbourhood.DELAY_BASED,
@@ -225,9 +236,8 @@ def generate_disruption_scenario(
             # The timetable generator is part of the test bench, not the method under
             # study: keep the earlier rules so seeded scenarios stay exactly the same.
             mode=SearchMode.LEGACY,
-        ),
-        InitialSolution.PRIORITIZED_PLANNING,
-    )
+        )
+    timetable = solve(problem_now(None), timetable_settings, InitialSolution.PRIORITIZED_PLANNING)
     if not timetable.success:
         raise ScenarioGenerationError(f"Seed {seed}: no initial plan ({timetable.message})")
     paths = timetable.paths
