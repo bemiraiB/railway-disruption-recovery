@@ -49,6 +49,7 @@ std::shared_ptr<RailGraph> make_graph(int height, int width,
 
 }  // namespace
 
+void bind_ordering(py::module_& m);  // bindings_ordering.cpp
 void bind_pricing(py::module_& m);  // bindings_pricing.cpp
 void bind_prices(py::module_& m);
 
@@ -178,6 +179,7 @@ PYBIND11_MODULE(_lns_core, m) {
       .def_readonly("seconds", &SegmentResult::seconds)
       .def_readonly("improvements", &SegmentResult::improvements);
 
+  bind_ordering(m);
   bind_pricing(m);
   bind_prices(m);
 
@@ -197,6 +199,8 @@ PYBIND11_MODULE(_lns_core, m) {
       .def("run", &LnsSession::run, py::arg("request"),
            py::call_guard<py::gil_scoped_release>(),
            "Run LNS iterations with one action until a limit in the request is reached.")
+      .def("run_ordering", &LnsSession::run_ordering, py::arg("request"),
+           py::call_guard<py::gil_scoped_release>())
       .def("run_pricing", &LnsSession::run_pricing, py::arg("request"),
            py::call_guard<py::gil_scoped_release>(),
            "Rebuild the plan by pricing clashes (MAPF-ARP); keep it when it has less delay.")

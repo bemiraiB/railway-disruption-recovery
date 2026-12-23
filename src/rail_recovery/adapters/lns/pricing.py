@@ -21,10 +21,14 @@ Example:
 
 from __future__ import annotations
 
+import logging
+from dataclasses import fields
+
 import rail_recovery._lns_core as _lns_core
 from rail_recovery.adapters.lns.conversion import NEIGHBOURHOOD, build_rail_graph, to_core_agent
 from rail_recovery.adapters.lns.session import DEFAULT_MAX_EXPANSIONS
 from rail_recovery.core.domain import AnytimePoint, RepairProblem, RepairResult, TrainPath
+from rail_recovery.core.ordering import OrderingSettings
 from rail_recovery.core.pricing import (
     PricedRepairSettings,
     PricedSearch,
@@ -33,6 +37,8 @@ from rail_recovery.core.pricing import (
     PricingStart,
     StagnationRule,
 )
+
+LOGGER = logging.getLogger(__name__)
 
 START = {
     PricingStart.SCRATCH: _lns_core.PricingStart.SCRATCH,
@@ -72,6 +78,16 @@ def to_core_request(
     request.max_rounds = -1 if settings.max_rounds is None else settings.max_rounds
     request.max_seconds = max_seconds
     request.repair_seconds = settings.repair_share * max_seconds
+    return request
+
+
+def to_core_ordering(settings: OrderingSettings, max_seconds: float) -> _lns_core.OrderingRequest:
+    """Convert order-search settings to the C++ request."""
+    request = _lns_core.OrderingRequest()
+    for item in fields(settings):
+        if item.name != "time_share":
+            setattr(request, item.name, getattr(settings, item.name))
+    request.max_seconds = max_seconds
     return request
 
 
@@ -117,13 +133,22 @@ def solve_priced(
     budget = settings.time_budget_seconds
     curve = [AnytimePoint(session.elapsed_seconds, 0, session.total_delay)]
     runs: list[PricingRun] = []
+    kept = settings.ordering.time_share * budget if settings.ordering else 0.0
     for start in settings.pricing.starts:
-        left = budget - session.elapsed_seconds
-        if session.total_delay == 0 or left < MIN_SHARE_FOR_NEXT_RUN * budget:
+        left = budget - kept - session.elapsed_seconds
+        if session.total_delay == 0 or left < MIN_SHARE_FOR_NEXT_RUN * (budget - kept) or left <= 0:
             break
         runs.append(_run_pricing(session, settings.pricing, start, left))
         if runs[-1].adopted:
             curve.append(AnytimePoint(session.elapsed_seconds, 0, session.total_delay))
+
+    left = budget - session.elapsed_seconds
+    if settings.ordering and session.total_delay > 0 and left > 0:
+        order = session.run_ordering(to_core_ordering(settings.ordering, left))
+        LOGGER.debug("order search: %d moves, %d kept, %d dropped, %d kicks, delay %d -> %d",
+                     order.moves, order.kept, order.dropped, order.kicks,
+                     order.delay_before, order.delay_after)  # fmt: skip
+        curve.append(AnytimePoint(session.elapsed_seconds, 0, session.total_delay))
 
     request = _lns_core.SegmentRequest()
     request.group_size = settings.group_size

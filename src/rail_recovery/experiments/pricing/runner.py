@@ -35,6 +35,7 @@ from rail_recovery.adapters.lns import solve, solve_priced
 from rail_recovery.core.domain import RepairProblem
 from rail_recovery.core.metrics import delay_at_budget
 from rail_recovery.core.plan_check import find_plan_error
+from rail_recovery.core.ordering import OrderingSettings
 from rail_recovery.core.pricing import (
     PricedRepairSettings,
     PricedSearch,
@@ -57,6 +58,7 @@ class Method:
     budget_seconds: float
     group_size: int = 8
     pricing: PricingSettings | None = None
+    ordering: OrderingSettings | None = None
 
 
 @dataclass(frozen=True)
@@ -84,7 +86,14 @@ def _method(name: str, raw: dict[str, Any]) -> Method:
         options["search"] = PricedSearch(options["search"])
     if "starts" in options:
         options["starts"] = tuple(PricingStart(value) for value in options["starts"])
-    return Method(name, budget, group_size, replace(settings, **options))
+    ordering = options.pop("ordering", None)
+    return Method(
+        name,
+        budget,
+        group_size,
+        replace(settings, **options),
+        None if ordering is None else OrderingSettings(**ordering),
+    )
 
 
 def load_check_config(path: str | Path) -> CheckConfig:
@@ -134,7 +143,11 @@ def run_method(
         result, runs = solve_priced(
             problem,
             PricedRepairSettings(
-                method.budget_seconds, method.pricing, method.group_size, seed=seed
+                method.budget_seconds,
+                method.pricing,
+                method.group_size,
+                seed=seed,
+                ordering=method.ordering,
             ),
         )
     row: dict[str, Any] = {

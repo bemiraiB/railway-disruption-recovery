@@ -45,14 +45,23 @@ add_library(rail_recovery_core STATIC
   src/pricing/section_prices.cpp
   src/pricing/timetable_start.cpp
   src/pricing/clash_repair.cpp
-  src/pricing/session_pricing.cpp)
-target_include_directories(rail_recovery_core PUBLIC include PRIVATE src)
+  src/pricing/session_pricing.cpp
+  src/ordering/order_graph.cpp
+  src/ordering/order_ranks.cpp
+  src/ordering/order_closure.cpp
+  src/ordering/order_graph_store.cpp
+  src/ordering/gap_search.cpp
+  src/ordering/order_search.cpp
+  src/ordering/session_ordering.cpp)
+target_include_directories(rail_recovery_core PUBLIC include)
 set_target_properties(rail_recovery_core PROPERTIES POSITION_INDEPENDENT_CODE ON)
+target_include_directories(rail_recovery_core PRIVATE src)  # src/pps
 
 # Python extension module.
 pybind11_add_module(_lns_core
   src/bindings.cpp
   src/bindings_pricing.cpp
+  src/bindings_ordering.cpp
   src/bindings_prices.cpp)
 target_link_libraries(_lns_core PRIVATE rail_recovery_core)
 target_compile_definitions(_lns_core PRIVATE RAIL_RECOVERY_CORE_VERSION="${PROJECT_VERSION}")

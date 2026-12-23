@@ -28,6 +28,7 @@ import math
 from dataclasses import dataclass, field
 
 from rail_recovery.core.domain import Neighbourhood
+from rail_recovery.core.ordering import OrderingSettings
 
 
 class PricingStart(enum.Enum):
@@ -106,13 +107,15 @@ class PricingSettings:
 
 @dataclass(frozen=True)
 class PricedRepairSettings:
-    """Limits and choices of one priced repair; LNS uses the time pricing leaves."""
+    """Limits and choices of one priced repair; LNS or the order search uses the time left."""
 
     time_budget_seconds: float
     pricing: PricingSettings = field(default_factory=PricingSettings.trains)
     group_size: int = 8
     neighbourhood: Neighbourhood = Neighbourhood.ADAPTIVE
     seed: int = 0
+    #: ``None``: no train-order search. With it, the order search takes the place of LNS.
+    ordering: OrderingSettings | None = None
 
     def __post_init__(self) -> None:
         if not 0 < self.time_budget_seconds < math.inf:

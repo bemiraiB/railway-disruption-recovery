@@ -40,6 +40,7 @@
 #include <unordered_map>
 #include <vector>
 
+#include "rail_recovery/ordering/ordering_types.hpp"
 #include "rail_recovery/pricing/pricing_types.hpp"
 #include "rail_recovery/rail_graph.hpp"
 #include "rail_recovery/random.hpp"
@@ -80,6 +81,10 @@ class LnsSession {
   // delay. The current plan stays the fallback, so the session always holds a valid plan.
   // Before initialize() it builds the session's first plan, as in the paper.
   PricingResult run_pricing(const PricingRequest& request);
+
+  // Changes which train goes first where that lowers the total delay of the current plan.
+  // Only for trains that leave the map at their target.
+  OrderingResult run_ordering(const OrderingRequest& request);
 
   // Replaces the random generator, so a clone can explore a different future.
   void reseed(std::uint64_t seed) { random_ = Random(seed); }
