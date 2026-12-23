@@ -12,7 +12,7 @@ Problem load_problem(const std::string& file) {
   if (!in) throw std::runtime_error("cannot open " + file);
   Problem problem;
   int trains = 0;
-  in >> trains >> problem.tracks;
+  in >> trains >> problem.tracks >> problem.release;
   problem.trains.resize(static_cast<std::size_t>(trains));
   std::vector<std::set<int>> near(static_cast<std::size_t>(problem.tracks));
   for (Train& train : problem.trains) {

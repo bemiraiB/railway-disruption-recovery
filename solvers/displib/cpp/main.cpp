@@ -2,16 +2,21 @@
 //
 // Usage: solve CASE.txt OUT.json key=value ...
 //   method=arp|lns  seconds=10  seed=0  group=8  first=due|start|random
+//   order=0.5 (share of the time for the order search, 0: off) hot cold order_moves reroute_moves
+//   order_group push cap margin check=1
+//   starts race kick kick_steps kick_cost lazy
 //   price_share=0.9 restart_share=0.7 base increment unit slot stagnation timetable=1
 // Prints one JSON line with the score and what the run did. The clock starts after
 // the case has been read and includes everything up to the tightened plan.
 #include <algorithm>
 #include <cstdio>
 #include <map>
+#include <memory>
 #include <numeric>
 #include <string>
 
 #include "lns.hpp"
+#include "order_search.hpp"
 #include "pricing.hpp"
 #include "schedule.hpp"
 
@@ -41,6 +46,7 @@ int main(int argc, char** argv) {
 
   const Deadline clock;
   const double end = seconds - exit_reserve(problem);
+  const double order_from = end * (1.0 - number("order", 0.7));
   long long floor = 0;
   {
     const Occupancy empty(problem, 60, 1.0, false);
@@ -55,6 +61,7 @@ int main(int argc, char** argv) {
   std::iota(order.begin(), order.end(), 0);
   const auto departure = [&](int i) {
     const Train& train = problem.trains[static_cast<std::size_t>(i)];
+    if (train.ops[0].track >= 0) return -1;  // stands on a track from the start
     return train.ops[static_cast<std::size_t>(train.ops[0].next[0])].earliest;
   };
   if (option["first"] == "random") {
@@ -64,13 +71,13 @@ int main(int argc, char** argv) {
                      [&](int a, int b) { return departure(a) < departure(b); });
   }
   std::vector<Plan> plans(problem.trains.size());
-  if (!plan_in_order(problem, order, random, clock, end, plans)) {
-    std::puts("{\"error\": \"no first plan\"}");
-    return 1;
-  }
-  const long long first = score(problem, plans);
+  const double first_end = number("first_share", 0.1) * end;
+  const bool planned = plan_in_order(problem, order, random, clock, first_end, plans);
+  if (!planned) plans.clear();
+  const long long first = planned ? score(problem, plans) : -1;
   const double first_seconds = clock.seconds();
 
+  std::vector<std::vector<Plan>> others;  // every priced plan, for the race below
   PricingStats pricing;
   int attempts = 0;
   long long priced = -1;
@@ -85,29 +92,77 @@ int main(int argc, char** argv) {
     settings.stagnation_rounds = static_cast<int>(number("stagnation", settings.stagnation_rounds));
     // First attempt from the timetable; while time is left, more attempts, every second one
     // from scratch. The best plan goes to the LNS.
-    const double last_start = number("restart_share", 0.7) * end;
-    const double price_until = number("price_share", 0.9) * end;
+    const double last_start = number("restart_share", order_from < end ? 0.95 : 0.7) * order_from;
+    const double price_until = number("price_share", 0.9) * order_from;
     do {
       settings.timetable_start = timetable && attempts % 2 == 0;
       const bool again = attempts > 0;
       PricingStats stats;
       std::vector<Plan> found = run_pricing(problem, settings, clock, again ? last_start : price_until,
-                                            again ? last_start : end, random, stats);
+                                            again ? last_start : order_from, random, stats);
       if (!again) {
         pricing = stats;
         priced_seconds = clock.seconds();
         if (!found.empty()) priced = score(problem, found);
       }
       ++attempts;
-      if (!found.empty() && exit_sum(found) < exit_sum(plans)) plans = std::move(found);
+      if (found.empty()) continue;
+      if (plans.empty() || exit_sum(found) < exit_sum(plans)) plans = found;
+      others.push_back(std::move(found));
     } while (clock.seconds() < last_start);
+  }
+  if (plans.empty() && !arp) {  // the rival then starts from one priced plan
+    plans = run_pricing(problem, PricingSettings{}, clock, 0.9 * end, end, random, pricing);
+  }
+  if (plans.empty()) {
+    std::puts("{\"error\": \"no valid plan\"}");
+    return 1;
   }
   const long long before_lns = score(problem, plans);
   LnsStats lns;
   Lns search(problem, plans, random);
-  search.run(static_cast<int>(number("group", 8)), clock, end, seconds / 100, lns);
+  search.run(static_cast<int>(number("group", 8)), clock, order_from, seconds / 100, lns);
   const long long padded = score(problem, plans);
-  const std::vector<Event> events = tighten(problem, plans);
+  std::vector<Event> events;
+  OrderStats moves;
+  if (order_from < end) {
+    OrderSettings settings;
+    settings.hot = number("hot", settings.hot);
+    settings.cold = number("cold", settings.cold);
+    settings.order_share = number("order_moves", settings.order_share);
+    settings.reroute_share = number("reroute_moves", settings.reroute_share);
+    settings.group = static_cast<int>(number("order_group", settings.group));
+    settings.push = static_cast<int>(number("push", settings.push));
+    settings.cap = static_cast<int>(number("cap", settings.cap));
+    settings.margin = static_cast<int>(number("margin", settings.margin));
+    settings.lazy = number("lazy", settings.lazy) > 0;
+    settings.kick_share = number("kick", settings.kick_share);
+    settings.kick_steps = static_cast<int>(number("kick_steps", settings.kick_steps));
+    settings.kick_cost = static_cast<int>(number("kick_cost", settings.kick_cost));
+    settings.self_check = number("check", 0) > 0;
+    // A race: the best few plans get a short search each, and the winner gets the rest.
+    const std::size_t starts = static_cast<std::size_t>(number("starts", 4));
+    const double race_end = order_from + number("race", 0.5) * (end - order_from);
+    std::sort(others.begin(), others.end(), [&](const auto& a, const auto& b) {
+      return score(problem, a) < score(problem, b);
+    });
+    others.insert(others.begin(), plans);
+    if (others.size() > starts) others.resize(starts);
+    const double lap = (race_end - order_from) / static_cast<double>(others.size());
+    std::unique_ptr<OrderSearch> best;
+    for (std::size_t k = 0; k < others.size(); ++k) {
+      auto runner = std::make_unique<OrderSearch>(problem, others[k], random);
+      if (others.size() > 1) {
+        runner->run(settings, clock, order_from + lap * static_cast<double>(k + 1), moves);
+      }
+      if (!best || runner->best_score() < best->best_score()) best = std::move(runner);
+    }
+    best->run(settings, clock, end, moves);
+    plans = best->best_plans();
+    events = best->best_events();
+  } else {
+    events = tighten(problem, plans);
+  }
   const long long final_score = score(problem, plans);
   const double used = clock.seconds();
   write_events(argv[2], final_score, events);
@@ -116,10 +171,13 @@ int main(int argc, char** argv) {
       "\"floor\": %lld, \"priced\": %lld, \"priced_seconds\": %.3f, \"solved\": %d, "
       "\"repaired\": %d, \"rounds\": %lld, \"perturbations\": %d, \"clashes_start\": %zu, "
       "\"clashes_end\": %zu, \"iterations\": %lld, \"accepted\": %lld, \"padded\": %lld, "
-      "\"attempts\": %d, \"before_lns\": %lld}\n",
+      "\"attempts\": %d, \"before_lns\": %lld, \"moves\": [%lld, %lld, %lld], "
+      "\"moves_accepted\": [%lld, %lld, %lld], \"moves_improved\": [%lld, %lld, %lld], "
+      "\"moves_blocked\": %lld, \"kicks\": %lld, \"kicks_improved\": %lld}\n",
       final_score, used, first, first_seconds, floor, priced, priced_seconds, pricing.solved,
       pricing.repaired, pricing.rounds, pricing.perturbations, pricing.clashes_at_start,
       pricing.clashes_at_end, lns.iterations, lns.accepted, padded, attempts,
-      before_lns);
+      before_lns, moves.moves[0], moves.moves[1], moves.moves[2], moves.accepted[0], moves.accepted[1],
+      moves.accepted[2], moves.improved[0], moves.improved[1], moves.improved[2], moves.blocked, moves.kicks, moves.kicks_improved);
   return 0;
 }

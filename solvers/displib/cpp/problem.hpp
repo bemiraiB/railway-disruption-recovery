@@ -2,7 +2,7 @@
 //
 // Every train has a list of operations in topological order. An operation holds
 // at most one piece of track (the Norwegian cases) from its start until the next
-// operation of the train starts, with release time 0. The score is the total
+// operation of the train starts, and for `release` seconds more. The score is the total
 // lateness in seconds at the last operation.
 //
 // Input: the text file written by scripts/convert.py. Output: Problem.
@@ -27,6 +27,10 @@ struct Train {
 
 struct Problem {
   int tracks = 0;
+  int release = 0;    // seconds a track stays closed after a train has left it
+  // Last closed second after leaving. With release 0 a track is handed over one second
+  // later here, so that two trains never swap places at the same instant.
+  int closed_after() const { return release > 0 ? release - 1 : 0; }
   std::vector<Train> trains;
   std::vector<std::vector<int>> track_neighbours;
 };

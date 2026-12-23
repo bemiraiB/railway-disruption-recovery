@@ -35,13 +35,16 @@ std::vector<Event> tighten(const Problem& problem, std::vector<Plan>& plans) {
   std::stable_sort(order.begin(), order.end(),
                    [](const Ref& a, const Ref& b) { return a.time < b.time; });
   std::vector<int> released(static_cast<std::size_t>(problem.tracks), 0);
+  std::vector<int> last_user(static_cast<std::size_t>(problem.tracks), -1);
   for (const Ref& ref : order) {
     Plan& plan = plans[static_cast<std::size_t>(ref.train)];
     const auto& ops = problem.trains[static_cast<std::size_t>(ref.train)].ops;
     Step& step = plan[static_cast<std::size_t>(ref.step)];
     const Operation& op = ops[static_cast<std::size_t>(step.op)];
     int start = op.earliest;
-    if (op.track >= 0) start = std::max(start, released[static_cast<std::size_t>(op.track)]);
+    if (op.track >= 0 && last_user[static_cast<std::size_t>(op.track)] != ref.train) {
+      start = std::max(start, released[static_cast<std::size_t>(op.track)]);
+    }
     if (ref.step > 0) {
       const Step& before = plan[static_cast<std::size_t>(ref.step) - 1];
       const Operation& last = ops[static_cast<std::size_t>(before.op)];
@@ -53,7 +56,8 @@ std::vector<Event> tighten(const Problem& problem, std::vector<Plan>& plans) {
           ops[static_cast<std::size_t>(plan[static_cast<std::size_t>(ref.step) - 1].op)].track;
       if (track >= 0) {
         int& free_at = released[static_cast<std::size_t>(track)];
-        free_at = std::max(free_at, start);
+        free_at = std::max(free_at, start + problem.release);
+        last_user[static_cast<std::size_t>(track)] = ref.train;
       }
     }
   }

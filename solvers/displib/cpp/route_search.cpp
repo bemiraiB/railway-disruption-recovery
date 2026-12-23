@@ -15,11 +15,12 @@ void RouteSearch::offer(int from, int op, int start) {
   const Operation& there = train_->ops[static_cast<std::size_t>(op)];
   double paid = node.paid;
   const int served = node.start + here.duration;
+  const int closed = problem_.closed_after();
   if (here.track >= 0 && start > served) {
     if (hard_) {
-      if (!occupancy_.is_free(here.track, served + 1, start)) return;
+      if (!occupancy_.is_free(here.track, served + 1 + closed, start + closed)) return;
     } else {
-      paid += occupancy_.charge(here.track, served + 1, start);
+      paid += occupancy_.charge(here.track, served + 1 + closed, start + closed);
     }
   }
   const double f = std::max(start + there.to_go, there.exit_floor) + paid;
@@ -34,8 +35,8 @@ bool RouteSearch::dominated(int op, int start, double paid) const {
     const Node& other = nodes_[static_cast<std::size_t>(label)];
     if (other.start > start || other.paid > paid) continue;
     if (here.track < 0 || other.start == start) return true;
-    const int a = other.start + here.duration + 1;
-    const int b = start + here.duration;
+    const int a = other.start + here.duration + 1 + problem_.closed_after();
+    const int b = start + here.duration + problem_.closed_after();
     if (hard_ ? occupancy_.is_free(here.track, a, b)
               : other.paid + occupancy_.charge(here.track, a, b) <= paid) {
       return true;
@@ -54,7 +55,15 @@ Plan RouteSearch::find(int train, bool hard, std::uint64_t tie_seed) {
   for (std::size_t i = 0; i < train_->ops.size(); ++i) labels_[i].clear();
   const int exit = static_cast<int>(train_->ops.size()) - 1;
 
-  nodes_.push_back({0, train_->ops[0].earliest, -1, 0.0});
+  // A train can stand on a track from the start.
+  const Operation& entry = train_->ops[0];
+  double paid = 0.0;
+  if (entry.track >= 0) {
+    const int to = entry.earliest + entry.duration + problem_.closed_after();
+    if (hard && !occupancy_.is_free(entry.track, entry.earliest, to)) return {};
+    if (!hard) paid = occupancy_.charge(entry.track, entry.earliest, to);
+  }
+  nodes_.push_back({0, entry.earliest, -1, paid});
   int current = 0;
   while (true) {
     if (current >= 0) {
@@ -79,10 +88,10 @@ Plan RouteSearch::find(int train, bool hard, std::uint64_t tie_seed) {
         const int later = occupancy_.next_release(op.track, entry.start);
         if (later >= 0) offer(entry.from, entry.op, later);
         if (hard_) {
-          if (!occupancy_.is_free(op.track, entry.start, entry.start + op.duration)) continue;
+          if (!occupancy_.is_free(op.track, entry.start, entry.start + op.duration + problem_.closed_after())) continue;
         } else {
           const double cost =
-              occupancy_.charge(op.track, entry.start, entry.start + op.duration);
+              occupancy_.charge(op.track, entry.start, entry.start + op.duration + problem_.closed_after());
           if (cost > 0) {
             if (dominated(entry.op, entry.start, entry.paid + cost)) continue;
             entry.charged = true;

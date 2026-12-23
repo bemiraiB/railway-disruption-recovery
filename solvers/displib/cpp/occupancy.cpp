@@ -23,9 +23,10 @@ std::size_t Occupancy::first_candidate(int track, int time) const {
 std::uint64_t Occupancy::key(int track, const Use& x, const Use& y) {
   const Use& a = x.train < y.train ? x : y;
   const Use& b = x.train < y.train ? y : x;
-  std::uint64_t h = static_cast<std::uint64_t>(track);
-  for (const int v : {a.train, a.from, b.train, b.from}) {
-    h = (h ^ static_cast<std::uint64_t>(v)) * 0x9E3779B97F4A7C15ULL;
+  // The track is mixed in like the rest: xor alone would make (4, 3) and (6, 1) the same.
+  std::uint64_t h = 0;
+  for (const int v : {track, a.train, a.from, b.train, b.from}) {
+    h = (h ^ static_cast<std::uint64_t>(v + 1)) * 0x9E3779B97F4A7C15ULL;
     h ^= h >> 29;
   }
   return h;
@@ -57,7 +58,7 @@ void Occupancy::insert(int train, const Plan& plan) {
   for (std::size_t k = 0; k + 1 < plan.size(); ++k) {
     const int track = ops[static_cast<std::size_t>(plan[k].op)].track;
     if (track < 0) continue;
-    const Use use{plan[k].start, plan[k + 1].start, train};
+    const Use use{plan[k].start, plan[k + 1].start + problem_.closed_after(), train};
     auto& list = uses_[static_cast<std::size_t>(track)];
     if (track_clashes_) {
       for (std::size_t i = first_candidate(track, use.from);
@@ -78,7 +79,7 @@ void Occupancy::erase(int train, const Plan& plan) {
   for (std::size_t k = 0; k + 1 < plan.size(); ++k) {
     const int track = ops[static_cast<std::size_t>(plan[k].op)].track;
     if (track < 0) continue;
-    const Use use{plan[k].start, plan[k + 1].start, train};
+    const Use use{plan[k].start, plan[k + 1].start + problem_.closed_after(), train};
     auto& list = uses_[static_cast<std::size_t>(track)];
     std::size_t i = static_cast<std::size_t>(
         std::lower_bound(list.begin(), list.end(), use.from,

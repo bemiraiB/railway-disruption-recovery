@@ -1,7 +1,7 @@
 """Convert DISPLIB JSON cases to the text format read by cpp/problem.cpp.
 
 Usage: python -I convert.py OUT_DIR CASE.json ...
-Only cases where every operation uses at most one track with release time 0, and
+Only cases where every operation uses at most one track, all with the same release time, and
 where the score is seconds late at the exit, are accepted; others raise an error.
 """
 
@@ -21,18 +21,21 @@ def convert(source: pathlib.Path, target: pathlib.Path) -> None:
         due[part["train"]] = part.get("threshold", 0)
     tracks: dict[str, int] = {}
     lines = []
+    releases = {r.get("release_time", 0) for t in case["trains"] for op in t for r in op.get("resources", [])}
+    if len(releases) > 1:
+        raise ValueError(f"{source.name}: unsupported release times")
     for number, train in enumerate(case["trains"]):
         lines.append(f"{len(train)} {due[number]}")
         for index, op in enumerate(train):
             held = op.get("resources", [])
-            if len(held) > 1 or any(r.get("release_time", 0) for r in held):
+            if len(held) > 1:
                 raise ValueError(f"{source.name}: unsupported track use")
             if "start_ub" in op and index > 0:
                 raise ValueError(f"{source.name}: unsupported latest start")
             track = tracks.setdefault(held[0]["resource"], len(tracks)) if held else -1
             after = op["successors"]
             lines.append(" ".join(map(str, [op.get("start_lb", 0), op["min_duration"], track, len(after), *after])))
-    target.write_text(f"{len(case['trains'])} {len(tracks)}\n" + "\n".join(lines) + "\n")
+    target.write_text(f"{len(case['trains'])} {len(tracks)} {max(releases, default=0)}\n" + "\n".join(lines) + "\n")
 
 
 if __name__ == "__main__":

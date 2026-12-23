@@ -36,7 +36,8 @@ class SolverTest(unittest.TestCase):
             source.write_text(json.dumps(case))
             subprocess.run([sys.executable, "-I", ROOT / "scripts/convert.py", folder, source], check=True)
             done = subprocess.run([ROOT / "solve", folder / "case.txt", folder / "plan.json", "seconds=0.3", *options],
-                                  capture_output=True, text=True, check=True)
+                                  capture_output=True, text=True)
+            self.assertEqual(done.returncode, 0, done.stdout + done.stderr)
             check = subprocess.run([sys.executable, "-I", CHECKER, source, folder / "plan.json"],
                                    capture_output=True, text=True)
             self.assertIn("solution is feasible", check.stdout, check.stdout)
@@ -76,6 +77,54 @@ class SolverTest(unittest.TestCase):
                 trains.append(line_train(route, rng.randint(0, 200), rng.choice([0, 1, 20])))
             for method in ("arp", "lns"):
                 self.solve(case_of(trains), f"method={method}", f"seed={number}", "seconds=0.1")
+
+    def test_order_search_is_valid_and_agrees_with_full_recalculation(self):
+        # check=1 compares every accepted move with a calculation from scratch.
+        rng = random.Random(7)
+        for number in range(40):
+            tracks = [f"t{k}" for k in range(8)]
+            release = rng.choice([0, 0, 1, 45])
+            trains = []
+            for _ in range(rng.randint(3, 16)):
+                route = tracks if rng.random() < 0.5 else tracks[::-1]
+                ops, due = line_train(route, rng.randint(0, 300), rng.choice([0, 1, 20]))
+                # A free side track half way.
+                middle = len(ops) // 2
+                side = {**ops[middle], "resources": [{"resource": f"side{rng.randint(0, 1)}"}]}
+                ops = ops[:middle + 1] + [side] + ops[middle + 1:]
+                for k, step in enumerate(ops):
+                    step["successors"] = [k + 1] if k + 1 < len(ops) else []
+                ops[middle - 1]["successors"] = [middle, middle + 1]
+                ops[middle]["successors"] = [middle + 2]
+                trains.append((ops, due))
+            case = case_of(trains)
+            for ops, _ in trains:
+                for step in ops:
+                    for held in step.get("resources", []):
+                        held["release_time"] = release
+            for method in ("arp", "lns"):
+                self.solve(case, f"method={method}", f"seed={number}", "seconds=0.15", "check=1")
+
+    def test_release_time_is_waited_for(self):
+        case = case_of([line_train(["a"], 100), line_train(["a"], 100)])
+        for ops in case["trains"]:
+            ops[1]["resources"][0]["release_time"] = 50
+        for options in (("order=0",), ("order=0.7",), ("method=lns", "order=0")):
+            self.assertEqual(self.solve(case, *options)["score"], 80)
+
+    def test_train_standing_on_a_track_blocks_it(self):
+        # The second train stands on a from second 0 and may leave after 500 s.
+        standing = [{"start_ub": 0, "min_duration": 0, "resources": [{"resource": "a"}], "successors": [1]},
+                    op("b", 10, 500, [2]), op(None, 0, 510)]
+        case = case_of([line_train(["a"], 100), (standing, 510)])
+        for options in (("order=0",), ("order=0.7",), ("method=lns", "order=0")):
+            self.assertEqual(self.solve(case, *options)["score"], 400)
+
+    def test_order_search_turns_a_bad_order(self):
+        # The slow train is first by departure; letting nine fast ones pass is far better.
+        trains = [line_train(["a"], 0, 1000)] + [line_train(["a"], 1 + k, 1) for k in range(9)]
+        result = self.solve(case_of(trains), "method=lns", "order=0.9", "kick=0", "check=1")
+        self.assertLessEqual(result["score"], 50)
 
     def test_unsupported_cases_are_refused(self):
         case = case_of([line_train(["a"], 0)])
