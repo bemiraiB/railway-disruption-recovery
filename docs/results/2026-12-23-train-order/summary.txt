@@ -1,0 +1,37 @@
+684 invalid 0 {'arp_order': 10.1, 'arp_order_30s': 30.027, 'arp_trains': 10.239, 'arp_trains_30s': 30.135, 'lns_4': 30.29, 'lns_8': 30.762}
+400 arp_order vs arp_trains -2.1 [-5.9, 1.1] 8/18 means 21831 22466 worst 6.5
+400 arp_order vs lns_8 -31.6 [-35.8, -26.8] 17/18 means 21831 32164 worst 2.9
+400 arp_order vs lns_4 -30.4 [-34.6, -25.7] 17/18 means 21831 31533 worst 2.6
+400 arp_trains vs lns_8 -30.2 [-35.0, -23.3] 17/18 means 22466 32164 worst 35.4
+400 arp_trains vs lns_4 -28.9 [-33.7, -22.2] 17/18 means 22466 31533 worst 35.1
+400 arp_order_30s vs arp_trains_30s 1.5 [-1.5, 4.9] 8/18 means 15674 15378 worst 22.2
+400 arp_order_30s vs lns_8 -50.0 [-53.2, -46.4] 18/18 means 15674 32164 worst -32.9
+200 arp_order vs arp_trains 0.4 [-1.0, 2.2] 10/20 means 4088 4064 worst 15.2
+200 arp_order vs lns_8 -24.1 [-29.5, -18.9] 20/20 means 4088 5448 worst -0.3
+200 arp_order vs lns_4 -27.6 [-32.8, -22.5] 20/20 means 4088 5704 worst -6.1
+200 arp_trains vs lns_8 -24.4 [-29.8, -19.0] 20/20 means 4064 5448 worst -1.3
+200 arp_trains vs lns_4 -27.8 [-32.9, -23.0] 20/20 means 4064 5704 worst -7.1
+200 arp_order_30s vs arp_trains_30s 3.0 [1.8, 4.3] 2/20 means 3942 3827 worst 10.4
+200 arp_order_30s vs lns_8 -26.4 [-31.8, -21.0] 20/20 means 3942 5448 worst -1.0
+arp_order pricing not feasible 2 of 54
+arp_trains pricing not feasible 3 of 54
+method         arp_order  arp_trains
+scenario_seed                       
+8501             22336.0     23998.0
+8502             22525.0     24599.0
+8503             17430.0     16373.0
+8504             23536.0     22501.0
+8505             22800.0     24137.0
+8506             26895.0     27677.0
+8507             19686.0     19457.0
+8508             26027.0     24893.0
+8509             14428.0     13769.0
+8511             23620.0     31086.0
+8512             31392.0     31377.0
+8513             36364.0     35568.0
+8514             11751.0     11733.0
+8515             11740.0     11305.0
+8516             21249.0     22644.0
+8517             11469.0     11072.0
+8518             22868.0     25189.0
+8519             26842.0     27005.0
