@@ -137,6 +137,7 @@ nav:
       - MAPF-LNS paper benchmark, 22 Dec 2026: results/2026-12-22-mapf-lns-table4/index.md
       - MAPF-ARP on trains, 23 Dec 2026: results/2026-12-23-mapf-arp-trains/index.md
       - Faster clash repair, 23 Dec 2026: results/2026-12-23-mapf-arp-repair/index.md
+      - Safe-mix after breakdowns, 24 Dec 2026: results/2026-12-24-safe-mix/index.md
       - Safe-mix pass rule, 24 Dec 2026: results/2026-12-24-safe-mix/pass-rule.md
   - Explanation:
       - Architecture (C4): explanation/architecture.md
