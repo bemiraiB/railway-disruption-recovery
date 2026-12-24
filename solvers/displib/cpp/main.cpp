@@ -1,7 +1,7 @@
 // main.cpp: one run on one case.
 //
 // Usage: solve CASE.txt OUT.json key=value ...
-//   method=arp|lns  seconds=10  seed=0  group=8  first=due|start|random
+//   method=arp|lns|mix  seconds=10  seed=0  group=8  first=due|start|random
 //   order=0.5 (share of the time for the order search, 0: off) hot cold order_moves reroute_moves
 //   order_group push cap margin check=1
 //   starts race kick kick_steps kick_cost lazy
@@ -16,6 +16,7 @@
 #include <string>
 
 #include "lns.hpp"
+#include "mix.hpp"
 #include "order_search.hpp"
 #include "pricing.hpp"
 #include "schedule.hpp"
@@ -40,7 +41,7 @@ int main(int argc, char** argv) {
     return option.count(name) ? std::stod(option[name]) : fallback;
   };
   Problem problem = load_problem(argv[1]);
-  const bool arp = option["method"] != "lns";
+  const bool arp = option["method"] != "lns" && option["method"] != "mix";
   const double seconds = number("seconds", 10);
   Random random(static_cast<std::uint64_t>(number("seed", 0)));
 
@@ -54,6 +55,14 @@ int main(int argc, char** argv) {
     for (std::size_t i = 0; i < problem.trains.size(); ++i) {
       problem.trains[i].solo_exit = alone.find(static_cast<int>(i), true, 0).back().start;
       floor += std::max(0, problem.trains[i].solo_exit - problem.trains[i].due);
+    }
+  }
+  // With a running timetable only lateness against it counts.
+  const bool follow = option.count("timetable_file") > 0;
+  if (follow) {
+    for (Train& train : problem.trains) {
+      train.counts_from = train.due;
+      train.solo_exit = std::max(train.solo_exit, train.due);
     }
   }
   // The safe first plan: trains one by one, the earliest first.
@@ -72,7 +81,9 @@ int main(int argc, char** argv) {
   }
   std::vector<Plan> plans(problem.trains.size());
   const double first_end = number("first_share", 0.1) * end;
-  const bool planned = plan_in_order(problem, order, random, clock, first_end, plans);
+  // With a running timetable the safe plan is that timetable with the new delays passed on.
+  if (follow) plans = follow_timetable(problem, option["timetable_file"]);
+  const bool planned = follow || plan_in_order(problem, order, random, clock, first_end, plans);
   if (!planned) plans.clear();
   const long long first = planned ? score(problem, plans) : -1;
   const double first_seconds = clock.seconds();
@@ -119,6 +130,21 @@ int main(int argc, char** argv) {
     return 1;
   }
   const long long before_lns = score(problem, plans);
+  MixStats mixed;
+  long long after_first = -1;
+  if (option["method"] == "mix") {  // repeated safe-mix, then LNS in the time left
+    MixSettings settings;
+    settings.lowest_price = number("lowest", settings.lowest_price);
+    settings.highest_price = number("highest", settings.highest_price);
+    settings.max_pushes = static_cast<int>(number("max_pushes", settings.max_pushes));
+    SafeMix mix(problem, plans, random, settings);
+    std::vector<Plan> late;
+    if (follow) late = late_timetable(problem, option["timetable_file"]);
+    mix.first_mixes(late, static_cast<int>(number("late_mixes", 1000000)), clock, number("first_mix_share", 0.2) * order_from, mixed);
+    after_first = score(problem, plans);
+    mix.run(clock, number("mix_share", 0.4) * order_from, mixed);
+  }
+  const long long after_mix = score(problem, plans);
   LnsStats lns;
   Lns search(problem, plans, random);
   search.run(static_cast<int>(number("group", 8)), clock, order_from, seconds / 100, lns);
@@ -173,11 +199,13 @@ int main(int argc, char** argv) {
       "\"clashes_end\": %zu, \"iterations\": %lld, \"accepted\": %lld, \"padded\": %lld, "
       "\"attempts\": %d, \"before_lns\": %lld, \"moves\": [%lld, %lld, %lld], "
       "\"moves_accepted\": [%lld, %lld, %lld], \"moves_improved\": [%lld, %lld, %lld], "
-      "\"moves_blocked\": %lld, \"kicks\": %lld, \"kicks_improved\": %lld}\n",
+      "\"moves_blocked\": %lld, \"kicks\": %lld, \"kicks_improved\": %lld, "
+      "\"mix\": [%lld, %lld, %lld, %lld, %lld, %lld], \"after_mix\": %lld}\n",
       final_score, used, first, first_seconds, floor, priced, priced_seconds, pricing.solved,
       pricing.repaired, pricing.rounds, pricing.perturbations, pricing.clashes_at_start,
       pricing.clashes_at_end, lns.iterations, lns.accepted, padded, attempts,
       before_lns, moves.moves[0], moves.moves[1], moves.moves[2], moves.accepted[0], moves.accepted[1],
-      moves.accepted[2], moves.improved[0], moves.improved[1], moves.improved[2], moves.blocked, moves.kicks, moves.kicks_improved);
+      moves.accepted[2], moves.improved[0], moves.improved[1], moves.improved[2], moves.blocked, moves.kicks, moves.kicks_improved,
+      mixed.rounds, mixed.kept, mixed.better, mixed.safe_ways, mixed.first_mixes, after_first, after_mix);
   return 0;
 }

@@ -29,7 +29,8 @@ class Lns {
   void walk(int train, std::size_t step, std::size_t size, std::vector<int>& group);
   void collect(int track, std::size_t size, std::vector<int>& group);
   int delay(int train) const {
-    return plans_[static_cast<std::size_t>(train)].back().start -
+    return counted_exit(problem_.trains[static_cast<std::size_t>(train)],
+                        plans_[static_cast<std::size_t>(train)]) -
            problem_.trains[static_cast<std::size_t>(train)].solo_exit;
   }
 

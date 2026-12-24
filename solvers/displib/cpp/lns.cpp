@@ -145,7 +145,7 @@ void Lns::run(int group_size, const Deadline& clock, double until, double replan
     saved.clear();
     for (const int i : group) {
       Plan& plan = plans_[static_cast<std::size_t>(i)];
-      before += plan.back().start;
+      before += counted_exit(problem_.trains[static_cast<std::size_t>(i)], plan);
       occupancy_.erase(i, plan);
       saved.push_back(std::move(plan));
       plan.clear();
@@ -156,7 +156,7 @@ void Lns::run(int group_size, const Deadline& clock, double until, double replan
     for (const int i : group) {
       Plan plan;
       if (clock.seconds() < limit) plan = search_.find(i, true, random_());
-      if (!plan.empty()) after += plan.back().start;
+      if (!plan.empty()) after += counted_exit(problem_.trains[static_cast<std::size_t>(i)], plan);
       if (plan.empty() || after >= before) {
         keep = false;
         break;

@@ -16,8 +16,8 @@ class RouteSearch {
   RouteSearch(const Problem& problem, const Occupancy& occupancy)
       : problem_(problem), occupancy_(occupancy) {}
 
-  // Returns an empty plan when hard mode finds none.
-  Plan find(int train, bool hard, std::uint64_t tie_seed);
+  // Returns an empty plan when hard mode finds none, or none that costs less than `limit`.
+  Plan find(int train, bool hard, std::uint64_t tie_seed, double limit = 1e18);
   long long expansions() const { return expansions_; }
 
  private:

@@ -7,6 +7,7 @@
 //
 // Input: the text file written by scripts/convert.py. Output: Problem.
 #pragma once
+#include <algorithm>
 #include <string>
 #include <vector>
 
@@ -22,7 +23,9 @@ struct Operation {
 struct Train {
   std::vector<Operation> ops;
   int due = 0;        // the score counts seconds after this at the exit
-  int solo_exit = 0;  // earliest exit without other trains
+  int solo_exit = 0;  // earliest exit without other trains that still counts
+  // Exits before this second count as this second (0: every second earlier is a gain).
+  int counts_from = 0;
 };
 
 struct Problem {
@@ -41,5 +44,10 @@ struct Step {
 };
 // One train's plan: its operations in order with their start times.
 using Plan = std::vector<Step>;
+
+// When the train exits, as the searches count it.
+inline int counted_exit(const Train& train, const Plan& plan) {
+  return std::max(plan.back().start, train.counts_from);
+}
 
 Problem load_problem(const std::string& file);

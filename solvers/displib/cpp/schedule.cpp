@@ -3,6 +3,7 @@
 
 #include <algorithm>
 #include <fstream>
+#include <stdexcept>
 
 long long exit_sum(const std::vector<Plan>& plans) {
   long long sum = 0;
@@ -70,6 +71,63 @@ std::vector<Event> tighten(const Problem& problem, std::vector<Plan>& plans) {
   std::stable_sort(events.begin(), events.end(),
                    [](const Event& a, const Event& b) { return a.time < b.time; });
   return events;
+}
+
+namespace {
+
+// Runs the events of the timetable in their order, each as early as its train, its track and
+// `earliest(op, time)` allow.
+template <typename Earliest>
+std::vector<Plan> in_timetable_order(const Problem& problem, const std::string& file,
+                                     Earliest earliest) {
+  std::ifstream in(file);
+  if (!in) throw std::runtime_error("cannot open " + file);
+  std::vector<Plan> plans(problem.trains.size());
+  std::vector<int> free_from(static_cast<std::size_t>(problem.tracks), 0);
+  std::vector<int> last_user(static_cast<std::size_t>(problem.tracks), -1);
+  int train = 0;
+  int op_index = 0;
+  int time = 0;
+  while (in >> train >> op_index >> time) {
+    Plan& plan = plans.at(static_cast<std::size_t>(train));
+    const auto& ops = problem.trains[static_cast<std::size_t>(train)].ops;
+    const Operation& op = ops.at(static_cast<std::size_t>(op_index));
+    int start = earliest(op, time);
+    if (op.track >= 0 && last_user[static_cast<std::size_t>(op.track)] != train) {
+      start = std::max(start, free_from[static_cast<std::size_t>(op.track)]);
+    }
+    if (!plan.empty()) {
+      const Operation& last = ops[static_cast<std::size_t>(plan.back().op)];
+      start = std::max(start, plan.back().start + last.duration);
+      if (last.track >= 0) {
+        // One second more than tighten(): see Problem::closed_after().
+        free_from[static_cast<std::size_t>(last.track)] = start + problem.closed_after() + 1;
+        last_user[static_cast<std::size_t>(last.track)] = train;
+      }
+    }
+    plan.push_back({op_index, start});
+  }
+  return plans;
+}
+
+}  // namespace
+
+std::vector<Plan> follow_timetable(const Problem& problem, const std::string& file) {
+  return in_timetable_order(problem, file, [](const Operation& op, int) { return op.earliest; });
+}
+
+std::vector<Plan> late_timetable(const Problem& problem, const std::string& file) {
+  std::vector<Plan> plans =
+      in_timetable_order(problem, file, [](const Operation&, int time) { return time; });
+  for (std::size_t i = 0; i < plans.size(); ++i) {
+    int soonest = 0;
+    for (Step& step : plans[i]) {
+      const Operation& op = problem.trains[i].ops[static_cast<std::size_t>(step.op)];
+      step.start = std::max({step.start, op.earliest, soonest});
+      soonest = step.start + op.duration;
+    }
+  }
+  return plans;
 }
 
 void write_events(const std::string& file, long long score, const std::vector<Event>& events) {

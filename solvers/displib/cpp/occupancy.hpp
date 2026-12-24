@@ -47,6 +47,7 @@ class Occupancy {
   const std::vector<Clash>& clashes() const { return clashes_; }
   void raise(int track, int from, int to, double amount);
   void scale(double factor);
+  void set_base(double base) { base_ = base; }
 
  private:
   std::size_t first_candidate(int track, int time) const;

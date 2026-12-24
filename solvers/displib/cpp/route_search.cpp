@@ -45,7 +45,7 @@ bool RouteSearch::dominated(int op, int start, double paid) const {
   return false;
 }
 
-Plan RouteSearch::find(int train, bool hard, std::uint64_t tie_seed) {
+Plan RouteSearch::find(int train, bool hard, std::uint64_t tie_seed, double limit) {
   train_ = &problem_.trains[static_cast<std::size_t>(train)];
   hard_ = hard;
   seed_ = tie_seed;
@@ -78,7 +78,7 @@ Plan RouteSearch::find(int train, bool hard, std::uint64_t tie_seed) {
       }
       current = -1;
     }
-    if (queue_.empty()) return {};
+    if (queue_.empty() || queue_.front().f >= limit) return {};
     std::pop_heap(queue_.begin(), queue_.end(), Later{});
     Entry entry = queue_.back();
     queue_.pop_back();
