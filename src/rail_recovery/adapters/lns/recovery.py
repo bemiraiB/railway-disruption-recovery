@@ -106,6 +106,8 @@ def solve_recovery(
     request = _lns_core.SegmentRequest()
     request.group_size = settings.group_size
     request.neighbourhood = NEIGHBOURHOOD[settings.neighbourhood]
+    if settings.fast_lns:
+        request.search = _lns_core.LnsSearch.INTERVAL
     request.max_seconds = max(0.0, budget - session.elapsed_seconds)
     request.replan_seconds = budget / 100  # as in MAPF-LNS
     lns = session.run(request)

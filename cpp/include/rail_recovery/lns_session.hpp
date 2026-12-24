@@ -50,6 +50,8 @@
 
 namespace rail_recovery {
 
+class IntervalSearch;
+
 class LnsSession {
  public:
   // Throws std::invalid_argument when a train's target or start is invalid or unreachable.
@@ -134,6 +136,7 @@ class LnsSession {
   void finish_first_plan();
 
   // pricing/session_pricing.cpp: what the priced search needs to know about active trains.
+  PricedTrain priced_train(int agent, int index) const;
   std::vector<PricedTrain> priced_trains() const;
 
   // recovery/session_recovery.cpp: `plan` lists paths by position in active_.
@@ -189,6 +192,7 @@ class LnsSession {
   int iterations_ = 0;
   int max_expansions_ = 2000000;
   bool initialized_ = false;
+  IntervalSearch* interval_search_ = nullptr;  // set while run() uses the interval search
   bool random_ties_ = false;  // break A* ties at random (kOriginal mode)
 
   // MAPF-LNS state that persists across iterations and segments.

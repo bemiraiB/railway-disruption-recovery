@@ -25,7 +25,8 @@ from tests.golden_cases import golden_problem
 from tests.networks import corridor
 
 from rail_recovery import _lns_core as core
-from rail_recovery.adapters.lns import solve_recovery
+from rail_recovery.adapters.lns import build_rail_graph, solve_recovery
+from rail_recovery.adapters.lns.conversion import to_core_agent
 from rail_recovery.core.domain import (
     RepairProblem,
     TrainPath,
@@ -48,6 +49,8 @@ METHODS = {
     "lns2": {"method": RecoveryMethod.COLLISION_SEARCH},
     "partial": {"method": RecoveryMethod.PARTIAL_REPLAN},
     "safe_plan": {"method": RecoveryMethod.SAFE_PLAN},
+    "fast_lns": {"method": RecoveryMethod.SAFE_PLAN, "fast_lns": True},
+    "safe_mix_fast_lns": {"max_pushes": 3, "improve_share": 0.3, "fast_lns": True},
 }
 
 
@@ -151,6 +154,27 @@ def test_the_same_seed_gives_the_same_mix():
     reports = [recover(problem, "several_mixes", 5.0, seed=4)[1] for _ in range(2)]
     assert reports[0].mixes == reports[1].mixes == 4
     assert reports[0].delay_after == reports[1].delay_after
+
+
+@pytest.mark.sim
+def test_lns_can_go_on_after_switching_the_search():
+    pytest.importorskip("flatland")
+    problem = random_breakdown(3)
+    graph = build_rail_graph(problem.height, problem.width, problem.transitions)
+    agents = [to_core_agent(train) for train in problem.trains]
+    session = core.LnsSession(graph, agents, problem.current_time, problem.horizon, 0)
+    session.initialize(core.InitialSolution.DELAY_PROPAGATION, 2_000_000)
+    delays = [session.total_delay]
+    for search in (core.LnsSearch.INTERVAL, core.LnsSearch.TIME_STEP, core.LnsSearch.INTERVAL):
+        request = core.SegmentRequest()
+        request.search = search
+        request.group_size = 4
+        request.max_iterations = 40
+        session.run(request)
+        delays.append(session.total_delay)
+    assert delays == sorted(delays, reverse=True)
+    paths = [TrainPath(p.start_time, tuple(p.states)) if len(p) else None for p in session.paths]
+    assert find_plan_error(problem, paths) is None
 
 
 def test_invalid_requests_are_rejected():

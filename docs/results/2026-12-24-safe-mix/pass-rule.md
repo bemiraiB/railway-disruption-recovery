@@ -25,6 +25,9 @@
 | `partial` | partial replanning as by the Flatland 2020 winner, then MAPF-LNS |
 | `arp` | our prices method with clash repair, then MAPF-LNS |
 
+All methods, safe-mix included, use the same fast route search inside MAPF-LNS and know the same
+repair times. With the older, slower search the rivals looked much weaker than they are.
+
 ## The rules: all five must hold
 
 1.  Every plan is valid, and no 10 s run takes more than 10.5 s.
@@ -41,5 +44,8 @@ from 10,000 bootstrap samples of the maps. Both measures are reported for every 
 
 **Prices** go into the method only if `priced_mix` leaves at least 3 % less added lateness than
 `safe_mix` in the main case, with the 95 % interval below zero.
+
+**Reported only** (`configs/recovery/parts.yaml`, 400 trains): what each part of safe-mix adds, and a
+breakdown of 20 trains for 100 steps. These runs decide nothing.
 
 A failed rule is reported as failed. There is no further tuning on these maps.

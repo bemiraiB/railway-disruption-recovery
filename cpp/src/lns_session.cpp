@@ -26,6 +26,8 @@
 #include <utility>
 
 #include "rail_recovery/lns_session.hpp"
+
+#include "rail_recovery/pricing/interval_search.hpp"
 #include "rail_recovery/space_time_astar.hpp"
 
 namespace rail_recovery {
@@ -95,6 +97,11 @@ int LnsSession::start_state(int agent) const {
 }
 
 std::optional<Path> LnsSession::plan_single(int agent) {
+  if (interval_search_ != nullptr) {
+    Path path = interval_search_->find(priced_train(agent, 0));
+    if (path.empty()) return std::nullopt;
+    return path;
+  }
   const AgentSpec& spec = agents_[agent];
   SearchRequest request;
   request.agent = agent;

@@ -33,7 +33,8 @@ enum class RecoveryMethod : int {
 struct RecoveryRequest {
   RecoveryMethod method = RecoveryMethod::kSafeMix;
   double max_seconds = 1.0;
-  // Safe-mix: number of mixes, each with another random order; the best one counts.
+  // Safe-mix: at most this many mixes, each with another random order; the best one counts.
+  // Only the first one may use the time set aside by improve_seconds.
   int mixes = 1;
   // Safe-mix: how often a train may push others away before it takes its safe path.
   // 0: it takes the safe path as soon as it finds no free route.

@@ -47,6 +47,14 @@ flowchart LR
 If the time runs out first, the best valid plan so far is used; at the start that is the safe
 plan itself. The adopted plan never has more delay than the safe plan.
 
+## Several first mixes
+
+The order in which trains are placed matters, so there are up to `mixes` first mixes within the
+time, and the best plan goes on. The first one uses the late timetable as it is, so that a better
+plan is there at once. Before every further one, the collision search of MAPF-LNS2 removes clashes
+until `patience` rounds in a row brought nothing; the mix then settles what is left. MAPF-LNS2
+alone has no valid plan while one clash is left.
+
 ## Repeated safe-mix
 
 The proof needs *a* valid plan, not a special one. So after the first mix the current plan becomes
@@ -87,5 +95,7 @@ timetable, or the total lateness.
 *   **MAPF-LNS2.** It starts from the late timetable instead of planning from scratch, knows the
     walls, and has no blocked targets because trains leave the map. When it has not finished after
     half of the time, MAPF-LNS works on the safe plan instead. All of this helps the rival.
+*   **All rivals** use the interval search inside MAPF-LNS (`fast_lns`), like safe-mix. It finds the
+    same earliest arrivals several times faster than A\* over time steps.
 *   **Partial replanning.** A train keeps its old path when the new one arrives later. MAPF-LNS
     uses the time that is left.

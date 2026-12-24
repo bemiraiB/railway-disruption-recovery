@@ -113,6 +113,8 @@ class PricedRepairSettings:
     pricing: PricingSettings = field(default_factory=PricingSettings.trains)
     group_size: int = 8
     neighbourhood: Neighbourhood = Neighbourhood.ADAPTIVE
+    #: LNS: the fast interval search instead of A* over time steps (same earliest arrivals).
+    fast_lns: bool = False
     seed: int = 0
     #: ``None``: no train-order search. With it, the order search takes the place of LNS.
     ordering: OrderingSettings | None = None

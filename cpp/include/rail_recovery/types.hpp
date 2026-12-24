@@ -99,6 +99,13 @@ enum class ReplanOrder : int {
   kLongestRouteFirst = 4,  // longest free-flow travel time first (mirror of kShortestRouteFirst)
 };
 
+// How LNS searches the route of one train. Both find the earliest arrival that clashes with
+// nobody; the interval search is faster and needs trains that leave the map at their target.
+enum class LnsSearch : int {
+  kTimeStep = 0,  // A* over time steps, ties broken at random as in MAPF-LNS
+  kInterval = 1,  // one node per free waiting interval (safe-interval path planning)
+};
+
 struct LnsSettings {
   double time_budget_seconds = 1.0;  // <= 0 means no time limit
   int max_iterations = -1;           // < 0 means no iteration limit
@@ -128,6 +135,7 @@ struct SegmentRequest {
   NeighbourhoodStrategy neighbourhood = NeighbourhoodStrategy::kAdaptive;
   ReplanOrder order = ReplanOrder::kRandom;
   SearchMode mode = SearchMode::kOriginal;
+  LnsSearch search = LnsSearch::kTimeStep;
   double replan_seconds = std::numeric_limits<double>::infinity();  // per iteration
   double max_seconds = std::numeric_limits<double>::infinity();  // <= 0: run no iteration
   int max_iterations = -1;                                       // < 0: no iteration limit

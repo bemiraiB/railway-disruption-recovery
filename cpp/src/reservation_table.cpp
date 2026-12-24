@@ -19,6 +19,7 @@
 
 #include <stdexcept>
 
+#include "rail_recovery/pricing/price_table.hpp"
 #include "rail_recovery/rail_graph.hpp"
 
 namespace rail_recovery {
@@ -41,6 +42,7 @@ void ReservationTable::add_path(int agent, const Path& path) {
     slot = agent;
   }
   if (path.empty()) return;
+  if (mirror_ != nullptr) mirror_->insert(path);
   ++arrivals_[path.arrival_time()];
   if (stay_at_target_) {
     const int goal = state_cell(path.states.back());
@@ -56,6 +58,7 @@ void ReservationTable::remove_path(int agent, const Path& path) {
     if (time < static_cast<int>(slots.size()) && slots[time] == agent) slots[time] = kNoAgent;
   }
   if (path.empty()) return;
+  if (mirror_ != nullptr) mirror_->erase(path);
   const auto it = arrivals_.find(path.arrival_time());
   if (it != arrivals_.end() && --it->second == 0) arrivals_.erase(it);
   if (stay_at_target_) {

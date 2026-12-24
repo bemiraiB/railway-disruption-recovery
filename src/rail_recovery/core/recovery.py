@@ -44,7 +44,8 @@ class RecoverySettings:
     method: RecoveryMethod = RecoveryMethod.SAFE_MIX
     #: Share of the budget the method may use; it stops earlier when it is done.
     method_share: float = 1.0
-    #: Safe-mix: number of mixes with different random orders; the best one counts.
+    #: Safe-mix: most mixes with different random orders; the best one counts. They stop when
+    #: only ``improve_share`` is left of the method's time.
     mixes: int = 1
     #: Safe-mix: how often a train may push others away before it takes its safe path.
     max_pushes: int = 0
@@ -66,6 +67,8 @@ class RecoverySettings:
     #: LNS: trains replanned per iteration.
     group_size: int = 8
     neighbourhood: Neighbourhood = Neighbourhood.ADAPTIVE
+    #: LNS: the fast interval search instead of A* over time steps (same earliest arrivals).
+    fast_lns: bool = False
     seed: int = 0
 
     def __post_init__(self) -> None:

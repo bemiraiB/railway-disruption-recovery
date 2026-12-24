@@ -92,24 +92,25 @@ std::vector<Path> LnsSession::safe_mix(const RecoveryRequest& request, RecoveryR
     return true;
   };
 
+  // Everything but the first mix leaves the improvement its time.
+  const double until = request.max_seconds - request.improve_seconds;
   if (request.method == RecoveryMethod::kSafeMix) {
-    bool in_time = true;
-    while (in_time && result->mixes < request.mixes) {
+    bool more = true;
+    while (more && result->mixes < request.mixes) {
       std::vector<Path> wish = late_timetable;
       if (request.patience > 0 && result->mixes > 0) {
         CollisionSearch search(*graph_, trains, used_walls, current_time_, horizon_, random_);
-        search.run(std::move(wish), request.group_size, request.max_seconds - seconds_since(start),
+        search.run(std::move(wish), request.group_size, until - seconds_since(start),
                    request.patience);
         result->rounds += search.rounds();
         result->searches += search.searches();
         wish = search.paths();
       }
-      in_time = mix(wish);
+      more = mix(wish) && seconds_since(start) < until;
     }
-    result->complete = result->mixes == request.mixes;
+    result->complete = result->mixes > 0;
   } else {
     // Prices improve the clashing plan; every mix_every_seconds it is made valid by a mix.
-    const double until = request.max_seconds - request.improve_seconds;
     PricingRequest pricing_request = request.pricing;
     pricing_request.search = SearchKind::kInterval;  // the only search that knows walls
     pricing_request.max_seconds = until - seconds_since(start);

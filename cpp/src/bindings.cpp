@@ -159,8 +159,13 @@ PYBIND11_MODULE(_lns_core, m) {
       .def_readonly("paths", &SolveResult::paths)
       .def_readonly("free_flow_arrivals", &SolveResult::free_flow_arrivals);
 
+  py::enum_<LnsSearch>(m, "LnsSearch")
+      .value("TIME_STEP", LnsSearch::kTimeStep)
+      .value("INTERVAL", LnsSearch::kInterval);
+
   py::class_<SegmentRequest>(m, "SegmentRequest")
       .def(py::init<>())
+      .def_readwrite("search", &SegmentRequest::search)
       .def_readwrite("group_size", &SegmentRequest::group_size)
       .def_readwrite("neighbourhood", &SegmentRequest::neighbourhood)
       .def_readwrite("order", &SegmentRequest::order)

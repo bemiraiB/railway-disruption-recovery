@@ -30,14 +30,17 @@ using Clock = std::chrono::steady_clock;
 
 }  // namespace
 
+PricedTrain LnsSession::priced_train(int agent, int index) const {
+  const AgentSpec& spec = agents_[agent];
+  return {index, spec.status == AgentStatus::kOffMap, start_state(agent), current_time_,
+          spec.earliest_move_time, spec.target_cell, &distances(spec.target_cell)};
+}
+
 std::vector<PricedTrain> LnsSession::priced_trains() const {
   std::vector<PricedTrain> trains;
   trains.reserve(active_.size());
   for (const int i : active_) {
-    const AgentSpec& spec = agents_[i];
-    trains.push_back({static_cast<int>(trains.size()), spec.status == AgentStatus::kOffMap,
-                      start_state(i), current_time_, spec.earliest_move_time, spec.target_cell,
-                      &distances(spec.target_cell)});
+    trains.push_back(priced_train(i, static_cast<int>(trains.size())));
   }
   return trains;
 }
