@@ -44,6 +44,7 @@
 #include "rail_recovery/pricing/pricing_types.hpp"
 #include "rail_recovery/rail_graph.hpp"
 #include "rail_recovery/random.hpp"
+#include "rail_recovery/recovery/recovery_types.hpp"
 #include "rail_recovery/reservation_table.hpp"
 #include "rail_recovery/types.hpp"
 
@@ -81,6 +82,11 @@ class LnsSession {
   // delay. The current plan stays the fallback, so the session always holds a valid plan.
   // Before initialize() it builds the session's first plan, as in the paper.
   PricingResult run_pricing(const PricingRequest& request);
+
+  // Makes a better first plan after a breakdown with the requested method (safe-mix or one
+  // of its rivals) and adopts it when it has less delay. Needs initialize() with delay
+  // propagation: that plan is the safe plan, and it stays when nothing better is found.
+  RecoveryResult run_recovery(const RecoveryRequest& request);
 
   // Changes which train goes first where that lowers the total delay of the current plan.
   // Only for trains that leave the map at their target.
@@ -126,6 +132,17 @@ class LnsSession {
 
   // lns_session.cpp: costs, horizon and flags once paths_ holds the first plan.
   void finish_first_plan();
+
+  // pricing/session_pricing.cpp: what the priced search needs to know about active trains.
+  std::vector<PricedTrain> priced_trains() const;
+
+  // recovery/session_recovery.cpp: `plan` lists paths by position in active_.
+  long long plan_delay(const std::vector<Path>& plan) const;
+  bool adopt_if_better(std::vector<Path> plan);
+  std::vector<Path> safe_mix(const RecoveryRequest& request, RecoveryResult* result);
+  std::vector<Path> collision_search(const RecoveryRequest& request, RecoveryResult* result);
+  // recovery/partial_replan.cpp: works on the session's plan directly.
+  void partial_replan(const RecoveryRequest& request, RecoveryResult* result);
 
   // pricing/clash_repair.cpp: makes a plan with a few clashes valid; false when it cannot.
   bool repair_clashes(const std::vector<PricedTrain>& trains, std::vector<Path>& plan,

@@ -19,4 +19,7 @@ docstrings.
 ::: rail_recovery.core.domain
 ::: rail_recovery.core.settings
 ::: rail_recovery.core.pricing
+::: rail_recovery.core.recovery
+::: rail_recovery.core.progress
+::: rail_recovery.core.lateness
 ::: rail_recovery.core.plan_check

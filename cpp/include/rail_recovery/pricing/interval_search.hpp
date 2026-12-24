@@ -44,7 +44,12 @@ class IntervalSearch {
   // arrival that clashes with nobody in the table, or an empty Path.
   void forbid_clashes(bool forbid) { forbid_clashes_ = forbid; }
   void use_sections(const SectionPrices* sections) { sections_ = sections; }
-  Path find(const PricedTrain& train, const std::vector<Cost>* heuristic = nullptr);
+  // Per cell, the first time step a train may arrive on it (null: always). Used to keep
+  // trains out of the cell of a broken-down train until it can move again.
+  void use_walls(const std::vector<int>* open_from) { open_from_ = open_from; }
+  // Only routes that cost less than `limit` count; the search is faster with a tight one.
+  Path find(const PricedTrain& train, const std::vector<Cost>* heuristic = nullptr,
+            Cost limit = kInfiniteCost);
   // Travel time plus prices of the last path found.
   Cost last_cost() const { return last_cost_; }
   long long expansions() const { return expansions_; }
@@ -118,6 +123,7 @@ class IntervalSearch {
   const RailGraph& graph_;
   const PriceTable& prices_;
   const SectionPrices* sections_ = nullptr;
+  const std::vector<int>* open_from_ = nullptr;
   int horizon_;
   bool merge_headings_;
   bool forbid_clashes_ = false;

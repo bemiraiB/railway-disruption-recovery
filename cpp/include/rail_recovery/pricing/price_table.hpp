@@ -73,6 +73,7 @@ class PriceTable {
   // Arrival time of the agent holding the cell, or -1 when it has no path now.
   int target_time(int cell) const { return target_time_[static_cast<std::size_t>(cell)]; }
   Cost base_price() const { return base_; }
+  void set_base_price(Cost price) { base_ = price; }
 
  private:
   // Usage and added price of one cell or link over time; index 0 is first_time_.

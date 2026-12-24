@@ -17,6 +17,7 @@
 
 #include <algorithm>
 #include <cmath>
+#include <limits>
 #include <set>
 #include <utility>
 
@@ -226,12 +227,20 @@ void ResourcePricing::check_stagnation() {
 }
 
 bool ResourcePricing::run(std::vector<Path> first_paths) {
+  return start(std::move(first_paths)) && improve(std::numeric_limits<double>::infinity());
+}
+
+bool ResourcePricing::start(std::vector<Path> first_paths) {
   if (!make_first_plan(std::move(first_paths))) return false;
   start_seconds_ = elapsed();
   overloads_at_start_ = static_cast<int>(table_.num_overloaded());
   best_overload_ = overloads_at_start_;
+  return true;
+}
+
+bool ResourcePricing::improve(double until_seconds) {
   while (table_.num_overloaded() > 0) {
-    if (failed_ || out_of_time()) return false;
+    if (failed_ || out_of_time() || elapsed() >= until_seconds) return false;
     if (request_.max_rounds >= 0 && rounds_ >= request_.max_rounds) return false;
     const Resource resource = table_.overloaded(
         static_cast<std::size_t>(random_.below(table_.num_overloaded())));

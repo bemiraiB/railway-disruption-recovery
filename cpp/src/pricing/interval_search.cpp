@@ -136,6 +136,9 @@ void IntervalSearch::push_arrivals(Pending arrivals, Cost limit) {
   const int to = arrivals.to;
   Cost cheapest = kInfiniteCost;  // least price paid to arrive in the current interval
   int interval_end = -1;
+  if (open_from_ != nullptr) {
+    arrivals.time = std::max(arrivals.time, (*open_from_)[static_cast<std::size_t>(state_cell(to))]);
+  }
   for (int time = arrivals.time; time <= arrivals.last; ++time) {
     if (time >= interval_end) {
       // The bound never falls with time, so later intervals can wait their turn.
@@ -203,13 +206,15 @@ Path IntervalSearch::path_to(int node) const {
   return path;
 }
 
-Path IntervalSearch::find(const PricedTrain& train, const std::vector<Cost>* heuristic) {
+Path IntervalSearch::find(const PricedTrain& train, const std::vector<Cost>* heuristic,
+                          Cost limit) {
   if (train.distances == nullptr) {
     throw std::invalid_argument("IntervalSearch: distances must be provided");
   }
   train_ = &train;
   heuristic_ = heuristic;
-  best_ = last_cost_ = kInfiniteCost;
+  best_ = limit;
+  last_cost_ = kInfiniteCost;
   goal_ = -1;
   nodes_.clear();
   pending_.clear();
@@ -235,7 +240,7 @@ Path IntervalSearch::find(const PricedTrain& train, const std::vector<Cost>* heu
       expand(entry.node, entry.f);
     }
   }
-  last_cost_ = best_;
+  if (goal_ >= 0) last_cost_ = best_;
   return path_to(goal_);
 }
 

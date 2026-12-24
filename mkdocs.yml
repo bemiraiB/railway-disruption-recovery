@@ -137,6 +137,7 @@ nav:
       - MAPF-LNS paper benchmark, 22 Dec 2026: results/2026-12-22-mapf-lns-table4/index.md
       - MAPF-ARP on trains, 23 Dec 2026: results/2026-12-23-mapf-arp-trains/index.md
       - Faster clash repair, 23 Dec 2026: results/2026-12-23-mapf-arp-repair/index.md
+      - Safe-mix pass rule, 24 Dec 2026: results/2026-12-24-safe-mix/pass-rule.md
   - Explanation:
       - Architecture (C4): explanation/architecture.md
       - The controller: explanation/controller.md
@@ -148,6 +149,7 @@ nav:
       - Contracts: design/budget-controller-contracts.md
       - Goldfish reviews: design/reviews/README.md
       - MAPF-ARP for trains: design/mapf-arp-trains.md
+      - Safe-mix recovery: design/safe-mix.md
   - Decisions (ADRs):
       - adr/README.md
       - adr/0001-record-architecture-decisions.md
@@ -160,3 +162,4 @@ nav:
       - adr/0008-engineering-guardrails.md
       - adr/0009-documentation-system.md
       - adr/0010-adaptive-resource-pricing.md
+      - adr/0011-safe-mix-recovery.md

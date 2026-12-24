@@ -53,3 +53,13 @@ Annotated examples are in the [contracts page](../design/budget-controller-contr
 | `methods.<name>.budget`, `group_size` | seconds in total; LNS group size (default 8) |
 | `methods.<name>.preset` | `paper` (the published method) or `trains` (with our additions) |
 | other keys of an `arp` method | any field of `PricingSettings`, replacing the preset's value |
+
+## Recovery check (`configs/recovery/`)
+
+| Key | Meaning |
+|---|---|
+| `solver_seeds` | seeds per breakdown and method |
+| `breakdowns.<name>` | `trains` that stop, for how many `steps`, `wait_steps` after the saved time (default 100) |
+| `methods.<name>.method` | `safe_mix`, `priced_safe_mix`, `safe_plan` (MAPF-LNS alone), `collision_search` (MAPF-LNS2), `partial_replan` or `arp` |
+| `methods.<name>.budget` | seconds in total, LNS included |
+| other keys | any field of `RecoverySettings` (for `arp`: `PricedRepairSettings`) |

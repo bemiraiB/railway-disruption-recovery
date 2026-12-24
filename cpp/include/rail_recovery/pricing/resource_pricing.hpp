@@ -53,6 +53,13 @@ class ResourcePricing {
   // the plan to start from; when empty every train is planned from its start (the paper).
   // Returns true when the plan is feasible.
   bool run(std::vector<Path> first_paths);
+  // The same in two parts, so that a caller can look at the plan in between: start() makes
+  // the first plan (false when that failed) and improve() continues until the plan is
+  // feasible (true), a limit is reached, or `until_seconds` after construction.
+  bool start(std::vector<Path> first_paths);
+  bool improve(double until_seconds);
+  // Interval search only: see IntervalSearch::use_walls().
+  void use_walls(const std::vector<int>* open_from) { interval_search_.use_walls(open_from); }
 
   const std::vector<Path>& paths() const { return paths_; }
   // The users of every overloaded resource.
@@ -68,6 +75,7 @@ class ResourcePricing {
   }
   int overloads_at_start() const { return overloads_at_start_; }
   double start_seconds() const { return start_seconds_; }
+  double elapsed() const;
 
  private:
   using Clock = std::chrono::steady_clock;
@@ -84,7 +92,6 @@ class ResourcePricing {
   bool raise_section(const Resource& resource, const std::vector<int>& users);
   bool perturb();
   bool out_of_time() const;
-  double elapsed() const;
 
   std::vector<PricedTrain> trains_;
   bool stay_at_target_;

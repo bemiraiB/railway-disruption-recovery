@@ -46,6 +46,14 @@ add_library(rail_recovery_core STATIC
   src/pricing/timetable_start.cpp
   src/pricing/clash_repair.cpp
   src/pricing/session_pricing.cpp
+  src/recovery/occupancy.cpp
+  src/recovery/mix_board.cpp
+  src/recovery/mix_improver.cpp
+  src/recovery/safe_mix.cpp
+  src/recovery/collision_groups.cpp
+  src/recovery/collision_search.cpp
+  src/recovery/partial_replan.cpp
+  src/recovery/session_recovery.cpp
   src/ordering/order_graph.cpp
   src/ordering/order_ranks.cpp
   src/ordering/order_closure.cpp
@@ -62,7 +70,8 @@ pybind11_add_module(_lns_core
   src/bindings.cpp
   src/bindings_pricing.cpp
   src/bindings_ordering.cpp
-  src/bindings_prices.cpp)
+  src/bindings_prices.cpp
+  src/bindings_recovery.cpp)
 target_link_libraries(_lns_core PRIVATE rail_recovery_core)
 target_compile_definitions(_lns_core PRIVATE RAIL_RECOVERY_CORE_VERSION="${PROJECT_VERSION}")
 

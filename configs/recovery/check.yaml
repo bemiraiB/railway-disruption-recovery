@@ -1,0 +1,18 @@
+# Safe-mix against its rivals after breakdowns
+# (see docs/results/2026-12-24-safe-mix/pass-rule.md).
+solver_seeds: [0, 1, 2]
+breakdowns:
+  small: {trains: 1, steps: 30}
+  big: {trains: 5, steps: 100}
+methods:
+  safe_mix:
+    {method: safe_mix, budget: 10, mixes: 2, max_pushes: 3, patience: 50, improve_share: 0.7}
+  # The same with prices preparing the mixes instead of the collision search.
+  priced_mix:
+    {method: priced_safe_mix, budget: 10, max_pushes: 3, mix_every_share: 0.05, improve_share: 0.7}
+  # Rivals.
+  lns: {method: safe_plan, budget: 10}
+  lns_30s: {method: safe_plan, budget: 30}
+  lns2: {method: collision_search, budget: 10, method_share: 0.5}
+  partial: {method: partial_replan, budget: 10}
+  arp: {method: arp, budget: 10}

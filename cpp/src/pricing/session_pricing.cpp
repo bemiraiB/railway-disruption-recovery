@@ -30,23 +30,28 @@ using Clock = std::chrono::steady_clock;
 
 }  // namespace
 
-PricingResult LnsSession::run_pricing(const PricingRequest& request) {
-  const auto start = Clock::now();
-  PricingResult result;
-  const bool has_plan = initialized_;
-  result.delay_before = result.delay_after = has_plan ? total_delay() : -1;
-
+std::vector<PricedTrain> LnsSession::priced_trains() const {
   std::vector<PricedTrain> trains;
-  std::vector<Path> first_paths;
   trains.reserve(active_.size());
   for (const int i : active_) {
     const AgentSpec& spec = agents_[i];
     trains.push_back({static_cast<int>(trains.size()), spec.status == AgentStatus::kOffMap,
                       start_state(i), current_time_, spec.earliest_move_time, spec.target_cell,
                       &distances(spec.target_cell)});
-    if (request.start == PricingStart::kTimetable) {
-      first_paths.push_back(shifted_timetable(spec, current_time_));
-    }
+  }
+  return trains;
+}
+
+PricingResult LnsSession::run_pricing(const PricingRequest& request) {
+  const auto start = Clock::now();
+  PricingResult result;
+  const bool has_plan = initialized_;
+  result.delay_before = result.delay_after = has_plan ? total_delay() : -1;
+
+  const std::vector<PricedTrain> trains = priced_trains();
+  std::vector<Path> first_paths;
+  if (request.start == PricingStart::kTimetable) {
+    for (const int i : active_) first_paths.push_back(shifted_timetable(agents_[i], current_time_));
   }
 
   ResourcePricing pricing(*graph_, trains, current_time_, horizon_, stay_at_target(),

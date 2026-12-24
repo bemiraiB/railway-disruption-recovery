@@ -34,8 +34,8 @@ import yaml
 from rail_recovery.adapters.lns import solve, solve_priced
 from rail_recovery.core.domain import RepairProblem
 from rail_recovery.core.metrics import delay_at_budget
-from rail_recovery.core.plan_check import find_plan_error
 from rail_recovery.core.ordering import OrderingSettings
+from rail_recovery.core.plan_check import find_plan_error
 from rail_recovery.core.pricing import (
     PricedRepairSettings,
     PricedSearch,
