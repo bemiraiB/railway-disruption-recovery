@@ -1,0 +1,14 @@
+invalid plans 0
+lns8@10.0 net 3868 late 4310 better than safe plan 8 / 8
+final@10.0 net 2681 late 4288 better than safe plan 6 / 8
+anchor5@10.0 net 1574 late 2339 better than safe plan 8 / 8
+earlyfix_lns@10.0 net 1312 late 1669 better than safe plan 8 / 8
+lns8@30.0 net 2339 late 3294 better than safe plan 8 / 8
+new vs lns8@10.0 net: -59.3% (95% -74.3 to -42.5), better in 7/8
+new vs lns8@10.0 late: -45.7% (95% -64.7 to -17.0), better in 6/8
+new vs final@10.0 net: -41.3% (95% -71.1 to +111.2), better in 4/8
+new vs final@10.0 late: -45.5% (95% -66.8 to -15.8), better in 7/8
+new vs earlyfix_lns@10.0 net: +20.0% (95% -6.3 to +56.7), better in 2/8
+new vs earlyfix_lns@10.0 late: +40.2% (95% +11.7 to +79.4), better in 1/8
+new vs lns8@30.0 net: -32.7% (95% -58.8 to -3.5), better in 7/8
+new vs lns8@30.0 late: -29.0% (95% -53.1 to +5.7), better in 6/8

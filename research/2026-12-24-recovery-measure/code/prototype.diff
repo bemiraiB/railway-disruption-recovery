@@ -1,0 +1,290 @@
+diff -ruN -x '*.so' -x __pycache__ v2/cpp/include/rail_recovery/lns_session.hpp v3/cpp/include/rail_recovery/lns_session.hpp
+--- v2/cpp/include/rail_recovery/lns_session.hpp	2026-12-23 18:58:00.000000000 +0000
++++ v3/cpp/include/rail_recovery/lns_session.hpp	2026-12-24 13:14:59.959453283 +0000
+@@ -117,6 +117,11 @@
+   bool repair_clashes(const std::vector<PricedTrain>& trains, std::vector<Path>& plan,
+                       const std::vector<std::vector<int>>& groups, double max_seconds);
+ 
++  // Repair that cannot fail: a train without a route takes its safe-plan path, and the trains
++  // in its way are planned again. Safe-plan paths never clash with each other.
++  bool repair_anchored(const std::vector<PricedTrain>& trains, std::vector<Path>& plan,
++                       const std::vector<std::vector<int>>& groups, double max_seconds, int* anchored);
++
+   // lns_loop.cpp: replan `group` in order; true and `new_cost` when it is kept.
+   bool replan_group(const std::vector<int>& group, const SegmentRequest& request,
+                     long long old_cost, long long* new_cost, bool* failed);
+diff -ruN -x '*.so' -x __pycache__ v2/cpp/include/rail_recovery/pricing/interval_search.hpp v3/cpp/include/rail_recovery/pricing/interval_search.hpp
+--- v2/cpp/include/rail_recovery/pricing/interval_search.hpp	2026-12-23 18:58:00.000000000 +0000
++++ v3/cpp/include/rail_recovery/pricing/interval_search.hpp	2026-12-24 13:07:15.314014060 +0000
+@@ -38,6 +38,9 @@
+ 
+ class IntervalSearch {
+  public:
++  // walls[cell] = first time step at which the broken train standing there can have left
++  std::vector<int> walls;
++  bool walls_on = false;
+   IntervalSearch(const RailGraph& graph, const PriceTable& prices, int horizon);
+ 
+   // When on, a priced step is not allowed at any price: the search returns the earliest
+diff -ruN -x '*.so' -x __pycache__ v2/cpp/include/rail_recovery/pricing/pricing_types.hpp v3/cpp/include/rail_recovery/pricing/pricing_types.hpp
+--- v2/cpp/include/rail_recovery/pricing/pricing_types.hpp	2026-12-23 18:58:00.000000000 +0000
++++ v3/cpp/include/rail_recovery/pricing/pricing_types.hpp	2026-12-24 13:16:39.199599438 +0000
+@@ -69,6 +69,11 @@
+ };
+ 
+ struct PricingRequest {
++  bool walls = false;
++  double early_share = 0.0;
++  double early_cap = 0.04;
++  bool anchor = false;
++  bool early_only = false;
+   SearchKind search = SearchKind::kInterval;
+   PricingStart start = PricingStart::kScratch;
+   StagnationRule stagnation_rule = StagnationRule::kReferenceProgram;
+@@ -105,6 +110,10 @@
+   long long delay_after = 0;   // the session's plan afterwards
+   double start_seconds = 0.0;  // time to make the first plan
+   double seconds = 0.0;
++  int anchored = 0, early_tries = 0, early_plans = 0;
++  double first_plan_seconds = -1;
++  std::vector<Path> last_plan;
++  std::vector<std::vector<int>> last_groups;
+ };
+ 
+ // What the priced search needs to know about one train (or robot).
+diff -ruN -x '*.so' -x __pycache__ v2/cpp/include/rail_recovery/pricing/resource_pricing.hpp v3/cpp/include/rail_recovery/pricing/resource_pricing.hpp
+--- v2/cpp/include/rail_recovery/pricing/resource_pricing.hpp	2026-12-23 18:58:00.000000000 +0000
++++ v3/cpp/include/rail_recovery/pricing/resource_pricing.hpp	2026-12-24 13:12:42.148767822 +0000
+@@ -53,6 +53,9 @@
+   // the plan to start from; when empty every train is planned from its start (the paper).
+   // Returns true when the plan is feasible.
+   bool run(std::vector<Path> first_paths);
++  bool resume();  // rounds until feasible, out of time, or pause_at seconds
++  double pause_at = 1e18;
++  double now() const { return elapsed(); }
+ 
+   const std::vector<Path>& paths() const { return paths_; }
+   // The users of every overloaded resource.
+diff -ruN -x '*.so' -x __pycache__ v2/cpp/src/bindings_pricing.cpp v3/cpp/src/bindings_pricing.cpp
+--- v2/cpp/src/bindings_pricing.cpp	2026-12-23 18:58:00.000000000 +0000
++++ v3/cpp/src/bindings_pricing.cpp	2026-12-24 13:16:39.199784621 +0000
+@@ -15,6 +15,7 @@
+ //   >>> result = session.run_pricing(request)
+ 
+ #include <pybind11/pybind11.h>
++#include <pybind11/stl.h>
+ 
+ #include "rail_recovery/pricing/pricing_types.hpp"
+ 
+@@ -36,6 +37,11 @@
+ 
+   py::class_<PricingRequest>(m, "PricingRequest")
+       .def(py::init<>())
++      .def_readwrite("anchor", &PricingRequest::anchor)
++      .def_readwrite("early_only", &PricingRequest::early_only)
++      .def_readwrite("walls", &PricingRequest::walls)
++      .def_readwrite("early_share", &PricingRequest::early_share)
++      .def_readwrite("early_cap", &PricingRequest::early_cap)
+       .def_readwrite("start", &PricingRequest::start)
+       .def_readwrite("search", &PricingRequest::search)
+       .def_readwrite("stagnation_rule", &PricingRequest::stagnation_rule)
+@@ -67,5 +73,11 @@
+       .def_readonly("delay_found", &PricingResult::delay_found)
+       .def_readonly("delay_after", &PricingResult::delay_after)
+       .def_readonly("start_seconds", &PricingResult::start_seconds)
++      .def_readonly("anchored", &PricingResult::anchored)
++      .def_readonly("early_tries", &PricingResult::early_tries)
++      .def_readonly("early_plans", &PricingResult::early_plans)
++      .def_readonly("first_plan_seconds", &PricingResult::first_plan_seconds)
++      .def_readonly("last_plan", &PricingResult::last_plan)
++      .def_readonly("last_groups", &PricingResult::last_groups)
+       .def_readonly("seconds", &PricingResult::seconds);
+ }
+diff -ruN -x '*.so' -x __pycache__ v2/cpp/src/pricing/clash_repair.cpp v3/cpp/src/pricing/clash_repair.cpp
+--- v2/cpp/src/pricing/clash_repair.cpp	2026-12-23 18:58:00.000000000 +0000
++++ v3/cpp/src/pricing/clash_repair.cpp	2026-12-24 13:14:59.960437390 +0000
+@@ -138,4 +138,56 @@
+   return solved;
+ }
+ 
++
++namespace {
++bool clash(const Path& a, const Path& b) {
++  const int first = std::max(a.start_time, b.start_time);
++  const int last = std::min(a.arrival_time(), b.arrival_time());
++  for (int t = first; t <= last; ++t) {
++    const int ca = state_cell(a.state_at(t)), cb = state_cell(b.state_at(t));
++    if (ca == cb) return true;
++    if (t > first && ca == state_cell(b.state_at(t - 1)) && cb == state_cell(a.state_at(t - 1))) return true;
++  }
++  return false;
++}
++}  // namespace
++
++bool LnsSession::repair_anchored(const std::vector<PricedTrain>& trains, std::vector<Path>& plan,
++                                 const std::vector<std::vector<int>>& groups, double max_seconds,
++                                 int* anchored) {
++  const Clock::time_point start = Clock::now();
++  std::vector<std::set<int>> clashes_with(plan.size());
++  for (const auto& group : groups) for (const int a : group) for (const int b : group) if (a != b) clashes_with[a].insert(b);
++  std::vector<char> off_map(plan.size(), 0), safe(plan.size(), 0);
++  for (std::size_t k = 0; k < plan.size(); ++k) off_map[k] = trains[k].off_map ? 1 : 0;
++  std::vector<int> todo = trains_to_replan(std::move(clashes_with), off_map);
++  random_.shuffle(todo);
++  for (const int k : todo) plan[k] = Path{};
++  PriceTable table(*graph_, current_time_, kCostUnit, false);
++  IntervalSearch search(*graph_, table, horizon_);
++  search.forbid_clashes(true);
++  for (const Path& path : plan) table.insert(path);
++  *anchored = 0;
++  while (!todo.empty()) {
++    if (std::chrono::duration<double>(Clock::now() - start).count() > max_seconds) return false;
++    std::stable_partition(todo.begin(), todo.end(), [&](int k) { return off_map[k] == 0; });
++    const int k = todo.front();
++    todo.erase(todo.begin());
++    plan[k] = search.find(trains[k]);
++    if (plan[k].empty()) {
++      plan[k] = paths_[active_[k]];
++      safe[k] = 1;
++      ++*anchored;
++      for (std::size_t j = 0; j < plan.size(); ++j) {
++        if (static_cast<int>(j) == k || safe[j] || plan[j].empty() || !clash(plan[k], plan[j])) continue;
++        table.erase(plan[j]);
++        plan[j] = Path{};
++        todo.push_back(static_cast<int>(j));
++      }
++    }
++    table.insert(plan[k]);
++  }
++  return true;
++}
++
+ }  // namespace rail_recovery
+diff -ruN -x '*.so' -x __pycache__ v2/cpp/src/pricing/interval_search.cpp v3/cpp/src/pricing/interval_search.cpp
+--- v2/cpp/src/pricing/interval_search.cpp	2026-12-23 18:58:00.000000000 +0000
++++ v3/cpp/src/pricing/interval_search.cpp	2026-12-24 13:07:15.315520110 +0000
+@@ -92,6 +92,8 @@
+                   ? prices_.entry_cost(state_cell(to), time)
+                   : prices_.move_cost(state_cell(from), state_cell(to), time);
+   if (sections_ != nullptr) cost += sections_->meeting_cost(train_->index, from, to, time);
++  if (walls_on && time < walls[static_cast<std::size_t>(state_cell(to))] &&
++      (train_->off_map || state_cell(to) != state_cell(train_->start_state))) cost += 1000000 * kCostUnit;
+   return cost;
+ }
+ 
+diff -ruN -x '*.so' -x __pycache__ v2/cpp/src/pricing/resource_pricing.cpp v3/cpp/src/pricing/resource_pricing.cpp
+--- v2/cpp/src/pricing/resource_pricing.cpp	2026-12-23 18:58:00.000000000 +0000
++++ v3/cpp/src/pricing/resource_pricing.cpp	2026-12-24 13:12:42.140632230 +0000
+@@ -49,6 +49,11 @@
+       increment_(to_cost(request.price_increment)),
+       clock_start_(Clock::now()) {
+   for (std::size_t i = 0; i < trains_.size(); ++i) trains_[i].index = static_cast<int>(i);
++  if (request.walls) {
++    interval_search_.walls_on = true;
++    interval_search_.walls.assign(static_cast<std::size_t>(graph.num_cells()), 0);
++    for (const PricedTrain& t : trains_) if (!t.off_map && t.earliest_move_time > first_time + 1) interval_search_.walls[static_cast<std::size_t>(state_cell(t.start_state))] = t.earliest_move_time;
++  }
+   if (request.section_prices) {
+     sections_ = std::make_unique<SectionPrices>(graph, trains_, to_cost(request.section_base_price),
+                                                 request.hard_section_threshold);
+@@ -230,8 +235,12 @@
+   start_seconds_ = elapsed();
+   overloads_at_start_ = static_cast<int>(table_.num_overloaded());
+   best_overload_ = overloads_at_start_;
++  return resume();
++}
++
++bool ResourcePricing::resume() {
+   while (table_.num_overloaded() > 0) {
+-    if (failed_ || out_of_time()) return false;
++    if (failed_ || out_of_time() || elapsed() >= pause_at) return false;
+     if (request_.max_rounds >= 0 && rounds_ >= request_.max_rounds) return false;
+     const Resource resource = table_.overloaded(
+         static_cast<std::size_t>(random_.below(table_.num_overloaded())));
+diff -ruN -x '*.so' -x __pycache__ v2/cpp/src/pricing/session_pricing.cpp v3/cpp/src/pricing/session_pricing.cpp
+--- v2/cpp/src/pricing/session_pricing.cpp	2026-12-23 18:58:00.000000000 +0000
++++ v3/cpp/src/pricing/session_pricing.cpp	2026-12-24 13:16:39.199272518 +0000
+@@ -51,7 +51,35 @@
+ 
+   ResourcePricing pricing(*graph_, trains, current_time_, horizon_, stay_at_target(),
+                           request, random_);
+-  result.feasible = pricing.run(std::move(first_paths));
++  std::vector<Path> best_early;
++  long long best_early_delay = -1;
++  if (request.early_share <= 0) {
++    result.feasible = pricing.run(std::move(first_paths));
++  } else {
++    // Anytime pricing: every early_share of the time, repair a COPY of the priced plan.
++    const double step = request.early_share * request.max_seconds;
++    pricing.pause_at = 0;
++    result.feasible = pricing.run(std::move(first_paths));
++    while (!result.feasible && pricing.complete()) {
++      std::vector<Path> copy = pricing.paths();
++      ++result.early_tries;
++      int anchored = 0;
++      const bool fixed = request.anchor
++          ? repair_anchored(trains, copy, pricing.clashing_groups(), request.early_cap * request.max_seconds, &anchored)
++          : repair_clashes(trains, copy, pricing.clashing_groups(), request.early_cap * request.max_seconds);
++      result.anchored = std::max(result.anchored, anchored);
++      if (fixed) {
++        ++result.early_plans;
++        long long delay = 0;
++        for (std::size_t k = 0; k < active_.size(); ++k) delay += static_cast<long long>(copy[k].arrival_time()) - free_flow_[active_[k]];
++        if (best_early_delay < 0) result.first_plan_seconds = pricing.now();
++        if (best_early_delay < 0 || delay < best_early_delay) { best_early_delay = delay; best_early = std::move(copy); }
++      }
++      if (request.early_only || pricing.now() >= request.max_seconds - request.repair_seconds) break;
++      pricing.pause_at = pricing.now() + step;
++      result.feasible = pricing.resume();
++    }
++  }
+   result.rounds = pricing.rounds();
+   result.searches = pricing.searches();
+   result.expansions = pricing.expansions();
+@@ -61,16 +89,22 @@
+   result.start_seconds = pricing.start_seconds();
+ 
+   std::vector<Path> plan = pricing.paths();
++  if (!result.feasible) { result.last_plan.resize(agents_.size()); for (std::size_t k=0;k<active_.size();++k) result.last_plan[active_[k]]=plan[k]; for (auto g : pricing.clashing_groups()) { for (int& v : g) v = active_[v]; result.last_groups.push_back(g);} }
+   if (has_plan) {
+     for (const int i : active_) reservations_.remove_path(i, paths_[i]);
+   }
+-  if (!result.feasible && request.repair_seconds > 0 && !stay_at_target() &&
++  if (!result.feasible && !request.early_only && request.repair_seconds > 0 && !stay_at_target() &&
+       pricing.complete()) {
+     const double used = std::chrono::duration<double>(Clock::now() - start).count();
+     result.feasible = result.repaired =
+         repair_clashes(trains, plan, pricing.clashing_groups(),
+                        std::max(request.repair_seconds, request.max_seconds - used));
+   }
++  if (best_early_delay >= 0) {
++    long long delay = 0;
++    if (result.feasible) for (std::size_t k = 0; k < active_.size(); ++k) delay += static_cast<long long>(plan[k].arrival_time()) - free_flow_[active_[k]];
++    if (!result.feasible || best_early_delay < delay) { plan = std::move(best_early); result.feasible = true; }
++  }
+   if (result.feasible) {
+     long long delay = 0;
+     for (std::size_t k = 0; k < active_.size(); ++k) {
+diff -ruN -x '*.so' -x __pycache__ v2/src/rail_recovery/adapters/lns/pricing.py v3/src/rail_recovery/adapters/lns/pricing.py
+--- v2/src/rail_recovery/adapters/lns/pricing.py	2026-12-23 18:58:00.000000000 +0000
++++ v3/src/rail_recovery/adapters/lns/pricing.py	2026-12-24 13:16:39.200074284 +0000
+@@ -63,6 +63,11 @@
+     """Convert pricing settings to the C++ request of one run."""
+     request = _lns_core.PricingRequest()
+     request.start = START[start]
++    import os
++    request.walls = os.environ.get('WALLS') == '1'
++    request.anchor = os.environ.get('ANCHOR') == '1'
++    request.early_only = os.environ.get('ONLY') == '1'
++    request.early_share = float(os.environ.get('EARLY', '0'))
+     request.search = SEARCH[settings.search]
+     request.stagnation_rule = STAGNATION[settings.stagnation_rule]
+     request.base_price = settings.base_price
+@@ -95,6 +100,7 @@
+     session: _lns_core.LnsSession, settings: PricingSettings, start: PricingStart, seconds: float
+ ) -> PricingRun:
+     raw = session.run_pricing(to_core_request(settings, start, seconds))
++    global LAST; LAST = (raw.anchored, raw.early_tries, raw.early_plans, round(raw.first_plan_seconds, 2))
+     return PricingRun(
+         start=start,
+         feasible=raw.feasible,
