@@ -155,6 +155,20 @@ class SolverTest(unittest.TestCase):
                                           ("method=mix",), ("method=mix", "repeat=push"))]
             self.assertLess(max(scores), 5000)
 
+    def test_handover_follows_the_stall_rule(self):
+        rng = random.Random(5)
+        for number in range(8):
+            case, events = self.late_case(rng)
+            with tempfile.TemporaryDirectory() as name:
+                order = pathlib.Path(name) / "case.order"
+                order.write_text(events)
+                run = lambda *options: self.solve(case, f"timetable_file={order}", f"seed={number}", "seconds=0.4",
+                                                  "order=0.3", "check=1", "method=mix", *options)
+                stalled, fixed = run("switch=0.99"), run("switch=0")
+                run("switch=0.005", "repeat=push")
+            self.assertLess(stalled["handed_over"], 0.2)
+            self.assertGreaterEqual(fixed["handed_over"], 0.6 * fixed["seconds"])
+
     def test_unsupported_cases_are_refused(self):
         case = case_of([line_train(["a"], 0)])
         case["trains"][0][1]["resources"].append({"resource": "z"})

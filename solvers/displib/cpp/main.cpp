@@ -5,6 +5,8 @@
 //   lns2_group lns2_share; push_share visits ban_train draw_late bounded first_pass; repeat=push (after the first mixes)
 //   order=0.5 (share of the time for the order search, 0: off) hot cold order_moves reroute_moves
 //   order_group push cap margin check=1
+//   switch=0.005 (hand over to the order search when a window of route repair gains less; order is
+//   then its least share) window=0.05 (share of the time)
 //   starts race kick kick_steps kick_cost lazy
 //   price_share=0.9 restart_share=0.7 base increment unit slot stagnation timetable=1
 // Prints one JSON line with the score and what the run did. The clock starts after
@@ -17,6 +19,7 @@
 #include <string>
 
 #include "collisions.hpp"
+#include "handover.hpp"
 #include "lns.hpp"
 #include "mix.hpp"
 #include "order_search.hpp"
@@ -51,7 +54,9 @@ int main(int argc, char** argv) {
 
   const Deadline clock;
   const double end = seconds - exit_reserve(problem);
-  const double order_from = end * (1.0 - number("order", 0.7));
+  double order_from = end * (1.0 - number("order", 0.7));
+  const HandoverRule rule{number("switch", 0), number("window", 0.05) * end};
+  const auto lateness = [&](const std::vector<Plan>& now) { return score(problem, now); };
   long long floor = 0;
   {
     const Occupancy empty(problem, 60, 1.0, false);
@@ -146,7 +151,12 @@ int main(int argc, char** argv) {
     if (follow) late = late_timetable(problem, option["timetable_file"]);
     mix.first_mixes(late, static_cast<int>(number("late_mixes", 1000000)), clock, number("first_mix_share", 0.2) * order_from, mixed);
     after_first = score(problem, plans);
-    if (option["repeat"] != "push") mix.run(clock, number("mix_share", 0.4) * order_from, mixed);
+    if (option["repeat"] != "push") {
+      const double stop = number("mix_share", 0.4) * (rule.least_gain > 0 ? end : order_from);
+      repair_until_stalled(rule, clock, stop, floor,
+                           [&](double until) { mix.run(clock, until, mixed); },
+                           [&] { return lateness(plans); });
+    }
   }
   CollisionStats collisions;
   if (method == "lns2") {  // MAPF-LNS2 from the late timetable; LNS keeps the safe plan if it fails
@@ -172,11 +182,19 @@ int main(int argc, char** argv) {
   const long long after_mix = score(problem, plans);
   LnsStats lns;
   Lns search(problem, plans, random);
-  search.run(static_cast<int>(number("group", 8)), clock, order_from, seconds / 100, lns);
+  repair_until_stalled(
+      rule, clock, order_from, floor,
+      [&](double until) {
+        search.run(static_cast<int>(number("group", 8)), clock, until, seconds / 100, lns);
+      },
+      [&] { return lateness(plans); });
+  const bool ordering = order_from < end;
+  const double handed_over = clock.seconds();
+  if (rule.least_gain > 0) order_from = std::min(order_from, handed_over);
   const long long padded = score(problem, plans);
   std::vector<Event> events;
   OrderStats moves;
-  if (order_from < end) {
+  if (ordering) {
     OrderSettings settings;
     settings.hot = number("hot", settings.hot);
     settings.cold = number("cold", settings.cold);
@@ -218,7 +236,7 @@ int main(int argc, char** argv) {
   const double used = clock.seconds();
   write_events(argv[2], final_score, events);
   std::printf(
-      "{\"score\": %lld, \"seconds\": %.3f, \"first\": %lld, \"first_seconds\": %.3f, "
+      "{\"handed_over\": %.3f, \"score\": %lld, \"seconds\": %.3f, \"first\": %lld, \"first_seconds\": %.3f, "
       "\"floor\": %lld, \"priced\": %lld, \"priced_seconds\": %.3f, \"solved\": %d, "
       "\"repaired\": %d, \"rounds\": %lld, \"perturbations\": %d, \"clashes_start\": %zu, "
       "\"clashes_end\": %zu, \"iterations\": %lld, \"accepted\": %lld, \"padded\": %lld, "
@@ -228,7 +246,7 @@ int main(int argc, char** argv) {
       "\"mix\": [%lld, %lld, %lld, %lld, %lld, %lld], \"after_mix\": %lld, "
       "\"collisions\": [%d, %d, %lld], \"solved_seconds\": %.3f, "
       "\"push\": [%lld, %lld, %lld, %lld, %lld]}\n",
-      final_score, used, first, first_seconds, floor, priced, priced_seconds, pricing.solved,
+      handed_over, final_score, used, first, first_seconds, floor, priced, priced_seconds, pricing.solved,
       pricing.repaired, pricing.rounds, pricing.perturbations, pricing.clashes_at_start,
       pricing.clashes_at_end, lns.iterations, lns.accepted, padded, attempts,
       before_lns, moves.moves[0], moves.moves[1], moves.moves[2], moves.accepted[0], moves.accepted[1],
