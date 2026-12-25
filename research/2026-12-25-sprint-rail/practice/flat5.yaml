@@ -1,0 +1,7 @@
+solver_seeds: [0, 1]
+breakdowns:
+  big: {trains: 5, steps: 100}
+methods:
+  z7: &a {method: safe_mix, budget: 10, fast_lns: true, mixes: 20, max_pushes: 3, patience: 50, method_share: 0.4, improve_share: 0.2, switch_below: 0.005, order_share_of_time: 0.3}
+  z8: {<<: *a, order_share_of_time: 0.2}
+  z8b: {<<: *a, order_share_of_time: 0.2, switch_below: 0.01}
