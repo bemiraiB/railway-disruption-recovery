@@ -52,8 +52,8 @@ down for 100 steps. Safe-mix against the same method without that part, and agai
 | MAPF-LNS2, then MAPF-LNS | 5,798 | -35 % (-42 to -29) | 13,062 | -23 % (-25 to -20) |
 | MAPF-LNS | 10,361 | -68 % (-72 to -63) | 14,222 | -31 % (-34 to -27) |
 
-*   The repeats and the pushing, which are our own, carry most of the gain. Without the borrowed
-    collision search the method still leaves clearly less lateness than MAPF-LNS2.
+*   The repeats and the pushing carry most of the gain. Close ideas are published for robots
+    ([comparison](../2026-12-25-push/index.md)). Without the borrowed collision search the method still leaves clearly less lateness than MAPF-LNS2.
 *   One plain mix would not have passed: it leaves more lateness than MAPF-LNS2.
 *   With 20 broken-down trains MAPF-LNS2 did not finish in 28 of 90 runs.
 
@@ -78,7 +78,7 @@ before the 540 runs, and DISPLIB's program found every plan valid.
     networks: a pass, but a small gain. With 1 s it is 9.4 % (6.2 to 12.5), on all 15.
 *   Much of this lateness cannot be avoided, because late trains arrive late even on an empty
     network. Above that part it is 12.3 % less with 10 s (7.8 to 16.8).
-*   MAPF-LNS2 was not built for these cases. Our older train-order search helps more there than
+*   MAPF-LNS2 was tested on these cases [one day later](../2026-12-25-push/index.md). Our older train-order search helps more there than
     safe-mix does, and both together are best.
 
 Data: `runs.csv`, `summary.csv`, `comparisons.csv` and `runs_parts.csv` in this folder.

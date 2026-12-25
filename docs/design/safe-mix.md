@@ -81,13 +81,17 @@ cell before the repair time. The rival from MAPF-LNS2 gets the same information.
 | Route search with walls and prices | `pricing/interval_search` | safe-interval search with prices |
 | Board and guarantee | `recovery/mix_board` | **new combination** |
 | First mix | `recovery/safe_mix` | **new combination** |
-| Repeated safe-mix | `recovery/mix_improver` | **new combination** |
+| Repeated safe-mix | `recovery/mix_improver` | close to PUSH, EPIBT and Compass |
+| Rival: PUSH for trains | `recovery/push_repair` | PUSH (arXiv 2608.06702), adapted |
 | Clash removal before further mixes | `recovery/collision_search` | MAPF-LNS2 (AAAI 2022), rebuilt |
 | Rival: partial replanning | `recovery/partial_replan` | Flatland 2020 winner (ICAPS 2021), rebuilt |
 
-Closest published work: PUSH (arXiv 2608.06702) gives every robot a fallback path and replans the
-robots in its way, for lifelong warehouse planning. Fioravantes et al. (arXiv 2508.03777) bound the
-makespan that breakdowns add when robots adapt their plans locally. Neither treats trains, a
+Closest published work, all for robots: MD-PIBT (arXiv 2603.23405) pushes several robots at once and
+sends a stuck robot back to its safe path. PUSH (arXiv 2608.06702) and EPIBT (arXiv 2511.09193) push
+one robot at a time and keep the old path when stuck. Compass (arXiv 2612.11549) allows clashes for a
+while and makes the best valid plan the next reference. See the
+[comparison](../results/2026-12-25-push/index.md). Fioravantes et al. (arXiv 2508.03777) bound the
+makespan that breakdowns add when robots adapt their plans locally. None of them treats trains, a
 timetable, or the total lateness.
 
 ## Differences of the rivals from their papers

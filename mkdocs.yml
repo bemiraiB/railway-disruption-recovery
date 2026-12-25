@@ -139,6 +139,7 @@ nav:
       - Faster clash repair, 23 Dec 2026: results/2026-12-23-mapf-arp-repair/index.md
       - Safe-mix after breakdowns, 24 Dec 2026: results/2026-12-24-safe-mix/index.md
       - Safe-mix pass rule, 24 Dec 2026: results/2026-12-24-safe-mix/pass-rule.md
+      - Safe-mix against PUSH, 25 Dec 2026: results/2026-12-25-push/index.md
   - Explanation:
       - Architecture (C4): explanation/architecture.md
       - The controller: explanation/controller.md
