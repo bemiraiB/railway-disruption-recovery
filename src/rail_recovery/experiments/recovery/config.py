@@ -24,7 +24,7 @@ from typing import Any
 import yaml
 
 from rail_recovery.core.pricing import PricedRepairSettings
-from rail_recovery.core.recovery import RecoveryMethod, RecoverySettings
+from rail_recovery.core.recovery import HandoverSettings, RecoveryMethod, RecoverySettings
 from rail_recovery.experiments.recovery.breakdowns import Breakdown
 
 
@@ -52,6 +52,8 @@ def _method(name: str, raw: dict[str, Any]) -> Method:
     try:
         if kind == "arp":  # our earlier method: prices, clash repair, then LNS
             return Method(name, PricedRepairSettings(**options))
+        if options.get("handover") is not None:  # {}: the standard settings
+            options["handover"] = HandoverSettings(**options["handover"])
         return Method(name, RecoverySettings(method=RecoveryMethod(kind), **options))
     except TypeError as error:
         raise ValueError(f"{name}: {error}") from error

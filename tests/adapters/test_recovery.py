@@ -34,9 +34,10 @@ from rail_recovery.core.domain import (
     TrainStatus,
     encode_state,
 )
+from rail_recovery.core.ordering import OrderingSettings
 from rail_recovery.core.plan_check import find_plan_error
 from rail_recovery.core.progress import advance, break_down
-from rail_recovery.core.recovery import RecoveryMethod, RecoverySettings
+from rail_recovery.core.recovery import HandoverSettings, RecoveryMethod, RecoverySettings
 
 METHODS = {
     "safe_mix": {},
@@ -55,6 +56,13 @@ METHODS = {
     "safe_plan": {"method": RecoveryMethod.SAFE_PLAN},
     "fast_lns": {"method": RecoveryMethod.SAFE_PLAN, "fast_lns": True},
     "safe_mix_fast_lns": {"max_pushes": 3, "improve_share": 0.3, "fast_lns": True},
+    "handover": {
+        "max_pushes": 3,
+        "improve_share": 0.3,
+        "fast_lns": True,
+        "handover": HandoverSettings(ordering=OrderingSettings(self_check=True)),
+    },
+    "lns_handover": {"method": RecoveryMethod.SAFE_PLAN, "handover": HandoverSettings()},
 }
 
 
@@ -149,6 +157,32 @@ def test_repeated_safe_mix_improves_a_plan():
         assert repeated.delay_after <= once.delay_after
         gained += once.delay_after - repeated.delay_after
     assert gained > 0
+
+
+@pytest.mark.sim
+@pytest.mark.parametrize(("least_gain", "stalls"), [(0.0, False), (0.99, True)])
+def test_handover_waits_for_a_stall_but_keeps_time_for_the_order_search(least_gain, stalls):
+    pytest.importorskip("flatland")
+    handover = HandoverSettings(least_gain, window_share=0.1, kept_share=0.4)
+    settings = RecoverySettings(0.5, RecoveryMethod.SAFE_PLAN, handover=handover)
+    problem = random_breakdown(3)
+    result, report = solve_recovery(problem, settings)
+    assert find_plan_error(problem, result.paths) is None
+    assert result.final_delay <= report.delay_after
+    delays = [point.total_delay for point in result.curve]
+    assert delays == sorted(delays, reverse=True)
+    if stalls:
+        assert report.handed_over_at < 0.25
+    else:
+        assert 0.28 <= report.handed_over_at < 0.4
+
+
+@pytest.mark.parametrize(
+    "wrong", [{"least_gain": 1}, {"window_share": 0}, {"kept_share": 0}, {"kept_share": 1}]
+)
+def test_wrong_handover_settings_are_rejected(wrong):
+    with pytest.raises(ValueError, match="must be in"):
+        HandoverSettings(**wrong)
 
 
 @pytest.mark.sim

@@ -23,6 +23,7 @@ import math
 from dataclasses import dataclass, field
 
 from rail_recovery.core.domain import Neighbourhood
+from rail_recovery.core.ordering import OrderingSettings
 from rail_recovery.core.pricing import PricingSettings
 
 
@@ -43,6 +44,28 @@ class PushBan(enum.Enum):
     STEP = "step"  # meeting the pushed train at that time step, as in the paper
     VISIT = "visit"  # meeting it on that cell during its whole stay
     TRAIN = "train"  # the pushed train altogether
+
+
+@dataclass(frozen=True)
+class HandoverSettings:
+    """When LNS hands over to the train-order search."""
+
+    #: Hand over once a window removed less than this share of the lateness that is left.
+    least_gain: float = 0.005
+    #: Length of one window, as a share of the budget.
+    window_share: float = 0.05
+    #: Share of the budget that the order search gets in any case.
+    kept_share: float = 0.3
+    #: Moves of the order search; its ``time_share`` is not used here.
+    ordering: OrderingSettings = field(default_factory=OrderingSettings)
+
+    def __post_init__(self) -> None:
+        if not 0 <= self.least_gain < 1:
+            raise ValueError("least_gain must be in [0, 1)")
+        if not 0 < self.window_share <= 1:
+            raise ValueError("window_share must be in (0, 1]")
+        if not 0 < self.kept_share < 1:
+            raise ValueError("kept_share must be in (0, 1)")
 
 
 @dataclass(frozen=True)
@@ -89,6 +112,8 @@ class RecoverySettings:
     neighbourhood: Neighbourhood = Neighbourhood.ADAPTIVE
     #: LNS: the fast interval search instead of A* over time steps (same earliest arrivals).
     fast_lns: bool = False
+    #: Let the train-order search take over when LNS stalls; ``None``: LNS until the end.
+    handover: HandoverSettings | None = None
     seed: int = 0
 
     def __post_init__(self) -> None:
@@ -134,3 +159,5 @@ class RecoveryReport:
     #: Seconds until the method's first valid plan; ``None`` when it found none.
     first_plan_seconds: float | None = None
     seconds: float = 0.0
+    #: Seconds until the train-order search took over; ``None`` without one.
+    handed_over_at: float | None = None

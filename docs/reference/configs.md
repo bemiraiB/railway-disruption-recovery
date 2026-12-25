@@ -62,4 +62,5 @@ Annotated examples are in the [contracts page](../design/budget-controller-contr
 | `breakdowns.<name>` | `trains` that stop, for how many `steps`, `wait_steps` after the saved time (default 100) |
 | `methods.<name>.method` | `safe_mix`, `priced_safe_mix`, `safe_plan` (MAPF-LNS alone), `collision_search` (MAPF-LNS2), `partial_replan` or `arp` |
 | `methods.<name>.budget` | seconds in total, LNS included |
+| `methods.<name>.handover` | fields of `HandoverSettings`, `{}` for the standard ones; left out: LNS runs until the end |
 | other keys | any field of `RecoverySettings` (for `arp`: `PricedRepairSettings`) |

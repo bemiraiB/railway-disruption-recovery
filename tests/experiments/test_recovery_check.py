@@ -27,7 +27,7 @@ from tests.paths import CONFIGS
 
 from rail_recovery.core.plan_check import find_plan_error
 from rail_recovery.core.pricing import PricedRepairSettings
-from rail_recovery.core.recovery import RecoveryMethod
+from rail_recovery.core.recovery import HandoverSettings, RecoveryMethod
 from rail_recovery.experiments.recovery import timetables
 from rail_recovery.experiments.recovery.analysis import RIVALS, analyse, compare
 from rail_recovery.experiments.recovery.breakdowns import Breakdown, start_breakdown
@@ -35,6 +35,13 @@ from rail_recovery.experiments.recovery.config import RecoveryCheck, load_recove
 from rail_recovery.experiments.recovery.runner import run_all
 
 CHECK = CONFIGS / "recovery" / "check.yaml"
+
+
+def test_the_handover_can_be_switched_on_and_off():
+    check = load_recovery_check(CONFIGS / "recovery" / "handover.yaml")
+    handover = {method.name: method.settings.handover for method in check.methods}
+    assert handover.pop("old_sprint") is None
+    assert handover == dict.fromkeys(("sprint", "lns2_h", "push_h"), HandoverSettings())
 
 
 def test_the_committed_plan_loads():

@@ -4,7 +4,8 @@ Purpose:
     Repair a disrupted timetable within a time budget. The safe plan (delay
     propagation: same routes, same order) comes first and is never lost. The
     chosen method then tries to make a better first plan, and LNS improves the
-    better of the two until the time is up.
+    better of the two until the time is up, or until it stalls and the train-order
+    search takes over (``handover``).
 
 Inputs:
     A :class:`RepairProblem` whose active trains all have a reference path, and
@@ -21,8 +22,11 @@ Example:
 
 from __future__ import annotations
 
+from dataclasses import replace
+
 import rail_recovery._lns_core as _lns_core
 from rail_recovery.adapters.lns.conversion import NEIGHBOURHOOD, build_rail_graph, to_core_agent
+from rail_recovery.adapters.lns.handover import Stages, repair_then_order
 from rail_recovery.adapters.lns.pricing import to_core_request
 from rail_recovery.adapters.lns.session import DEFAULT_MAX_EXPANSIONS
 from rail_recovery.core.domain import AnytimePoint, RepairProblem, RepairResult, TrainPath
@@ -123,20 +127,31 @@ def solve_recovery(
     request.neighbourhood = NEIGHBOURHOOD[settings.neighbourhood]
     if settings.fast_lns:
         request.search = _lns_core.LnsSearch.INTERVAL
-    request.max_seconds = max(0.0, budget - session.elapsed_seconds)
     request.replan_seconds = budget / 100  # as in MAPF-LNS
-    lns = session.run(request)
-    curve.extend(
-        AnytimePoint(point.elapsed_seconds, point.iteration, point.total_delay)
-        for point in lns.improvements
-    )
+    if settings.handover:
+        timetable_delay = sum(
+            train.reference_time - free
+            for train, free in zip(problem.trains, session.free_flow, strict=True)
+            if free >= 0 and train.reference_time > free
+        )
+        stages = repair_then_order(session, request, settings.handover, budget, timetable_delay)
+        report = replace(report, handed_over_at=stages.handed_over_at)
+    else:
+        request.max_seconds = max(0.0, budget - session.elapsed_seconds)
+        lns = session.run(request)
+        points = tuple(
+            AnytimePoint(point.elapsed_seconds, point.iteration, point.total_delay)
+            for point in lns.improvements
+        )
+        stages = Stages(lns.iterations, lns.accepted, lns.failed, points, session.elapsed_seconds)
+    curve.extend(stages.improvements)
     result = RepairResult(
         success=True,
         message="ok",
         curve=tuple(curve),
-        iterations=lns.iterations,
-        accepted_iterations=lns.accepted,
-        failed_iterations=lns.failed,
+        iterations=stages.iterations,
+        accepted_iterations=stages.accepted,
+        failed_iterations=stages.failed,
         runtime_seconds=session.elapsed_seconds,
         initial_solution_seconds=session.initial_solution_seconds,
         initial_delay=session.initial_delay,

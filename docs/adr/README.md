@@ -16,3 +16,4 @@ Each record explains one decision, the options weighed and the consequences
 | [0009](0009-documentation-system.md) | Diátaxis docs built with MkDocs Material | Accepted |
 | [0010](0010-adaptive-resource-pricing.md) | Adaptive resource pricing (MAPF-ARP) before LNS | Proposed |
 | [0011](0011-safe-mix-recovery.md) | Safe-mix as the first plan after a breakdown | Proposed |
+| [0012](0012-handover-to-order-search.md) | Hand over to the train-order search when route repair stalls | Proposed |

@@ -86,6 +86,7 @@ def run_method(
         "clashes_at_start": report.clashes_at_start,
         "clashes_at_end": report.clashes_at_end,
         "iterations": result.iterations,
+        "handed_over_at": "" if report.handed_over_at is None else round(report.handed_over_at, 3),
     }
 
 

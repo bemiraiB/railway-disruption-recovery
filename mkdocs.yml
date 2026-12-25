@@ -165,3 +165,4 @@ nav:
       - adr/0009-documentation-system.md
       - adr/0010-adaptive-resource-pricing.md
       - adr/0011-safe-mix-recovery.md
+      - adr/0012-handover-to-order-search.md
