@@ -26,7 +26,22 @@ void bind_recovery(py::module_& m) {
       .value("SAFE_MIX", RecoveryMethod::kSafeMix)
       .value("PRICED_SAFE_MIX", RecoveryMethod::kPricedSafeMix)
       .value("COLLISION_SEARCH", RecoveryMethod::kCollisionSearch)
-      .value("PARTIAL_REPLAN", RecoveryMethod::kPartialReplan);
+      .value("PARTIAL_REPLAN", RecoveryMethod::kPartialReplan)
+      .value("PUSH", RecoveryMethod::kPush);
+
+  py::enum_<PushBanKind>(m, "PushBanKind")
+      .value("STEP", PushBanKind::kStep)
+      .value("VISIT", PushBanKind::kVisit)
+      .value("TRAIN", PushBanKind::kTrain);
+
+  py::class_<PushSettings>(m, "PushSettings")
+      .def(py::init<>())
+      .def_readwrite("visits", &PushSettings::visits)
+      .def_readwrite("ban", &PushSettings::ban)
+      .def_readwrite("draw_late", &PushSettings::draw_late)
+      .def_readwrite("bounded", &PushSettings::bounded)
+      .def_readwrite("first_pass", &PushSettings::first_pass)
+      .def_readwrite("call_seconds", &PushSettings::call_seconds);
 
   py::class_<RecoveryRequest>(m, "RecoveryRequest")
       .def(py::init<>())
@@ -41,7 +56,9 @@ void bind_recovery(py::module_& m) {
       .def_readwrite("walls", &RecoveryRequest::walls)
       .def_readwrite("mix_every_seconds", &RecoveryRequest::mix_every_seconds)
       .def_readwrite("pricing", &RecoveryRequest::pricing)
-      .def_readwrite("group_size", &RecoveryRequest::group_size);
+      .def_readwrite("group_size", &RecoveryRequest::group_size)
+      .def_readwrite("push", &RecoveryRequest::push)
+      .def_readwrite("improve_with_push", &RecoveryRequest::improve_with_push);
 
   py::class_<RecoveryResult>(m, "RecoveryResult")
       .def_readonly("complete", &RecoveryResult::complete)

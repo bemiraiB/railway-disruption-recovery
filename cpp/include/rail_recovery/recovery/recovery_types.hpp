@@ -28,6 +28,23 @@ enum class RecoveryMethod : int {
   kPricedSafeMix = 1,    // ours, optional layer: prices improve the plan that is mixed
   kCollisionSearch = 2,  // rival: MAPF-LNS2 (Li et al., AAAI 2022), rebuilt for trains
   kPartialReplan = 3,    // rival: partial replanning of the Flatland 2020 winner, rebuilt
+  kPush = 4,             // rival: the recursive pushing of PUSH, adapted to trains
+};
+
+// What a train avoids after a push has failed.
+enum class PushBanKind : int {
+  kStep = 0,   // meeting the pushed train at that time step, as in the paper
+  kVisit = 1,  // meeting it on that cell during the whole stay
+  kTrain = 2,  // the pushed train altogether
+};
+
+struct PushSettings {
+  int visits = 10;  // the paper's M: how often one train may be planned in one call
+  PushBanKind ban = PushBanKind::kStep;
+  bool draw_late = true;    // later trains are drawn more often; the paper draws all alike
+  bool bounded = true;      // give up a chain once the trains must arrive later in total
+  bool first_pass = true;   // first every late train once, by priority
+  double call_seconds = 0.1;
 };
 
 struct RecoveryRequest {
@@ -55,6 +72,9 @@ struct RecoveryRequest {
   PricingRequest pricing;
   // Collision search: trains replanned per round (MAPF-LNS2 uses 8).
   int group_size = 8;
+  PushSettings push;
+  // Safe-mix: improve the first plan with PUSH instead of repeated safe-mix (a test of the parts).
+  bool improve_with_push = false;
 };
 
 struct RecoveryResult {

@@ -27,13 +27,19 @@ from rail_recovery.adapters.lns.pricing import to_core_request
 from rail_recovery.adapters.lns.session import DEFAULT_MAX_EXPANSIONS
 from rail_recovery.core.domain import AnytimePoint, RepairProblem, RepairResult, TrainPath
 from rail_recovery.core.pricing import PricingStart
-from rail_recovery.core.recovery import RecoveryMethod, RecoveryReport, RecoverySettings
+from rail_recovery.core.recovery import (
+    PushBan,
+    RecoveryMethod,
+    RecoveryReport,
+    RecoverySettings,
+)
 
 METHOD = {
     RecoveryMethod.SAFE_MIX: _lns_core.RecoveryMethod.SAFE_MIX,
     RecoveryMethod.PRICED_SAFE_MIX: _lns_core.RecoveryMethod.PRICED_SAFE_MIX,
     RecoveryMethod.COLLISION_SEARCH: _lns_core.RecoveryMethod.COLLISION_SEARCH,
     RecoveryMethod.PARTIAL_REPLAN: _lns_core.RecoveryMethod.PARTIAL_REPLAN,
+    RecoveryMethod.PUSH: _lns_core.RecoveryMethod.PUSH,
 }
 
 
@@ -56,6 +62,15 @@ def _run_method(
     request.mix_every_seconds = settings.mix_every_share * settings.time_budget_seconds
     request.pricing = to_core_request(settings.pricing, PricingStart.TIMETABLE, seconds)
     request.group_size = settings.collision_group_size
+    push = _lns_core.PushSettings()
+    push.visits = settings.push_visits
+    push.ban = getattr(_lns_core.PushBanKind, PushBan(settings.push_ban).name)
+    push.draw_late = settings.push_draw_late
+    push.bounded = settings.push_bounded
+    push.first_pass = settings.push_first_pass
+    push.call_seconds = settings.time_budget_seconds / 100  # as for one LNS replanning
+    request.push = push
+    request.improve_with_push = settings.improve_with_push
     raw = session.run_recovery(request)
     return RecoveryReport(
         method=settings.method,

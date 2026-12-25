@@ -53,6 +53,8 @@ add_library(rail_recovery_core STATIC
   src/recovery/collision_groups.cpp
   src/recovery/collision_search.cpp
   src/recovery/partial_replan.cpp
+  src/recovery/push_repair.cpp
+  src/recovery/push_search.cpp
   src/recovery/session_recovery.cpp
   src/ordering/order_graph.cpp
   src/ordering/order_ranks.cpp

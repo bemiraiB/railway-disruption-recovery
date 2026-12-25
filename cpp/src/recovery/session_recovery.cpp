@@ -26,6 +26,7 @@
 #include "rail_recovery/pricing/timetable_start.hpp"
 #include "rail_recovery/recovery/collision_search.hpp"
 #include "rail_recovery/recovery/mix_improver.hpp"
+#include "rail_recovery/recovery/push_repair.hpp"
 #include "rail_recovery/recovery/safe_mix.hpp"
 
 namespace rail_recovery {
@@ -35,6 +36,13 @@ using Clock = std::chrono::steady_clock;
 
 double seconds_since(Clock::time_point start) {
   return std::chrono::duration<double>(Clock::now() - start).count();
+}
+
+// Arrival of a train that is alone on the map.
+int earliest_arrival(const PricedTrain& train) {
+  const int distance = (*train.distances)[static_cast<std::size_t>(train.start_state)];
+  const int ready = std::max(train.start_time + 1, train.earliest_move_time);
+  return (train.off_map ? ready : ready - 1) + distance;
 }
 
 }  // namespace
@@ -134,6 +142,15 @@ std::vector<Path> LnsSession::safe_mix(const RecoveryRequest& request, RecoveryR
   if (best.empty() || plan_delay(best) > total_delay()) best = safe_plan;
   std::vector<int> aims;
   for (const int i : active_) aims.push_back(agents_[i].reference_path.arrival_time());
+  if (request.improve_with_push) {
+    for (std::size_t k = 0; k < aims.size(); ++k) aims[k] = std::max(aims[k], earliest_arrival(trains[k]));
+    PushRepair repair(*graph_, trains, used_walls, current_time_, horizon_, std::move(best),
+                      std::move(aims), request.push);
+    repair.run(random_, left);
+    result->improve_rounds = repair.calls();
+    result->improve_kept = repair.kept();
+    return repair.plan();
+  }
   MixImprover improver(*graph_, trains, used_walls,
                        {current_time_, horizon_, request.max_pushes}, std::move(best),
                        std::move(aims), request.lowest_price, request.highest_price);
@@ -164,6 +181,30 @@ std::vector<Path> LnsSession::collision_search(const RecoveryRequest& request,
   return search.paths();
 }
 
+std::vector<Path> LnsSession::push_repair(const RecoveryRequest& request, RecoveryResult* result) {
+  const Clock::time_point start = Clock::now();
+  const std::vector<PricedTrain> trains = priced_trains();
+  const std::vector<int> walls = breakdown_walls(graph_->num_cells(), trains, current_time_);
+  std::vector<Path> safe_plan;
+  std::vector<int> aims;
+  for (std::size_t k = 0; k < active_.size(); ++k) {
+    const int i = active_[k];
+    safe_plan.push_back(paths_[i]);
+    // The same aim as in repeated safe-mix: the timetable, or later when it cannot make that.
+    aims.push_back(std::max(agents_[i].reference_path.arrival_time(), earliest_arrival(trains[k])));
+  }
+  PushRepair repair(*graph_, trains, request.walls ? &walls : nullptr, current_time_, horizon_,
+                    std::move(safe_plan), std::move(aims), request.push);
+  repair.run(random_, request.max_seconds - seconds_since(start));
+  result->complete = true;
+  result->first_plan_seconds = elapsed_seconds();  // the safe plan
+  result->pushes = repair.pushes();
+  result->searches = repair.searches();
+  result->improve_rounds = repair.calls();
+  result->improve_kept = repair.kept();
+  return repair.plan();
+}
+
 RecoveryResult LnsSession::run_recovery(const RecoveryRequest& request) {
   if (!initialized_) throw std::logic_error("run_recovery: call initialize() first");
   if (stay_at_target()) {
@@ -182,6 +223,8 @@ RecoveryResult LnsSession::run_recovery(const RecoveryRequest& request) {
   } else {
     std::vector<Path> plan = request.method == RecoveryMethod::kCollisionSearch
                                  ? collision_search(request, &result)
+                             : request.method == RecoveryMethod::kPush
+                                 ? push_repair(request, &result)
                                  : safe_mix(request, &result);
     result.adopted = !plan.empty() && adopt_if_better(std::move(plan));
   }

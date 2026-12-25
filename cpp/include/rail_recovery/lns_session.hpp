@@ -144,6 +144,7 @@ class LnsSession {
   bool adopt_if_better(std::vector<Path> plan);
   std::vector<Path> safe_mix(const RecoveryRequest& request, RecoveryResult* result);
   std::vector<Path> collision_search(const RecoveryRequest& request, RecoveryResult* result);
+  std::vector<Path> push_repair(const RecoveryRequest& request, RecoveryResult* result);
   // recovery/partial_replan.cpp: works on the session's plan directly.
   void partial_replan(const RecoveryRequest& request, RecoveryResult* result);
 

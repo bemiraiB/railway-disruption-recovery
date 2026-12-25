@@ -34,6 +34,15 @@ class RecoveryMethod(enum.Enum):
     PRICED_SAFE_MIX = "priced_safe_mix"  # ours, optional layer: prices, mixed at intervals
     COLLISION_SEARCH = "collision_search"  # rival: MAPF-LNS2 rebuilt for trains
     PARTIAL_REPLAN = "partial_replan"  # rival: Flatland 2020 winner's partial replanning
+    PUSH = "push"  # rival: the recursive pushing of PUSH, adapted to trains
+
+
+class PushBan(enum.Enum):
+    """PUSH: what a train avoids after a push has failed."""
+
+    STEP = "step"  # meeting the pushed train at that time step, as in the paper
+    VISIT = "visit"  # meeting it on that cell during its whole stay
+    TRAIN = "train"  # the pushed train altogether
 
 
 @dataclass(frozen=True)
@@ -64,6 +73,17 @@ class RecoverySettings:
     pricing: PricingSettings = field(default_factory=PricingSettings.trains)
     #: Collision search: trains replanned per round.
     collision_group_size: int = 8
+    #: PUSH: how often one train may be planned in one call (the paper's M).
+    push_visits: int = 10
+    push_ban: PushBan | str = PushBan.STEP
+    #: PUSH: draw later trains more often; the paper draws all alike.
+    push_draw_late: bool = True
+    #: PUSH: give up a chain once the trains must arrive later in total.
+    push_bounded: bool = True
+    #: PUSH: first plan every late train once, by priority.
+    push_first_pass: bool = True
+    #: Safe-mix: spend ``improve_share`` on PUSH instead of repeated safe-mix.
+    improve_with_push: bool = False
     #: LNS: trains replanned per iteration.
     group_size: int = 8
     neighbourhood: Neighbourhood = Neighbourhood.ADAPTIVE
@@ -82,6 +102,9 @@ class RecoverySettings:
             raise ValueError("improve_share must be in [0, 1]")
         if not 0 < self.lowest_price <= self.highest_price:
             raise ValueError("prices must be positive, the lowest one first")
+        object.__setattr__(self, "push_ban", PushBan(self.push_ban))
+        if self.push_visits < 1:
+            raise ValueError("push_visits must be at least 1")
         if self.mixes < 1:
             raise ValueError("mixes must be at least 1")
         if self.max_pushes < 0 or self.patience < 0:
