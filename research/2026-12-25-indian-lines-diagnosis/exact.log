@@ -1,0 +1,12 @@
+{"case": "AWR_MTJ_breakdown_2", "trains": 16, "status": "FEASIBLE", "hint": 53876, "found": 53876.0, "bound": 39010.0, "floor": 38237, "seconds": 40.0}
+{"case": "AWR_MTJ_breakdown_3", "trains": 16, "status": "FEASIBLE", "hint": 101553, "found": 101553.0, "bound": 89086.0, "floor": 87884, "seconds": 40.0}
+{"case": "AWR_MTJ_breakdown_4", "trains": 16, "status": "FEASIBLE", "hint": 41895, "found": 41895.0, "bound": 31022.0, "floor": 29843, "seconds": 40.0}
+{"case": "AWR_MTJ_day_2", "trains": 16, "status": "FEASIBLE", "hint": 39865, "found": 39865.0, "bound": 29472.0, "floor": 27437, "seconds": 40.0}
+{"case": "AWR_MTJ_day_3", "trains": 16, "status": "FEASIBLE", "hint": 83275, "found": 83275.0, "bound": 77105.0, "floor": 77084, "seconds": 40.0}
+{"case": "AWR_MTJ_day_4", "trains": 16, "status": "FEASIBLE", "hint": 29287, "found": 29287.0, "bound": 20222.0, "floor": 19043, "seconds": 40.0}
+{"case": "BTE_BKI_breakdown_2", "trains": 44, "status": "FEASIBLE", "hint": 55149, "found": 55149.0, "bound": 13772.0, "floor": 11974, "seconds": 40.2}
+{"case": "BTE_BKI_breakdown_3", "trains": 44, "status": "FEASIBLE", "hint": 134719, "found": 134579.0, "bound": 15212.0, "floor": 13489, "seconds": 40.0}
+{"case": "BTE_BKI_breakdown_4", "trains": 44, "status": "FEASIBLE", "hint": 302757, "found": 302757.0, "bound": 267340.0, "floor": 263421, "seconds": 40.0}
+{"case": "BTE_BKI_day_2", "trains": 44, "status": "FEASIBLE", "hint": 25185, "found": 25185.0, "bound": 6271.0, "floor": 5607, "seconds": 40.0}
+{"case": "BTE_BKI_day_3", "trains": 44, "status": "FEASIBLE", "hint": 29038, "found": 29038.0, "bound": 7190.0, "floor": 6841, "seconds": 40.0}
+{"case": "BTE_BKI_day_4", "trains": 44, "status": "FEASIBLE", "hint": 277462, "found": 277462.0, "bound": 258904.0, "floor": 257187, "seconds": 40.0}
