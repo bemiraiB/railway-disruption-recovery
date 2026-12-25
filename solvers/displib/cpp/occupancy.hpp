@@ -39,6 +39,18 @@ class Occupancy {
   // Cost of using `track` in seconds [from, to] next to its current users.
   double charge(int track, int from, int to) const;
   bool is_free(int track, int from, int to) const;
+  // Number of uses that share a second with [from, to]. With `only_new`, uses that already
+  // held the track at from - 1 do not count, because a train that waits on has met them before.
+  int count(int track, int from, int to, bool only_new) const;
+  // Calls visit(use) for every use that shares a second with [from, to] until it returns false.
+  template <typename Visit>
+  bool each_use(int track, int from, int to, Visit visit) const {
+    const auto& list = uses_[static_cast<std::size_t>(track)];
+    for (std::size_t i = first_candidate(track, from); i < list.size() && list[i].from <= to; ++i) {
+      if (list[i].to >= from && !visit(list[i])) return false;
+    }
+    return true;
+  }
   // First second after `time` at which one of the uses at or after `time` has ended, or -1.
   int next_release(int track, int time) const;
   std::vector<int> users(int track, int from, int to) const;

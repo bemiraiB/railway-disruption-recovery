@@ -1,7 +1,8 @@
 // main.cpp: one run on one case.
 //
 // Usage: solve CASE.txt OUT.json key=value ...
-//   method=arp|lns|mix  seconds=10  seed=0  group=8  first=due|start|random
+//   method=arp|lns|mix|lns2|push  seconds=10  seed=0  group=8  first=due|start|random
+//   lns2_group lns2_share; push_share visits ban_train draw_late bounded first_pass; repeat=push (after the first mixes)
 //   order=0.5 (share of the time for the order search, 0: off) hot cold order_moves reroute_moves
 //   order_group push cap margin check=1
 //   starts race kick kick_steps kick_cost lazy
@@ -15,10 +16,12 @@
 #include <numeric>
 #include <string>
 
+#include "collisions.hpp"
 #include "lns.hpp"
 #include "mix.hpp"
 #include "order_search.hpp"
 #include "pricing.hpp"
+#include "push.hpp"
 #include "schedule.hpp"
 
 namespace {
@@ -41,7 +44,8 @@ int main(int argc, char** argv) {
     return option.count(name) ? std::stod(option[name]) : fallback;
   };
   Problem problem = load_problem(argv[1]);
-  const bool arp = option["method"] != "lns" && option["method"] != "mix";
+  const std::string method = option["method"];
+  const bool arp = method != "lns" && method != "mix" && method != "lns2" && method != "push";
   const double seconds = number("seconds", 10);
   Random random(static_cast<std::uint64_t>(number("seed", 0)));
 
@@ -142,7 +146,28 @@ int main(int argc, char** argv) {
     if (follow) late = late_timetable(problem, option["timetable_file"]);
     mix.first_mixes(late, static_cast<int>(number("late_mixes", 1000000)), clock, number("first_mix_share", 0.2) * order_from, mixed);
     after_first = score(problem, plans);
-    mix.run(clock, number("mix_share", 0.4) * order_from, mixed);
+    if (option["repeat"] != "push") mix.run(clock, number("mix_share", 0.4) * order_from, mixed);
+  }
+  CollisionStats collisions;
+  if (method == "lns2") {  // MAPF-LNS2 from the late timetable; LNS keeps the safe plan if it fails
+    if (!follow) return 2;
+    CollisionSearch search(problem, late_timetable(problem, option["timetable_file"]), random);
+    if (search.run(static_cast<int>(number("lns2_group", 8)), clock,
+                   number("lns2_share", 0.5) * order_from, collisions) &&
+        score(problem, search.plans()) < score(problem, plans)) {
+      plans = search.plans();
+    }
+  }
+  PushStats pushed;
+  if (method == "push" || option["repeat"] == "push") {  // PUSH from the safe plan or the first mixes
+    PushSettings settings;
+    settings.visits = static_cast<int>(number("visits", settings.visits));
+    settings.ban_train = number("ban_train", settings.ban_train) > 0;
+    settings.draw_late = number("draw_late", settings.draw_late) > 0;
+    settings.bounded = number("bounded", settings.bounded) > 0;
+    settings.first_pass = number("first_pass", settings.first_pass) > 0;
+    PushRepair repair(problem, plans, random, settings);
+    repair.run(clock, number(method == "push" ? "push_share" : "mix_share", method == "push" ? 0.5 : 0.4) * order_from, seconds / 100, pushed);
   }
   const long long after_mix = score(problem, plans);
   LnsStats lns;
@@ -200,12 +225,16 @@ int main(int argc, char** argv) {
       "\"attempts\": %d, \"before_lns\": %lld, \"moves\": [%lld, %lld, %lld], "
       "\"moves_accepted\": [%lld, %lld, %lld], \"moves_improved\": [%lld, %lld, %lld], "
       "\"moves_blocked\": %lld, \"kicks\": %lld, \"kicks_improved\": %lld, "
-      "\"mix\": [%lld, %lld, %lld, %lld, %lld, %lld], \"after_mix\": %lld}\n",
+      "\"mix\": [%lld, %lld, %lld, %lld, %lld, %lld], \"after_mix\": %lld, "
+      "\"collisions\": [%d, %d, %lld], \"solved_seconds\": %.3f, "
+      "\"push\": [%lld, %lld, %lld, %lld, %lld]}\n",
       final_score, used, first, first_seconds, floor, priced, priced_seconds, pricing.solved,
       pricing.repaired, pricing.rounds, pricing.perturbations, pricing.clashes_at_start,
       pricing.clashes_at_end, lns.iterations, lns.accepted, padded, attempts,
       before_lns, moves.moves[0], moves.moves[1], moves.moves[2], moves.accepted[0], moves.accepted[1],
       moves.accepted[2], moves.improved[0], moves.improved[1], moves.improved[2], moves.blocked, moves.kicks, moves.kicks_improved,
-      mixed.rounds, mixed.kept, mixed.better, mixed.safe_ways, mixed.first_mixes, after_first, after_mix);
+      mixed.rounds, mixed.kept, mixed.better, mixed.safe_ways, mixed.first_mixes, after_first, after_mix,
+      collisions.pairs_at_start, collisions.pairs_at_end, collisions.rounds, collisions.solved_seconds,
+      pushed.calls, pushed.better, pushed.searches, pushed.pushes, pushed.failed_pushes);
   return 0;
 }

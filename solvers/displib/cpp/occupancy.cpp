@@ -105,6 +105,15 @@ bool Occupancy::is_free(int track, int from, int to) const {
   return true;
 }
 
+int Occupancy::count(int track, int from, int to, bool only_new) const {
+  int clashes = 0;
+  each_use(track, from, to, [&](const Use& use) {
+    if (!only_new || use.from >= from) ++clashes;
+    return true;
+  });
+  return clashes;
+}
+
 double Occupancy::charge(int track, int from, int to) const {
   const auto& list = uses_[static_cast<std::size_t>(track)];
   const auto& price = prices_[static_cast<std::size_t>(track)];

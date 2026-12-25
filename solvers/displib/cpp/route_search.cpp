@@ -20,7 +20,7 @@ void RouteSearch::offer(int from, int op, int start) {
     if (hard_) {
       if (!occupancy_.is_free(here.track, served + 1 + closed, start + closed)) return;
     } else {
-      paid += occupancy_.charge(here.track, served + 1 + closed, start + closed);
+      paid += cost(here.track, served + 1 + closed, start + closed, true);
     }
   }
   const double f = std::max(start + there.to_go, there.exit_floor) + paid;
@@ -38,7 +38,7 @@ bool RouteSearch::dominated(int op, int start, double paid) const {
     const int a = other.start + here.duration + 1 + problem_.closed_after();
     const int b = start + here.duration + problem_.closed_after();
     if (hard_ ? occupancy_.is_free(here.track, a, b)
-              : other.paid + occupancy_.charge(here.track, a, b) <= paid) {
+              : other.paid + cost(here.track, a, b, true) <= paid) {
       return true;
     }
   }
@@ -61,7 +61,7 @@ Plan RouteSearch::find(int train, bool hard, std::uint64_t tie_seed, double limi
   if (entry.track >= 0) {
     const int to = entry.earliest + entry.duration + problem_.closed_after();
     if (hard && !occupancy_.is_free(entry.track, entry.earliest, to)) return {};
-    if (!hard) paid = occupancy_.charge(entry.track, entry.earliest, to);
+    if (!hard) paid = cost(entry.track, entry.earliest, to, false);
   }
   nodes_.push_back({0, entry.earliest, -1, paid});
   int current = 0;
@@ -90,13 +90,13 @@ Plan RouteSearch::find(int train, bool hard, std::uint64_t tie_seed, double limi
         if (hard_) {
           if (!occupancy_.is_free(op.track, entry.start, entry.start + op.duration + problem_.closed_after())) continue;
         } else {
-          const double cost =
-              occupancy_.charge(op.track, entry.start, entry.start + op.duration + problem_.closed_after());
-          if (cost > 0) {
-            if (dominated(entry.op, entry.start, entry.paid + cost)) continue;
+          const double extra =
+              cost(op.track, entry.start, entry.start + op.duration + problem_.closed_after(), false);
+          if (extra > 0) {
+            if (dominated(entry.op, entry.start, entry.paid + extra)) continue;
             entry.charged = true;
-            entry.paid += cost;
-            entry.f += cost;
+            entry.paid += extra;
+            entry.f += extra;
             push(entry);
             continue;
           }

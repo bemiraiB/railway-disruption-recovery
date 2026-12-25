@@ -30,7 +30,7 @@ def worker(core):
         with lock, log.open("a") as f: f.write(json.dumps(row) + "\n")
 
 
-threads = [threading.Thread(target=worker, args=(c,)) for c in range(4)]
+threads = [threading.Thread(target=worker, args=(c,)) for c in map(int, os.environ.get("CORES", "0,1,2,3").split(","))]
 for t in threads: t.start()
 for t in threads: t.join()
 print("done", len(jobs))

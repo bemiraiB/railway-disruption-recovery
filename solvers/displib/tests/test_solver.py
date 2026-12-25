@@ -126,6 +126,35 @@ class SolverTest(unittest.TestCase):
         result = self.solve(case_of(trains), "method=lns", "order=0.9", "kick=0", "check=1")
         self.assertLessEqual(result["score"], 50)
 
+    def late_case(self, rng):
+        """Trains on one line with a running timetable (valid by construction) and late departures."""
+        tracks = [f"t{k}" for k in range(6)]
+        trains, order, clock = [], [], 0
+        for number in range(rng.randint(3, 10)):
+            route = tracks if rng.random() < 0.5 else tracks[::-1]
+            ops, due = line_train(route, clock, 30)
+            late = rng.choice([0, 0, 200, 500])
+            for k in range(1, len(ops)):
+                ops[k]["start_lb"] = clock + late if k == 1 else 0
+                order.append((clock + 30 * (k - 1), number, k))
+            order.append((0, number, 0))
+            trains.append((ops, due))
+            clock += rng.choice([181, 200, 240])
+        events = "".join(f"{train} {op} {time}\n" for time, train, op in sorted(order, key=lambda e: (e[0], e[2])))
+        return case_of(trains), events
+
+    def test_rivals_are_valid_after_late_departures(self):
+        rng = random.Random(11)
+        for number in range(20):
+            case, events = self.late_case(rng)
+            with tempfile.TemporaryDirectory() as name:
+                order = pathlib.Path(name) / "case.order"
+                order.write_text(events)
+                scores = [self.solve(case, f"timetable_file={order}", "order=0", f"seed={number}", "seconds=0.1", *options)["score"]
+                          for options in (("method=lns2",), ("method=push",), ("method=push", "ban_train=1", "bounded=0"),
+                                          ("method=mix",), ("method=mix", "repeat=push"))]
+            self.assertLess(max(scores), 5000)
+
     def test_unsupported_cases_are_refused(self):
         case = case_of([line_train(["a"], 0)])
         case["trains"][0][1]["resources"].append({"resource": "z"})

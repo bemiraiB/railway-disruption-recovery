@@ -18,6 +18,9 @@ class RouteSearch {
 
   // Returns an empty plan when hard mode finds none, or none that costs less than `limit`.
   Plan find(int train, bool hard, std::uint64_t tie_seed, double limit = 1e18);
+  // When above 0, soft mode pays this for every use of a track it runs into, however long the
+  // overlap is, instead of the prices per second (the clash count of MAPF-LNS2).
+  void price_per_clash(double price) { per_clash_ = price; }
   long long expansions() const { return expansions_; }
 
  private:
@@ -43,6 +46,11 @@ class RouteSearch {
       return a.tie > b.tie;
     }
   };
+  // `more`: the train holds the track already and stays on.
+  double cost(int track, int from, int to, bool more) const {
+    return per_clash_ > 0 ? per_clash_ * occupancy_.count(track, from, to, more)
+                          : occupancy_.charge(track, from, to);
+  }
   void push(Entry entry);
   void offer(int from, int op, int start);
   bool dominated(int op, int start, double paid) const;
@@ -51,6 +59,7 @@ class RouteSearch {
   const Occupancy& occupancy_;
   const Train* train_ = nullptr;
   bool hard_ = false;
+  double per_clash_ = 0.0;
   std::uint64_t seed_ = 0;
   std::vector<Node> nodes_;
   std::vector<Entry> queue_;
