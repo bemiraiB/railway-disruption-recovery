@@ -1,7 +1,7 @@
 # MAPF-LNS2 and PUSH on public railway cases, 25 December 2026
 
 **Verdict: pass on all three rules, with a lead of about 1 %.** 45 problems with new delays on 15 public networks,
-1,215 runs, every plan valid by DISPLIB's program, longest 10 s run 9.96 s. The [rule](pass-rule-rivals.md) was fixed before.
+1,215 runs, every plan valid by DISPLIB's program, longest 10 s run 9.96 s. The [rule](pass-rule.md) was fixed before.
 
 | Safe-mix against | 10 s, 15 networks | nor4_large (5) | nor5 (10) | 1 s, 15 networks |
 |---|---|---|---|---|

@@ -1,5 +1,11 @@
 # Faster clash repair, 23 December 2026
 
+!!! warning "Not a recovery result"
+
+    The pass rule held as written, but on 24 December we
+    [found](../index.md#the-flaw-found-on-24-december) that most of this gain comes from improving
+    a poor starting timetable, not from recovering after the breakdown. Don't quote it as recovery.
+
 **Verdict: pass.** With 400 trains every one of 60 runs now finds a better plan in 10 s; the
 first version missed 15 of 60 on the same scenarios. The new method at 10 s leaves 25.6 % less
 delay than MAPF-LNS at 30 s (95 % interval 21.8 to 29.7 % less), better in 20 of 20 scenarios.

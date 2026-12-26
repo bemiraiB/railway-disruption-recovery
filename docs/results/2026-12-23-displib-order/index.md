@@ -15,7 +15,7 @@ late train up and then does one of these:
 Simulated annealing decides what is kept. The search starts from up to 4 priced plans and continues with the best.
 Related train methods: Corman et al. 2010 (tabu search with rerouting). None of these parts is new by itself.
 
-## Result: all 5 pre-set rules hold (pass-rule-order.md)
+## Result: all 5 pre-set rules hold ([pass rule](pass-rule.md))
 
 798 runs, one core each, all accepted by DISPLIB's checker. Longest 10 s run: 9.99 s. 38 main cases not used before.
 
@@ -34,7 +34,7 @@ Related train methods: Corman et al. 2010 (tabu search with rerouting). None of 
 | nor5 (seen before; four of the ten used for the settings) | 3.9 % | 2.5 % | 7.1 % |
 | nor5 without the parked train (against the DISPLIB-list plans) | 11.3 % | 6.8 % | 21.2 % |
 
-With 60 s, the best of 3 runs is below every published score we found on 15 of the 28 wab cases (the best plan of any run is in `new-best/`; three of them come from 10 s runs, one of these from the search without prices);
+With 60 s, the best of 3 runs is below every published score we found on 15 of the 28 wab cases (the best plan of any run is in `plans/`; three of them come from 10 s runs, one of these from the search without prices);
 the average of the 3 runs is below on 12.
 
 ## Limits

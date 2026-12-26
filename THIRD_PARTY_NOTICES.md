@@ -11,6 +11,17 @@ The MIT License in [`LICENSE`](LICENSE) covers only the code written by this pro
 | pybind11 | https://github.com/pybind/pybind11 | `pybind11>=3.0` | BSD-3-Clause | Build dependency for `cpp/` |
 | mapf-lns-unified | https://github.com/ChristinaTan0704/mapf-lns-unified | `d8fab81` | No license file found | Submodule reference at `third_party/mapf_lns_unified`, not checked out by default; no code is used |
 
+### Data that was used but is not included
+
+The experiments also used DISPLIB cases, station data from datameet/railways, track data from OpenStreetMap contributors (ODbL, through Overture
+Maps), delay data from railpulse and a set of arrival records of September 2024. None of this data is in the repository.
+[`docs/explanation/data-and-licences.md`](docs/explanation/data-and-licences.md) lists each source and its terms.
+
+### The solver in `solvers/displib/`
+
+It was written for this project and is covered by the MIT License. It reimplements published methods (MAPF-LNS, MAPF-LNS2, PUSH, MAPF-ARP,
+job-insertion order search) and contains no code of other teams. DISPLIB's own plan checker is not included.
+
 ### The replanner in `cpp/`
 
 The C++ replanner in `cpp/` was written for this project and is covered by the MIT License, except the Push and Swap first-plan solver in `cpp/src/pps/` (see below). It implements methods described in published papers (prioritized planning, MAPF-LNS, and the minimum communication policy for delay propagation, as combined by the 2020 Flatland Challenge winners), but it contains no code under the USC Research License (MAPF-LNS, MAPF-LNS2 or the Flatland 2020 solution), so those terms do not apply to it.

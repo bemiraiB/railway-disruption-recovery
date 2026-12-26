@@ -1,7 +1,7 @@
 # Safe-mix on Indian lines, 25 December 2026
 
 **Verdict: fail.** On 9 lines and 54 problems safe-mix ties with MAPF-LNS and MAPF-LNS2 and is slightly worse than PUSH.
-864 runs, every plan valid by our own independent checker (`code/check.py`; DISPLIB's own program could not be downloaded), longest 9.98 s.
+864 runs, every plan valid by our own independent checker (`research/2026-12-25-indian-lines/check.py`; DISPLIB's own program could not be downloaded), longest 9.98 s.
 
 | Safe-mix against (minus = safe-mix better) | 10 s | 1 s | 10 s, above the unavoidable lateness |
 |---|---|---|---|
@@ -27,6 +27,6 @@ One-line networks of 80 to 200 km with 16 to 190 trains; no junctions. The limit
 PUSH is our adaptation. Two solver seeds, 9 lines.
 
 ## Better data found after this test
-Another search (`../indian-data/sources.md`, not checked by us here) reports real station plans, signal spacing and block running times for
+Another search ([data sources](../../explanation/indian-railway-data.md)) reports real station plans, signal spacing and block running times for
 Titlagarh - Jharsuguda, 1.28 million arrival records for September 2024, and an audit with traffic allowances of 7 % to 38 %. Our 7 % is thus at
 the low end. A second test should use these; this result stands only for the assumptions above.

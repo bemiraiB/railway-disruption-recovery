@@ -2,7 +2,7 @@
 
 **Verdict: pass, with a small gain.** On 30 problems with new delays on 15 public networks, safe-mix leaves 2.7 % less
 lateness than MAPF-LNS in the same 10 s (95 % interval 1.4 to 4.0 % less), better on 13 of 15 networks. The
-[rule](pass-rule-recovery.md) was fixed before the runs. All 540 plans are valid by DISPLIB's program; the longest run took 9.99 s.
+[rule](pass-rule.md) was fixed before the runs. All 540 plans are valid by DISPLIB's program; the longest run took 9.99 s.
 
 | Safe-mix against MAPF-LNS | All 15 networks | nor4_large (5) | nor5 (10) |
 |---|---|---|---|

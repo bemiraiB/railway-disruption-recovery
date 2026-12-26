@@ -1,5 +1,11 @@
 # MAPF-ARP on trains, 23 December 2026
 
+!!! warning "Not a recovery result"
+
+    The pass rule held as written, but on 24 December we
+    [found](../index.md#the-flaw-found-on-24-december) that most of this gain comes from improving
+    a poor starting timetable, not from recovering after the breakdown. Don't quote it as recovery.
+
 **Verdict: pass.** With 400 trains the new method leaves less delay after **10 seconds** than
 MAPF-LNS after **30 seconds**: 19.5 % less (95 % interval 13.0 to 25.5 % less), better in 16 of
 20 scenarios. The [rule](pass-rule.md) was written before the runs.
