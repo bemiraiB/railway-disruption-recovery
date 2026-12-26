@@ -1,0 +1,52 @@
+runs 495, valid 495, longest 10 s run 9.96
+
+mean gap to best published, %
+                            nor4_large  nor5_small  nor5_large        nor5         all
+lns16_10                          8.44        8.30       18.61       13.45       11.78
+lns16_30                          7.48        6.61       13.13        9.87        9.08
+lns4_10                          26.15       48.11       21.02       34.56       31.76
+lns4_30                          24.93       44.74       17.54       31.14       29.07
+lns8_10                          11.73        7.40       14.21       10.80       11.11
+lns8_30                          10.12        6.68       11.06        8.87        9.29
+ours_10                           2.05        6.19        8.05        7.12        5.43
+ours_30                           1.46        5.12        6.63        5.88        4.40
+ours_60                           1.14        5.15        6.23        5.69        4.17
+ours_one_attempt_10               5.65        7.04        8.73        7.89        7.14
+scratch_one_attempt_10            5.29        7.04        8.56        7.80        6.96
+
+rival lns8_30 lns8_10
+ours_10 vs lns8_30 all change -3.5% (-5.3 to -1.9), better 13 of 15
+ours_10 vs lns8_30 nor4_large change -7.3% (-9.6 to -4.9), better 5 of 5
+ours_10 vs lns8_30 nor5 change -1.6% (-2.5 to -0.7), better 8 of 10
+ours_10 vs lns8_10 all change -5.1% (-7.1 to -3.2), better 14 of 15
+ours_10 vs lns8_10 nor4_large change -8.6% (-11.4 to -5.9), better 5 of 5
+ours_10 vs lns8_10 nor5 change -3.3% (-4.9 to -1.7), better 9 of 10
+ours_30 vs lns8_30 all change -4.5% (-6.2 to -2.9), better 14 of 15
+ours_30 vs lns8_30 nor4_large change -7.8% (-10.2 to -5.4), better 5 of 5
+ours_30 vs lns8_30 nor5 change -2.7% (-3.8 to -1.6), better 9 of 10
+ours_10 vs ours_one_attempt_10 all change -1.6% (-2.6 to -0.8), better 14 of 15
+ours_10 vs ours_one_attempt_10 nor4_large change -3.4% (-5.2 to -1.7), better 5 of 5
+ours_10 vs ours_one_attempt_10 nor5 change -0.7% (-1.1 to -0.3), better 9 of 10
+ours_one_attempt_10 vs lns8_30 all change -1.9% (-3.3 to -0.7), better 11 of 15
+ours_one_attempt_10 vs lns8_30 nor4_large change -4.0% (-6.5 to -1.4), better 4 of 5
+ours_one_attempt_10 vs lns8_30 nor5 change -0.9% (-1.8 to 0.1), better 7 of 10
+ours_10 vs scratch_one_attempt_10 all change -1.4% (-2.5 to -0.5), better 12 of 15
+ours_10 vs scratch_one_attempt_10 nor4_large change -3.1% (-4.8 to -1.3), better 5 of 5
+ours_10 vs scratch_one_attempt_10 nor5 change -0.6% (-1.5 to 0.3), better 7 of 10
+
+case, trains-best, ours_10 mean, min, max, gap%, ours_60 mean, rival30 mean, published seconds
+nor4_large_1 9551 9620 9551 9758 0.72 9622 9551 10252 43.64
+nor4_large_2 8439 8659 8627 8675 2.61 8510 8457 9705 61.37
+nor4_large_3 11985 12440 12215 12583 3.79 12126 12000 12793 33.53
+nor4_large_4 13260 13676 13598 13754 3.14 13650 13528 15146 71.51
+nor4_large_5 8043 8043 8043 8043 0.00 8043 8043 8631 20.83
+nor5_large_1 72713 78523 77608 79082 7.99 76947 76781 80179 433.5
+nor5_large_2 76410 82950 81237 85358 8.56 81817 80862 85819 510.9
+nor5_large_3 69910 75085 74267 76149 7.40 73903 73664 77885 414.8
+nor5_large_4 69519 75791 75240 76661 9.02 73909 73626 78529 552.3
+nor5_large_5 67277 72189 71380 72711 7.30 71459 71174 72881 431.9
+nor5_small_1 57443 62059 61561 62855 8.04 60556 58407 61981 422.7
+nor5_small_2 66751 70747 70443 71258 5.99 70083 69340 70343 404.5
+nor5_small_3 57446 60754 60225 61240 5.76 60555 60049 61086 333.5
+nor5_small_4 57361 60637 60189 61182 5.71 60194 59502 61975 339.7
+nor5_small_5 62744 66172 65469 66720 5.46 65885 65284 66344 359.9

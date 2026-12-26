@@ -1,0 +1,31 @@
+{
+  "schema_version": 1,
+  "neighbourhood": "delay_based",
+  "entries": [
+    {
+      "budget_seconds": 1.0,
+      "action": "g16-random",
+      "mean_delay": 277.73333333333335
+    },
+    {
+      "budget_seconds": 5.0,
+      "action": "g16-random",
+      "mean_delay": 246.26666666666668
+    },
+    {
+      "budget_seconds": 10.0,
+      "action": "g16-random",
+      "mean_delay": 242.66666666666666
+    },
+    {
+      "budget_seconds": 30.0,
+      "action": "g16-random",
+      "mean_delay": 235.36666666666667
+    },
+    {
+      "budget_seconds": 60.0,
+      "action": "g16-random",
+      "mean_delay": 232.85
+    }
+  ]
+}

@@ -1,0 +1,36 @@
+{
+  "feature_schema_version": 1,
+  "feature_names": [
+    "budget_fraction_left",
+    "log10_budget",
+    "delay_ratio",
+    "log1p_delay",
+    "delayed_share",
+    "max_delay_share",
+    "last_drop",
+    "last_accept_rate",
+    "last_fail_rate",
+    "log10_last_iterations",
+    "log2_last_group_size",
+    "epochs_since_improvement"
+  ],
+  "action_names": [
+    "g2-random",
+    "g4-random",
+    "g8-random",
+    "g16-random",
+    "g32-random"
+  ],
+  "trained_budgets": [
+    1.0,
+    5.0,
+    10.0
+  ],
+  "model_kind": "linear",
+  "labels_sha256": "d998a79c6ce5cc6d8b2a3cc0242ef0657c11f564c7aa2403f953cdb3036b23d9",
+  "git_commit": "unknown",
+  "cv_offline_regret": 0.018430272911728603,
+  "created": "2026-12-20T08:40:47+00:00",
+  "schema_version": 1,
+  "extra": {}
+}
