@@ -5,7 +5,8 @@
 
 #include "problem.hpp"
 
-long long exit_sum(const std::vector<Plan>& plans);
+// Both count a train by its weight.
+long long exit_sum(const Problem& problem, const std::vector<Plan>& plans);
 long long score(const Problem& problem, const std::vector<Plan>& plans);
 
 struct Event {

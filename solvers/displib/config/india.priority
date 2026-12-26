@@ -1,0 +1,8 @@
+# Train priority for Indian lines: what one late second of a train costs, by class.
+# Class order (official): South Central Railway Operating Manual 2023, page 61; the same in the manuals of
+# Northeast Frontier Railway (2020, para 7.07), Western Railway (2008, para 1814) and Eastern Railway.
+# The numbers are our choice, made on practice problems; no official numbers were found.
+class 1 16   # Rajdhani, Shatabdi, Duronto
+class 2 8    # superfast, mail, express
+class 3 4    # passenger, MEMU, DEMU
+class 4 1    # goods
