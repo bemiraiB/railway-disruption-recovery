@@ -2,7 +2,13 @@
 
 Runs adaptive resource pricing (MAPF-ARP, [arXiv 2612.01756](https://arxiv.org/abs/2612.01756)) with our additions for trains,
 and MAPF-LNS, on the public [DISPLIB](https://displib.github.io/) train dispatching cases.
-Rules of the test: [pass-rule.md](pass-rule.md). Written from scratch; no code of other teams is used.
+Written from scratch; no code of other teams is used. The design is in
+[docs/design/displib-solver.md](../../docs/design/displib-solver.md).
+
+The sources are kept exactly as they were frozen for the last test, so they are exempt from the
+repository's length, header and format rules
+([ADR-0013](../../docs/adr/0013-keep-evidence-as-it-ran.md)). Tests and their pass rules:
+[register of experiments](../../docs/results/index.md).
 
 | File | Job |
 | --- | --- |
@@ -14,14 +20,21 @@ Rules of the test: [pass-rule.md](pass-rule.md). Written from scratch; no code o
 | `cpp/lns.*` | MAPF-LNS |
 | `cpp/schedule.*` | Score, tightening to the exact hand-over rule, output |
 | `scripts/run_test.py`, `scripts/analyse.py` | The frozen test and its evaluation |
-| `tests/test_solver.py` | Automatic tests, each plan checked by DISPLIB's program |
+| `cpp/mix.*`, `cpp/collisions.*`, `cpp/push.*` | Safe-mix, and the rivals MAPF-LNS2 and PUSH |
+| `cpp/order_search.*`, `cpp/handover.hpp` | Train-order search, and when it takes over |
+| `tests/test_solver.py` | 12 automatic tests on tiny cases; every plan is checked |
+| `tests/plan_checker.py` | Our own plan check, used when DISPLIB's program is not at hand |
 
 ```bash
 g++ -std=c++20 -O3 -march=native -o solve cpp/*.cpp
 python -I scripts/convert.py data CASES/nor*.json
 ./solve data/nor5_large_4.txt plan.json method=arp seconds=10 seed=0
-DISPLIB_CHECKER=displib_verify.py python -I tests/test_solver.py
+DISPLIB_CHECKER=tests/plan_checker.py python -I tests/test_solver.py
 ```
+
+`DISPLIB_CHECKER` can also point to DISPLIB's own `displib_verify.py`, downloaded from
+[displib.github.io](https://displib.github.io/). The solver also builds with Visual Studio
+(`cl /std:c++20 /O2 /EHsc /DNOMINMAX /D_USE_MATH_DEFINES /Fesolve.exe cpp\*.cpp`).
 
 ## Design decisions
 
