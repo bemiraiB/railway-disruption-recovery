@@ -11,8 +11,9 @@ Outputs:
     A :class:`RecoveryCheck`.
 
 Example:
-    >>> [method.name for method in load_recovery_check("configs/recovery/check.yaml").methods]
-    ['safe_mix', 'lns', 'lns_30s', 'lns2', 'partial', 'arp', 'priced_mix']
+    >>> check = load_recovery_check("configs/recovery/check.yaml")
+    >>> check.methods[0].name
+    'safe_mix'
 """
 
 from __future__ import annotations

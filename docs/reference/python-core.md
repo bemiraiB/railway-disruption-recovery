@@ -23,3 +23,4 @@ docstrings.
 ::: rail_recovery.core.progress
 ::: rail_recovery.core.lateness
 ::: rail_recovery.core.plan_check
+::: rail_recovery.core.ordering
