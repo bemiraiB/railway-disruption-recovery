@@ -1,0 +1,14 @@
+# SPRINT-Rail that hands over to the train-order search when route repair stalls.
+solver_seeds: [0, 1, 2]
+breakdowns:
+  big: {trains: 5, steps: 100}
+methods:
+  sprint: &sprint
+    {method: safe_mix, budget: 10, fast_lns: true, handover: {},
+     mixes: 20, max_pushes: 3, patience: 50, method_share: 0.4, improve_share: 0.2}
+  # Without the order search.
+  old_sprint: {<<: *sprint, handover: null}
+  lns2_h: {method: collision_search, budget: 10, fast_lns: true, method_share: 0.5, handover: {}}
+  push_h:
+    {method: push, budget: 10, fast_lns: true, method_share: 0.5,
+     push_ban: train, push_draw_late: false, handover: {}}

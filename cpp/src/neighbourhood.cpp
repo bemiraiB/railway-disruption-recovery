@@ -38,6 +38,8 @@ std::vector<int> LnsSession::select_neighbourhood(int size, NeighbourhoodStrateg
       if (last_rule_ == kRuleAgentBased) return agent_based_neighbourhood(size);
       if (last_rule_ == kRuleMapBased) return map_based_neighbourhood(size);
       return random_neighbourhood(size);
+    case NeighbourhoodStrategy::kDelayWalk:
+      return delay_walk_neighbourhood(size);
     case NeighbourhoodStrategy::kRandom:
       if (mode == SearchMode::kOriginal) return random_neighbourhood(size);
       break;

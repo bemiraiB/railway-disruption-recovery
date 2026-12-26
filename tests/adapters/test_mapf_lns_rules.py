@@ -161,3 +161,50 @@ def test_search_settings_default_to_mapf_lns():
     assert settings.neighbourhood is Neighbourhood.ADAPTIVE
     with pytest.raises(ValueError):
         SearchSettings(group_size=8, time_budget_seconds=1.0, replan_seconds=0.0)
+
+
+def test_push_and_swap_builds_a_valid_first_plan(instance):
+    session = _session(*instance)
+    session.initialize(_lns_core.InitialSolution.PUSH_AND_SWAP, 2_000_000)
+    _assert_valid_mapf_plan(session)
+
+
+def test_push_and_swap_solves_a_corridor_swap(tmp_path):
+    # Two agents must pass each other in a corridor with one side cell.
+    map_path = tmp_path / "corridor.map"
+    map_path.write_text("type octile\nheight 2\nwidth 5\nmap\n.....\n@@.@@\n", encoding="utf-8")
+    grid = load_map(map_path)
+    graph = _lns_core.RailGraph(grid.height, grid.width, grid_transitions(grid))
+    agents = []
+    for index, (start, goal) in enumerate([(0, 4), (4, 0)]):
+        spec = _lns_core.AgentSpec()
+        spec.id = index
+        spec.status = _lns_core.AgentStatus.ON_MAP
+        spec.current_state = start * 4
+        spec.target_cell = goal
+        agents.append(spec)
+    session = _lns_core.LnsSession(graph, agents, 0, 100, 0, stay_at_target=True)
+    session.initialize(_lns_core.InitialSolution.PUSH_AND_SWAP, 2_000_000)
+    _assert_valid_mapf_plan(session)
+    assert [p.states[-1] // 4 for p in session.paths] == [4, 0]
+
+
+def test_a_plan_made_elsewhere_is_checked_and_kept(instance):
+    planned = _session(*instance)
+    planned.initialize(_lns_core.InitialSolution.PRIORITIZED_PLANNING, 2_000_000)
+    cells = [[state // 4 for state in path.states] for path in planned.paths]
+    session = _session(*instance)
+    session.initialize_with_plan(cells, 2_000_000)
+    assert session.sum_of_costs == planned.sum_of_costs
+    _assert_valid_mapf_plan(session)
+    broken = [list(c) for c in cells]
+    broken[0] = broken[0][:-1] + [broken[0][0]]  # does not end at its target
+    with pytest.raises(ValueError):
+        _session(*instance).initialize_with_plan(broken, 2_000_000)
+
+
+def test_solve_movingai_can_start_from_push_and_swap(instance):
+    from rail_recovery.core.domain import InitialSolution
+
+    run = solve_movingai(*instance, len(TASKS), 4, 0.5, 0, initial=InitialSolution.PUSH_AND_SWAP)
+    assert run.final_cost <= run.initial_cost

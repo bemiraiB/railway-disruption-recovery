@@ -42,3 +42,25 @@ with `seed + 100000`, up to `max_seed_attempts` times.
 | `bandit_epochs` | evaluation | decision points for the bandit (default 16) |
 
 Annotated examples are in the [contracts page](../design/budget-controller-contracts.md).
+
+## Pricing check (`configs/pricing/`)
+
+| Key | Meaning |
+|---|---|
+| `solver_seeds` | seeds per problem and method |
+| `checkpoints` | times (s) at which the delay is recorded; a method skips those past its budget |
+| `methods.<name>.engine` | `lns` (MAPF-LNS) or `arp` (adaptive resource pricing, then LNS) |
+| `methods.<name>.budget`, `group_size` | seconds in total; LNS group size (default 8) |
+| `methods.<name>.preset` | `paper` (the published method) or `trains` (with our additions) |
+| other keys of an `arp` method | any field of `PricingSettings`, replacing the preset's value |
+
+## Recovery check (`configs/recovery/`)
+
+| Key | Meaning |
+|---|---|
+| `solver_seeds` | seeds per breakdown and method |
+| `breakdowns.<name>` | `trains` that stop, for how many `steps`, `wait_steps` after the saved time (default 100) |
+| `methods.<name>.method` | `safe_mix`, `priced_safe_mix`, `safe_plan` (MAPF-LNS alone), `collision_search` (MAPF-LNS2), `partial_replan` or `arp` |
+| `methods.<name>.budget` | seconds in total, LNS included |
+| `methods.<name>.handover` | fields of `HandoverSettings`, `{}` for the standard ones; left out: LNS runs until the end |
+| other keys | any field of `RecoverySettings` (for `arp`: `PricedRepairSettings`) |

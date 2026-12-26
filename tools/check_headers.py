@@ -8,7 +8,7 @@ Purpose:
 Inputs:
     Optional file paths on the command line (as pre-commit passes them). With
     no paths, every tracked ``.py``, ``.pyi``, ``.cpp`` and ``.hpp`` file is
-    checked, except vendored code under ``third_party/``.
+    checked, except vendored code and code kept exactly as it ran.
 
 Outputs:
     One line per file and missing section on stderr and exit code 1, or exit
@@ -31,7 +31,8 @@ from pathlib import Path
 REQUIRED_SECTIONS = ("Purpose:", "Inputs:", "Outputs:", "Example:")
 PYTHON_SUFFIXES = frozenset({".py", ".pyi"})
 CPP_SUFFIXES = frozenset({".cpp", ".hpp", ".h"})
-EXEMPT_PREFIXES = ("third_party/",)
+#: Vendored code, and code kept exactly as it ran (ADR-0013).
+EXEMPT_PREFIXES = ("third_party/", "research/", "solvers/displib/")
 #: Package markers that only re-export names carry a short docstring instead.
 EXEMPT_NAMES = frozenset({"__init__.py", "conftest.py"})
 

@@ -65,6 +65,7 @@ struct AgentSpec {
 enum class InitialSolution : int {
   kPrioritizedPlanning = 0,  // plan trains one by one from scratch
   kDelayPropagation = 1,     // keep the previous routes and their order through each cell
+  kPushAndSwap = 2,          // Parallel Push and Swap; classic MAPF grids only (MAPF-LNS "PPS")
 };
 
 enum class NeighbourhoodStrategy : int {
@@ -73,6 +74,9 @@ enum class NeighbourhoodStrategy : int {
   kAgentBased = 2,  // MAPF-LNS agent-based rule: most delayed train plus restricted random walks
   kMapBased = 3,    // MAPF-LNS map-based rule: trains that visit nearby intersections
   kAdaptive = 4,    // MAPF-LNS adaptive LNS: roulette over agent-based, map-based and random
+  // RandomWalkProb (Tan et al., SoCS 2025): the agent-based rule without its tabu list; the
+  // first train is drawn with probability proportional to its delay.
+  kDelayWalk = 5,
 };
 
 // Which search rules the LNS loop follows.
@@ -93,6 +97,13 @@ enum class ReplanOrder : int {
   kShortestRouteFirst = 2,
   kAgentId = 3,
   kLongestRouteFirst = 4,  // longest free-flow travel time first (mirror of kShortestRouteFirst)
+};
+
+// How LNS searches the route of one train. Both find the earliest arrival that clashes with
+// nobody; the interval search is faster and needs trains that leave the map at their target.
+enum class LnsSearch : int {
+  kTimeStep = 0,  // A* over time steps, ties broken at random as in MAPF-LNS
+  kInterval = 1,  // one node per free waiting interval (safe-interval path planning)
 };
 
 struct LnsSettings {
@@ -124,6 +135,7 @@ struct SegmentRequest {
   NeighbourhoodStrategy neighbourhood = NeighbourhoodStrategy::kAdaptive;
   ReplanOrder order = ReplanOrder::kRandom;
   SearchMode mode = SearchMode::kOriginal;
+  LnsSearch search = LnsSearch::kTimeStep;
   double replan_seconds = std::numeric_limits<double>::infinity();  // per iteration
   double max_seconds = std::numeric_limits<double>::infinity();  // <= 0: run no iteration
   int max_iterations = -1;                                       // < 0: no iteration limit

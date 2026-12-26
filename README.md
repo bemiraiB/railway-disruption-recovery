@@ -1,6 +1,6 @@
 # Railway Disruption Recovery
 
-**Budget-conditioned search control for multi-agent railway replanning**
+**Repairing railway timetables after a breakdown, within seconds**
 
 📖 **Documentation: [bemiraib.github.io/railway-disruption-recovery](https://bemiraib.github.io/railway-disruption-recovery/)**
 
@@ -17,101 +17,78 @@
 
 When a train breaks down or a section of track is blocked, a railway operator has a fixed window of time to produce a new, conflict-free schedule for every affected train. The quality of that schedule depends heavily on how the available computation time is spent.
 
-This project studies **budget-conditioned search control** for railway disruption recovery. We use **Large Neighbourhood Search for Multi-Agent Path Finding (MAPF-LNS)** as the underlying replanner, and train a **learned controller** that decides, at each iteration, how to spend the remaining computation budget:
+The project began with **budget-conditioned search control**: a learned controller that picks, while **MAPF-LNS** (large
+neighbourhood search for multi-agent path finding) runs, how many trains to replan together and in which order. That controller did
+not beat a fixed setting, and three further checks found no gain to be had from the choice. The work then turned to the repair method itself. The
+result is **SPRINT-Rail**.
 
-- **Repair-group size:** how many trains to release and replan together in the next LNS iteration.
-- **Replanning order:** in which order the selected trains are replanned.
+## The method
 
-The controller conditions these decisions on the **remaining computation budget**, so it can favour fast, small repairs when time is short and broader, more expensive repairs when time allows.
+1. **Safe plan.** Every train keeps its route and its place in the queue, so there is a valid plan at once.
+2. **Safe-mix.** Late and clashing trains get new routes; a train that finds none falls back to its safe path.
+3. **MAPF-LNS** improves the plan in short windows until it stalls.
+4. **Train-order search** changes who goes first, until the time is up.
 
-All experiments run on the **[Flatland 3](https://flatland.aicrowd.com/)** railway simulation environment.
+Its parts are published ideas; the project combines them for trains with a timetable and tests the result with rules fixed in
+advance. See the [design](docs/design/sprint-rail.md) and the closest published work listed there.
 
-## Problem statement
+## Results so far
 
-Standard MAPF-LNS implementations use fixed or hand-tuned settings for neighbourhood size and agent ordering, regardless of how much time is left. In disruption recovery the time budget is short, variable and set by operational constraints, so a fixed policy is rarely the best use of it.
+All 21 experiments, failed ones included, are in the **[register of experiments](docs/results/index.md)**.
 
-The research question is:
-
-> Can a controller that observes the remaining computation budget and the current solution state choose repair-group size and replanning order better than fixed or adaptive baselines, across a range of time budgets and disruption scenarios?
-
-## Approach
-
-| Component | Role |
+| Question | Answer |
 |---|---|
-| **Environment** | Flatland 3 railway networks with injected malfunctions (train breakdowns and delays). |
-| **Base planner** | MAPF-LNS: start from an initial plan, then repeatedly destroy a subset of trains' paths and repair them with a single-agent planner. |
-| **Controller** | A learned policy that, before each LNS iteration, selects the repair-group size and the replanning order, given the remaining budget and features of the current solution. |
-| **Evaluation** | Solution quality (for example total delay and number of trains reaching their destination) as a function of the time budget, compared against fixed and adaptive baselines. |
+| Does the learned controller beat a fixed setting? | **No**: 1.25 % worse at short budgets |
+| Does choosing group size or order pay off at all? | **No**, in three checks with 40 to 400 trains |
+| Does our engine match the original MAPF-LNS? | Yes: level after equal iterations, and level or better on all 28 rows of the paper's Table 4 |
+| Does SPRINT-Rail beat rivals without an order search on 9 Indian lines? | Yes, by 3.2 to 4.8 % (average per line; 1.6 to 2.8 % by total minutes) |
+| And rivals with the same order search? | **No**: they tie or do about 1 % better there |
+| Does the order search help in the simulator? | **No**: 1.5 to 4.4 % worse than without it |
+
+Goods trains, signals and breakdowns on the Indian lines are assumed. Nothing here has been compared with real controllers.
 
 ## Architecture
 
-The project is **Python on top and C++ underneath**. Flatland, the controller, experiments and analysis are written in Python. The MAPF-LNS replanner stays in C++ for speed, and a thin pybind11 layer connects the two. This is the same pattern used by the winning solution to the NeurIPS 2020 Flatland Challenge.
+Python on top, C++ underneath. Two solvers run the same methods: one on Flatland 3 networks, one on real railway cases in the DISPLIB format.
 
 ```
- Flatland 3 (Python)  ──►  rail_recovery.env  ──►  rail_recovery.controller
-                                                      │  group size, order
-                                                      ▼
-                           rail_recovery.solver  ──►  _lns_core (C++, pybind11)  ──►  MAPF-LNS
+ scripts/, rail-recovery CLI ─► experiments ─► core      settings, controllers, plan check (pure Python)
+                                     └──────► adapters ─► _lns_core (C++17) and Flatland 3
+ solvers/displib/scripts ─────► solve (C++20) on DISPLIB cases and Indian lines
 ```
+
+The [architecture page](docs/explanation/architecture.md) has the C4 diagrams, quality goals, test architecture and risks;
+the [decision records](docs/adr/README.md) give the reasons.
 
 ## Project status
 
-The **baseline test bench** is in place:
-
-- **Scenarios.** Flatland 3 rail networks with random train breakdowns, generated from YAML configs with fixed seeds. Each scenario is the state of the network right after a train breaks down, together with the plan the trains were following.
-- **Replanner.** An anytime MAPF-LNS replanner written in C++ and called from Python through pybind11. It first repairs the plan by delay propagation (always feasible), then improves it with large neighbourhood search using a fixed repair-group size, neighbourhood rule and replanning order, within a time budget.
-- **Anytime curves.** Every run logs total delay against computation time.
-- **Sweep.** One command sweeps repair-group sizes and time budgets over many scenarios and writes a results table (CSV) and a figure.
-
-Every repaired plan can be checked by running it in Flatland, and the tests do so: the trains follow it exactly. The budget-conditioned controller and its training pipeline are on the `controller_0.1` branch (release `controller-v0.1.0`). See [`docs/explanation/test-bench.md`](docs/explanation/test-bench.md) for how the bench works.
-
-**Documentation site:** https://bemiraib.github.io/railway-disruption-recovery/
-
-## Roadmap
-
 | Phase | Scope | Status |
 |---|---|---|
-| 0 | Repository structure, tooling, CI and pinned third-party code | Done |
-| 1 | Flatland 3 environment wrapper and disruption scenario generator | Done |
-| 2 | MAPF-LNS bridge with configurable group size and ordering | Done |
-| 3 | Baselines: fixed neighbourhood sizes and adaptive (bandit-style) selection | Fixed sizes done; adaptive planned |
-| 4 | Budget-conditioned learned controller and training pipeline | Planned |
-| 5 | Evaluation harness, experiment configs and benchmark results | Harness and baseline sweep done; results planned |
-| 6 | Documentation and final report | Planned |
+| 0-2 | Tooling, Flatland scenarios, MAPF-LNS engine | Done |
+| 3 | Baselines: fixed settings, schedule, bandits | Done |
+| 4 | Learned controller | Done, stopped after its checks failed |
+| 5 | SPRINT-Rail, rivals and tests on three kinds of networks | Done, method frozen on 25 December 2026 |
+| 6 | Better data for Indian lines, final report | Next |
 
 ## Repository layout
 
 ```
 railway-disruption-recovery/
-├── .github/                 # CI workflow, issue and pull request templates
-├── configs/
-│   ├── scenarios/           # How disruption scenarios are generated
-│   └── sweeps/              # Which group sizes, budgets and scenarios to run
-├── cpp/                     # C++ replanner and pybind11 bindings (CMake)
-│   ├── include/rail_recovery/
-│   └── src/
-├── data/                    # Local data, ignored by git
-├── docs/                    # Design notes and results
-├── experiments/             # Experiment records and summaries
-├── notebooks/               # Exploration notebooks
-├── requirements/            # Lock file inputs and how to regenerate it
-├── scripts/                 # Command-line entry points (run_baseline_sweep.py)
-├── src/
-│   └── rail_recovery/       # Python package
-│       ├── env/             # Flatland 3 wrappers, plan execution and disruption scenarios
-│       ├── solver/          # Bridge to the C++ MAPF-LNS core
-│       ├── controller/      # Budget-conditioned learned controller
-│       ├── baselines/       # Fixed and adaptive baseline policies
-│       └── evaluation/      # Metrics and experiment runners
-├── tests/                   # Test suite
+├── configs/                 # Settings of every scenario and experiment (YAML)
+├── cpp/                     # C++ solver for the simulator, with pybind11 bindings
+├── docs/                    # Documentation site
+│   ├── adr/                 #   decision records
+│   ├── design/              #   one design document per module
+│   ├── explanation/         #   architecture, data and licences
+│   └── results/             #   one folder per experiment: rule, hashes, runs, verdict
+├── infra/                   # Terraform for the training VM
+├── research/                # One-off scripts, kept as they ran
+├── scripts/                 # Command-line entry points
+├── solvers/displib/         # C++ solver for public railway cases
+├── src/rail_recovery/       # Python package: core, adapters, experiments
+├── tests/                   # Automated tests
 ├── third_party/             # Pinned git submodules (MAPF-LNS, MAPF-LNS2, ...)
-├── CHANGELOG.md
-├── CITATION.cff
-├── CONTRIBUTING.md
-├── LICENSE
-├── pyproject.toml
-├── requirements.txt         # Pinned environment, installed with one command
-└── THIRD_PARTY_NOTICES.md
+└── tools/                   # Repository checks
 ```
 
 ## Getting started

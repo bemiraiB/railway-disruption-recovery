@@ -2,7 +2,7 @@
 
 Purpose:
     Load and validate a sweep config from ``configs/sweeps/``: which scenarios,
-    which group sizes and replanning orders, which time budgets.
+    which group sizes and replanning orders, which time budgets and solver seeds.
 
 Inputs:
     A YAML file. Its ``scenario_config`` path is relative to the file. The
@@ -45,6 +45,7 @@ class SweepConfig:
     mode: SearchMode = SearchMode.ORIGINAL
     replan_orders: tuple[ReplanOrder, ...] = (ReplanOrder.RANDOM,)
     solver_seed: int = 0
+    solver_seeds: tuple[int, ...] = ()  # several solver seeds per setting; empty = solver_seed
     max_seed_attempts: int = 5
     workers: int = 1
     scenario: ScenarioConfig = field(default_factory=ScenarioConfig, compare=False)
@@ -60,6 +61,11 @@ class SweepConfig:
             raise ValueError("time_budgets_seconds must be positive")
         if self.workers < 1:
             raise ValueError("workers must be at least 1")
+
+    @property
+    def seeds(self) -> tuple[int, ...]:
+        """Solver seeds to run each setting with."""
+        return self.solver_seeds or (self.solver_seed,)
 
     @property
     def max_budget(self) -> float:
@@ -78,6 +84,7 @@ class SweepConfig:
             "neighbourhood": self.neighbourhood.value,
             "engine": self.mode.value,
             "solver_seed": self.solver_seed,
+            "solver_seeds": list(self.seeds),
             "max_seed_attempts": self.max_seed_attempts,
             "workers": self.workers,
             "scenario": self.scenario.to_dict(),
@@ -104,6 +111,7 @@ def load_sweep_config(path: str | Path) -> SweepConfig:
         replan_orders=tuple(ReplanOrder(order) for order in orders),
         time_budgets_seconds=tuple(float(b) for b in data["time_budgets_seconds"]),
         solver_seed=int(data.get("solver_seed", 0)),
+        solver_seeds=tuple(int(s) for s in data.get("solver_seeds", [])),
         workers=int(data.get("workers", 1)),
         scenario=load_scenario_config(scenario_path),
     )

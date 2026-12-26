@@ -1,0 +1,34 @@
+t1 432 runs, longest 0.978 slowest first 0.007 lns2 unsolved 0
+t1 None  mean lateness (train-minutes) {'mix': 4823, 'lns': 4821, 'lns2': 4809, 'push': 4752} floor 3758
+  mix vs lns (0.08, -0.67, 0.65, '3/9 lines', {'ALD_CNB': 0.48, 'AWR_MTJ': 0.15, 'BTE_BKI': 0.5, 'DHO_JHS': -0.34, 'DKJ_YP': -0.21, 'GKP_CPR': -2.53, 'MGS_NYN': 1.0, 'NGP_TMR': 0.86, 'WADI_RC': 0.88})
+  mix vs lns2 (0.39, 0.09, 0.72, '2/9 lines', {'ALD_CNB': 0.39, 'AWR_MTJ': 0.28, 'BTE_BKI': 0.05, 'DHO_JHS': -0.36, 'DKJ_YP': -0.02, 'GKP_CPR': 0.48, 'MGS_NYN': 1.43, 'NGP_TMR': 0.41, 'WADI_RC': 0.83})
+  mix vs push (1.56, 0.79, 2.44, '0/9 lines', {'ALD_CNB': 1.32, 'AWR_MTJ': 0.0, 'BTE_BKI': 3.48, 'DHO_JHS': 1.1, 'DKJ_YP': 0.4, 'GKP_CPR': 3.87, 'MGS_NYN': 0.48, 'NGP_TMR': 1.84, 'WADI_RC': 1.64})
+t1 None above floor mean lateness (train-minutes) {'mix': 4823, 'lns': 4821, 'lns2': 4809, 'push': 4752} floor 3758
+  mix vs lns (1.48, -0.58, 3.5, '3/9 lines', {'ALD_CNB': 2.6, 'AWR_MTJ': 0.5, 'BTE_BKI': 5.12, 'DHO_JHS': -1.05, 'DKJ_YP': -0.43, 'GKP_CPR': -4.58, 'MGS_NYN': 2.29, 'NGP_TMR': 6.14, 'WADI_RC': 3.12})
+  mix vs lns2 (1.29, 0.25, 2.26, '3/9 lines', {'ALD_CNB': 2.02, 'AWR_MTJ': 0.91, 'BTE_BKI': -1.41, 'DHO_JHS': -0.3, 'DKJ_YP': -0.21, 'GKP_CPR': 1.87, 'MGS_NYN': 3.22, 'NGP_TMR': 3.02, 'WADI_RC': 2.6})
+  mix vs push (6.98, 3.25, 11.22, '1/9 lines', {'ALD_CNB': 7.53, 'AWR_MTJ': 0.03, 'BTE_BKI': 9.83, 'DHO_JHS': 4.91, 'DKJ_YP': 2.11, 'GKP_CPR': 18.23, 'MGS_NYN': -0.2, 'NGP_TMR': 16.33, 'WADI_RC': 5.66})
+t1 day  mean lateness (train-minutes) {'mix': 4527, 'lns': 4522, 'lns2': 4529, 'push': 4484} floor 3676
+  mix vs lns (0.11, -0.14, 0.34, '3/9 lines', {'ALD_CNB': 0.63, 'AWR_MTJ': 0.07, 'BTE_BKI': 0.41, 'DHO_JHS': -0.49, 'DKJ_YP': 0.2, 'GKP_CPR': 0.27, 'MGS_NYN': -0.48, 'NGP_TMR': -0.06, 'WADI_RC': 0.43})
+  mix vs lns2 (-0.01, -0.2, 0.19, '5/9 lines', {'ALD_CNB': 0.64, 'AWR_MTJ': -0.04, 'BTE_BKI': 0.17, 'DHO_JHS': -0.48, 'DKJ_YP': 0.03, 'GKP_CPR': -0.28, 'MGS_NYN': -0.21, 'NGP_TMR': -0.1, 'WADI_RC': 0.16})
+  mix vs push (0.78, -0.03, 1.58, '3/9 lines', {'ALD_CNB': 2.0, 'AWR_MTJ': -0.26, 'BTE_BKI': -1.28, 'DHO_JHS': 0.95, 'DKJ_YP': 0.96, 'GKP_CPR': 2.81, 'MGS_NYN': -0.61, 'NGP_TMR': 1.06, 'WADI_RC': 1.49})
+t1 breakdown  mean lateness (train-minutes) {'mix': 5119, 'lns': 5120, 'lns2': 5090, 'push': 5021} floor 3841
+  mix vs lns (0.06, -1.5, 1.24, '3/9 lines', {'ALD_CNB': 0.33, 'AWR_MTJ': 0.24, 'BTE_BKI': 0.6, 'DHO_JHS': -0.19, 'DKJ_YP': -0.62, 'GKP_CPR': -5.25, 'MGS_NYN': 2.5, 'NGP_TMR': 1.78, 'WADI_RC': 1.32})
+  mix vs lns2 (0.79, 0.2, 1.48, '3/9 lines', {'ALD_CNB': 0.14, 'AWR_MTJ': 0.6, 'BTE_BKI': -0.08, 'DHO_JHS': -0.24, 'DKJ_YP': -0.07, 'GKP_CPR': 1.24, 'MGS_NYN': 3.1, 'NGP_TMR': 0.93, 'WADI_RC': 1.5})
+  mix vs push (2.35, 0.91, 4.19, '1/9 lines', {'ALD_CNB': 0.64, 'AWR_MTJ': 0.26, 'BTE_BKI': 8.46, 'DHO_JHS': 1.26, 'DKJ_YP': -0.15, 'GKP_CPR': 4.94, 'MGS_NYN': 1.58, 'NGP_TMR': 2.62, 'WADI_RC': 1.8})
+t10 432 runs, longest 9.978 slowest first 0.005 lns2 unsolved 0
+t10 None  mean lateness (train-minutes) {'mix': 4746, 'lns': 4757, 'lns2': 4741, 'push': 4704} floor 3758
+  mix vs lns (-0.15, -1.1, 0.53, '3/9 lines', {'ALD_CNB': 0.3, 'AWR_MTJ': 0.25, 'BTE_BKI': 1.14, 'DHO_JHS': -0.56, 'DKJ_YP': 0.55, 'GKP_CPR': -3.53, 'MGS_NYN': -0.28, 'NGP_TMR': 0.64, 'WADI_RC': 0.26})
+  mix vs lns2 (0.03, -0.19, 0.23, '3/9 lines', {'ALD_CNB': 0.12, 'AWR_MTJ': 0.27, 'BTE_BKI': -0.33, 'DHO_JHS': -0.58, 'DKJ_YP': 0.42, 'GKP_CPR': 0.39, 'MGS_NYN': -0.27, 'NGP_TMR': 0.21, 'WADI_RC': 0.03})
+  mix vs push (0.71, 0.13, 1.22, '2/9 lines', {'ALD_CNB': 1.01, 'AWR_MTJ': 0.61, 'BTE_BKI': -1.05, 'DHO_JHS': 1.15, 'DKJ_YP': 0.65, 'GKP_CPR': 1.86, 'MGS_NYN': -0.27, 'NGP_TMR': 1.42, 'WADI_RC': 1.06})
+t10 None above floor mean lateness (train-minutes) {'mix': 4746, 'lns': 4757, 'lns2': 4741, 'push': 4704} floor 3758
+  mix vs lns (-0.01, -2.58, 2.05, '3/9 lines', {'ALD_CNB': 2.18, 'AWR_MTJ': 0.81, 'BTE_BKI': 1.05, 'DHO_JHS': -2.27, 'DKJ_YP': 2.16, 'GKP_CPR': -8.52, 'MGS_NYN': -0.67, 'NGP_TMR': 4.71, 'WADI_RC': 1.05})
+  mix vs lns2 (0.23, -0.66, 1.01, '3/9 lines', {'ALD_CNB': 1.2, 'AWR_MTJ': 0.88, 'BTE_BKI': -1.52, 'DHO_JHS': -2.15, 'DKJ_YP': 1.46, 'GKP_CPR': 1.21, 'MGS_NYN': -0.63, 'NGP_TMR': 1.61, 'WADI_RC': 0.09})
+  mix vs push (4.43, 1.44, 7.58, '2/9 lines', {'ALD_CNB': 6.3, 'AWR_MTJ': 1.98, 'BTE_BKI': -3.14, 'DHO_JHS': 6.2, 'DKJ_YP': 3.12, 'GKP_CPR': 9.45, 'MGS_NYN': -0.47, 'NGP_TMR': 13.61, 'WADI_RC': 3.81})
+t10 day  mean lateness (train-minutes) {'mix': 4488, 'lns': 4488, 'lns2': 4485, 'push': 4454} floor 3676
+  mix vs lns (-0.01, -0.26, 0.2, '5/9 lines', {'ALD_CNB': 0.42, 'AWR_MTJ': 0.15, 'BTE_BKI': 0.19, 'DHO_JHS': -0.78, 'DKJ_YP': 0.36, 'GKP_CPR': -0.26, 'MGS_NYN': -0.04, 'NGP_TMR': -0.15, 'WADI_RC': -0.02})
+  mix vs lns2 (-0.03, -0.28, 0.2, '5/9 lines', {'ALD_CNB': 0.54, 'AWR_MTJ': -0.04, 'BTE_BKI': 0.02, 'DHO_JHS': -0.79, 'DKJ_YP': 0.0, 'GKP_CPR': 0.44, 'MGS_NYN': -0.28, 'NGP_TMR': -0.14, 'WADI_RC': -0.04})
+  mix vs push (0.31, -0.99, 1.18, '2/9 lines', {'ALD_CNB': 1.25, 'AWR_MTJ': 0.39, 'BTE_BKI': -4.33, 'DHO_JHS': 1.07, 'DKJ_YP': 1.01, 'GKP_CPR': 1.86, 'MGS_NYN': -0.12, 'NGP_TMR': 0.75, 'WADI_RC': 1.06})
+t10 breakdown  mean lateness (train-minutes) {'mix': 5005, 'lns': 5027, 'lns2': 4998, 'push': 4954} floor 3841
+  mix vs lns (-0.28, -2.1, 0.97, '3/9 lines', {'ALD_CNB': 0.18, 'AWR_MTJ': 0.36, 'BTE_BKI': 2.1, 'DHO_JHS': -0.35, 'DKJ_YP': 0.73, 'GKP_CPR': -6.69, 'MGS_NYN': -0.53, 'NGP_TMR': 1.44, 'WADI_RC': 0.53})
+  mix vs lns2 (0.09, -0.23, 0.4, '4/9 lines', {'ALD_CNB': -0.29, 'AWR_MTJ': 0.59, 'BTE_BKI': -0.69, 'DHO_JHS': -0.37, 'DKJ_YP': 0.83, 'GKP_CPR': 0.35, 'MGS_NYN': -0.26, 'NGP_TMR': 0.56, 'WADI_RC': 0.1})
+  mix vs push (1.12, 0.58, 1.65, '1/9 lines', {'ALD_CNB': 0.77, 'AWR_MTJ': 0.84, 'BTE_BKI': 2.34, 'DHO_JHS': 1.23, 'DKJ_YP': 0.3, 'GKP_CPR': 1.86, 'MGS_NYN': -0.41, 'NGP_TMR': 2.09, 'WADI_RC': 1.06})

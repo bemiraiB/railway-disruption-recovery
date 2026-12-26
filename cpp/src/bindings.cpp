@@ -49,6 +49,11 @@ std::shared_ptr<RailGraph> make_graph(int height, int width,
 
 }  // namespace
 
+void bind_ordering(py::module_& m);  // bindings_ordering.cpp
+void bind_pricing(py::module_& m);  // bindings_pricing.cpp
+void bind_prices(py::module_& m);
+void bind_recovery(py::module_& m);  // bindings_recovery.cpp
+
 PYBIND11_MODULE(_lns_core, m) {
   m.doc() = "C++ core of rail_recovery: anytime MAPF-LNS replanning for Flatland disruptions.";
 
@@ -63,14 +68,16 @@ PYBIND11_MODULE(_lns_core, m) {
 
   py::enum_<InitialSolution>(m, "InitialSolution")
       .value("PRIORITIZED_PLANNING", InitialSolution::kPrioritizedPlanning)
-      .value("DELAY_PROPAGATION", InitialSolution::kDelayPropagation);
+      .value("DELAY_PROPAGATION", InitialSolution::kDelayPropagation)
+      .value("PUSH_AND_SWAP", InitialSolution::kPushAndSwap);
 
   py::enum_<NeighbourhoodStrategy>(m, "NeighbourhoodStrategy")
       .value("RANDOM", NeighbourhoodStrategy::kRandom)
       .value("DELAY_BASED", NeighbourhoodStrategy::kDelayBased)
       .value("AGENT_BASED", NeighbourhoodStrategy::kAgentBased)
       .value("MAP_BASED", NeighbourhoodStrategy::kMapBased)
-      .value("ADAPTIVE", NeighbourhoodStrategy::kAdaptive);
+      .value("ADAPTIVE", NeighbourhoodStrategy::kAdaptive)
+      .value("DELAY_WALK", NeighbourhoodStrategy::kDelayWalk);
 
   py::enum_<SearchMode>(m, "SearchMode")
       .value("ORIGINAL", SearchMode::kOriginal)
@@ -152,8 +159,13 @@ PYBIND11_MODULE(_lns_core, m) {
       .def_readonly("paths", &SolveResult::paths)
       .def_readonly("free_flow_arrivals", &SolveResult::free_flow_arrivals);
 
+  py::enum_<LnsSearch>(m, "LnsSearch")
+      .value("TIME_STEP", LnsSearch::kTimeStep)
+      .value("INTERVAL", LnsSearch::kInterval);
+
   py::class_<SegmentRequest>(m, "SegmentRequest")
       .def(py::init<>())
+      .def_readwrite("search", &SegmentRequest::search)
       .def_readwrite("group_size", &SegmentRequest::group_size)
       .def_readwrite("neighbourhood", &SegmentRequest::neighbourhood)
       .def_readwrite("order", &SegmentRequest::order)
@@ -173,6 +185,11 @@ PYBIND11_MODULE(_lns_core, m) {
       .def_readonly("seconds", &SegmentResult::seconds)
       .def_readonly("improvements", &SegmentResult::improvements);
 
+  bind_ordering(m);
+  bind_pricing(m);
+  bind_prices(m);
+  bind_recovery(m);
+
   py::class_<LnsSession>(m, "LnsSession")
       .def(py::init<std::shared_ptr<const RailGraph>, std::vector<AgentSpec>, int, int,
                     std::uint64_t, bool>(),
@@ -183,9 +200,19 @@ PYBIND11_MODULE(_lns_core, m) {
            py::arg("max_seconds") = std::numeric_limits<double>::infinity(),
            py::call_guard<py::gil_scoped_release>(),
            "Build the first feasible plan; raises RuntimeError when none is found.")
+      .def("initialize_with_plan", &LnsSession::initialize_with_plan, py::arg("cells"),
+           py::arg("max_expansions_per_search"), py::arg("mode") = SearchMode::kOriginal,
+           "Start from a conflict-free plan made elsewhere: one cell list per train.")
       .def("run", &LnsSession::run, py::arg("request"),
            py::call_guard<py::gil_scoped_release>(),
            "Run LNS iterations with one action until a limit in the request is reached.")
+      .def("run_ordering", &LnsSession::run_ordering, py::arg("request"),
+           py::call_guard<py::gil_scoped_release>())
+      .def("run_recovery", &LnsSession::run_recovery, py::arg("request"),
+           py::call_guard<py::gil_scoped_release>())
+      .def("run_pricing", &LnsSession::run_pricing, py::arg("request"),
+           py::call_guard<py::gil_scoped_release>(),
+           "Rebuild the plan by pricing clashes (MAPF-ARP); keep it when it has less delay.")
       .def("reseed", &LnsSession::reseed, py::arg("seed"))
       .def("clone", [](const LnsSession& session) { return LnsSession(session); },
            "Return an independent copy that continues from the same state.")

@@ -1,0 +1,17 @@
+# Safe-mix against PUSH, 200 trains (see docs/results/2026-12-25-push/pass-rule.md).
+solver_seeds: [0, 1, 2]
+breakdowns:
+  big: {trains: 5, steps: 100}
+methods:
+  safe_mix:
+    {method: safe_mix, budget: 10, fast_lns: true,
+     mixes: 20, max_pushes: 3, patience: 50, method_share: 0.4, improve_share: 0.2}
+  lns2: {method: collision_search, budget: 10, fast_lns: true, method_share: 0.5}
+  push:
+    {method: push, budget: 10, fast_lns: true, method_share: 0.5,
+     push_ban: train, push_draw_late: false}
+  # Safe-mix with PUSH in place of our repeated step.
+  mix_push:
+    {method: safe_mix, budget: 10, fast_lns: true,
+     mixes: 20, max_pushes: 3, patience: 50, method_share: 0.4, improve_share: 0.2,
+     improve_with_push: true, push_ban: train}

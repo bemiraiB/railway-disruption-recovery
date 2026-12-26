@@ -32,10 +32,19 @@ DEFAULT_MAX_LINES = 300
 CHECKED_SUFFIXES = frozenset({".py", ".pyi", ".cpp", ".hpp", ".h", ".yaml", ".yml", ".toml"})
 
 #: Generated files that are exempt from the limit.
-EXEMPT_FILES = frozenset({"requirements.txt", "requirements/docs.txt"})
+EXEMPT_FILES = frozenset(
+    {"requirements.txt", "requirements/docs.txt", "docs/reference/automated-tests.md"}
+)
 
-#: Folders whose files are never checked (vendored or generated).
-EXEMPT_PREFIXES = ("third_party/", "results/", "experiments/runs/")
+#: Folders whose files are never checked: vendored, generated, or kept exactly as they ran
+#: (ADR-0013).
+EXEMPT_PREFIXES = (
+    "third_party/",
+    "results/",
+    "experiments/runs/",
+    "research/",
+    "solvers/displib/",
+)
 
 
 def is_checked(path: str) -> bool:

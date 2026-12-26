@@ -1,0 +1,9 @@
+solver_seeds: [1]
+breakdowns:
+  big: {trains: 5, steps: 100}
+methods:
+  o0: &a {method: safe_mix, budget: 10, fast_lns: true, mixes: 20, max_pushes: 3, patience: 50, method_share: 0.4, improve_share: 0.2}
+  o3: {<<: *a, order_share_of_time: 0.3}
+  o5: {<<: *a, order_share_of_time: 0.5}
+  push0: {method: push, budget: 10, fast_lns: true, method_share: 0.5, push_ban: train, push_draw_late: false}
+  push5: {method: push, budget: 10, fast_lns: true, method_share: 0.5, push_ban: train, push_draw_late: false, order_share_of_time: 0.5}

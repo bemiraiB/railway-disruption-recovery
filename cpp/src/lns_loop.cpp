@@ -28,6 +28,8 @@
 #include <utility>
 
 #include "rail_recovery/lns_session.hpp"
+#include "rail_recovery/pricing/interval_search.hpp"
+#include "rail_recovery/pricing/price_table.hpp"
 
 namespace rail_recovery {
 namespace {
@@ -37,6 +39,33 @@ using Clock = std::chrono::steady_clock;
 double seconds_since(Clock::time_point start) {
   return std::chrono::duration<double>(Clock::now() - start).count();
 }
+
+// The interval search and its copy of the reservations, connected to a session while alive.
+struct FastSearch {
+  FastSearch(const RailGraph& graph, int current_time, int horizon, ReservationTable& table,
+             IntervalSearch** user)
+      : prices(graph, current_time, kCostUnit, /*stay_at_target=*/false),
+        search(graph, prices, horizon),
+        table_(table),
+        user_(user) {
+    search.forbid_clashes(true);
+    table_.set_mirror(&prices);
+    *user_ = &search;
+  }
+  ~FastSearch() {
+    table_.set_mirror(nullptr);
+    *user_ = nullptr;
+  }
+  FastSearch(const FastSearch&) = delete;
+  FastSearch& operator=(const FastSearch&) = delete;
+
+  PriceTable prices;
+  IntervalSearch search;
+
+ private:
+  ReservationTable& table_;
+  IntervalSearch** user_;
+};
 
 }  // namespace
 
@@ -74,6 +103,14 @@ SegmentResult LnsSession::run(const SegmentRequest& request) {
     throw std::invalid_argument("SegmentRequest: group_size must be >= 1");
   }
   const Clock::time_point start = Clock::now();
+  std::optional<FastSearch> fast;
+  if (request.search == LnsSearch::kInterval) {
+    if (stay_at_target()) {
+      throw std::invalid_argument("SegmentRequest: the interval search needs trains that leave");
+    }
+    fast.emplace(*graph_, current_time_, horizon_, reservations_, &interval_search_);
+    for (const int i : active_) fast->prices.insert(paths_[i]);
+  }
   random_ties_ = request.mode == SearchMode::kOriginal;
   SegmentResult result;
   long long delay = total_delay();

@@ -59,6 +59,23 @@ jobs:
           name: smoke-sweep
           path: results/smoke
 
+  displib:
+    name: DISPLIB solver
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.11"
+      - name: Build
+        run: g++ -std=c++20 -O3 -o solve cpp/*.cpp
+        working-directory: solvers/displib
+      - name: Test, with every plan checked independently of the solver
+        run: python -I tests/test_solver.py
+        working-directory: solvers/displib
+        env:
+          DISPLIB_CHECKER: tests/plan_checker.py
+
   docs:
     name: Docs site
     runs-on: ubuntu-latest

@@ -48,6 +48,7 @@ STATUS = {
 INITIAL = {
     InitialSolution.PRIORITIZED_PLANNING: _lns_core.InitialSolution.PRIORITIZED_PLANNING,
     InitialSolution.DELAY_PROPAGATION: _lns_core.InitialSolution.DELAY_PROPAGATION,
+    InitialSolution.PUSH_AND_SWAP: _lns_core.InitialSolution.PUSH_AND_SWAP,
 }
 NEIGHBOURHOOD = {
     Neighbourhood.RANDOM: _lns_core.NeighbourhoodStrategy.RANDOM,
@@ -55,6 +56,7 @@ NEIGHBOURHOOD = {
     Neighbourhood.AGENT_BASED: _lns_core.NeighbourhoodStrategy.AGENT_BASED,
     Neighbourhood.MAP_BASED: _lns_core.NeighbourhoodStrategy.MAP_BASED,
     Neighbourhood.ADAPTIVE: _lns_core.NeighbourhoodStrategy.ADAPTIVE,
+    Neighbourhood.DELAY_WALK: _lns_core.NeighbourhoodStrategy.DELAY_WALK,
 }
 MODE = {
     SearchMode.ORIGINAL: _lns_core.SearchMode.ORIGINAL,

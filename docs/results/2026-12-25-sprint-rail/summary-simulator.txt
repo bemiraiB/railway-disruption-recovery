@@ -1,0 +1,10 @@
+runs 348 bad 0 longest 13.099
+200 14 maps; sprint 3629
+  sprint vs old_sprint    3562     1.5% (0.3 to 2.6) better on 2/14
+  sprint vs lns2_h        4386   -17.6% (-23.3 to -12.5) better on 14/14
+  sprint vs push_h        4373   -20.4% (-29.0 to -10.1) better on 12/14
+400 15 maps; sprint 3722
+  sprint vs old_sprint    3581     4.4% (1.2 to 7.9) better on 3/15
+  sprint vs lns2_h        7120   -42.0% (-51.3 to -33.0) better on 15/15
+  sprint vs push_h       12128   -71.4% (-77.3 to -64.1) better on 15/15
+{('200', 'sprint'): 5.68, ('200', 'push_h'): 5.96, ('400', 'lns2_h'): 4.09, ('400', 'sprint'): 6.22, ('400', 'push_h'): 6.97, ('200', 'lns2_h'): 3.95}

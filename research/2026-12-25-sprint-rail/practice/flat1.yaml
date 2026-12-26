@@ -1,0 +1,12 @@
+solver_seeds: [0]
+breakdowns:
+  big: {trains: 5, steps: 100}
+methods:
+  o0: &a {method: safe_mix, budget: 10, fast_lns: true, mixes: 20, max_pushes: 3, patience: 50, method_share: 0.4, improve_share: 0.2}
+  o3: {<<: *a, order_share_of_time: 0.3}
+  o6: {<<: *a, order_share_of_time: 0.6}
+  o9: {<<: *a, order_share_of_time: 0.9}
+  lns0: {method: safe_plan, budget: 10, fast_lns: true}
+  lns6: {method: safe_plan, budget: 10, fast_lns: true, order_share_of_time: 0.6}
+  lns20: {method: collision_search, budget: 10, fast_lns: true, method_share: 0.5}
+  lns26: {method: collision_search, budget: 10, fast_lns: true, method_share: 0.5, order_share_of_time: 0.6}

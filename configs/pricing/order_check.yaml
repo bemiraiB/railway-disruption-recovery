@@ -1,0 +1,11 @@
+# Prices, then the train-order search, against prices alone and MAPF-LNS
+# (see docs/results/2026-12-23-train-order/pass-rule.md).
+solver_seeds: [0, 1, 2]
+checkpoints: [10, 30]
+methods:
+  lns_4: {engine: lns, group_size: 4, budget: 30}
+  lns_8: {engine: lns, group_size: 8, budget: 30}
+  arp_trains: {engine: arp, preset: trains, budget: 10}
+  arp_order: {engine: arp, preset: trains, budget: 10, ordering: {}}
+  arp_trains_30s: {engine: arp, preset: trains, budget: 30}
+  arp_order_30s: {engine: arp, preset: trains, budget: 30, ordering: {}}

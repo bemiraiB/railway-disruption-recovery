@@ -1,0 +1,28 @@
+# Large disruption scenarios with a polished timetable: 400 trains (see large_400.yaml).
+
+environment:            # Flatland 3 sparse rail network and timetable
+  width: 158
+  height: 158
+  number_of_agents: 400
+  max_num_cities: 40
+  grid_mode: false
+  max_rails_between_cities: 2
+  max_rail_pairs_in_city: 2
+
+malfunctions:           # Flatland's random breakdowns
+  malfunction_rate: 0.005   # per train and step
+  min_duration: 10          # steps
+  max_duration: 30
+
+disruption:
+  # The first breakdown of a train on the map at or after this step is the
+  # disruption. Earlier breakdowns are absorbed by delay propagation.
+  earliest_step: 10
+
+initial_plan:           # timetable before the disruption: 30 s of MAPF-LNS
+  group_size: 8
+  max_iterations: 100       # unused when polish_seconds is set
+  polish_seconds: 30
+
+planning:
+  horizon_factor: 3.0   # search horizon, as a multiple of Flatland's episode length

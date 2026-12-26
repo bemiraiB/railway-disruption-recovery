@@ -1,0 +1,1 @@
+cd /tmp/w/dl; python3 -I scripts/run_recovery_test.py "$1" "$2" mix="method=mix order=0 first_mix_share=0.05 mix_share=0.4 seconds=$3" lns="method=lns order=0 seconds=$3" lns2="method=lns2 lns2_group=16 order=0 seconds=$3" push="method=push order=0 seconds=$3"

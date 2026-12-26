@@ -1,0 +1,22 @@
+# What each part of safe-mix adds, and a breakdown of 20 trains. Reported only, decides nothing
+# (see docs/results/2026-12-24-safe-mix/pass-rule.md). Only for maps with 400 trains.
+solver_seeds: [0, 1, 2]
+breakdowns:
+  big: {trains: 5, steps: 100}
+  huge: {trains: 20, steps: 100}
+methods:
+  safe_mix:
+    {method: safe_mix, budget: 10, fast_lns: true,
+     mixes: 20, max_pushes: 3, patience: 50, method_share: 0.4, improve_share: 0.2}
+  # Without the collision search of MAPF-LNS2 before the mixes.
+  own_parts_only:
+    {method: safe_mix, budget: 10, fast_lns: true,
+     mixes: 20, max_pushes: 3, method_share: 0.4, improve_share: 0.2}
+  # Without repeated safe-mix.
+  no_repeat:
+    {method: safe_mix, budget: 10, fast_lns: true,
+     mixes: 20, max_pushes: 3, patience: 50, method_share: 0.2}
+  # One plain mix as first designed: no pushing, no collision search, no repeats.
+  one_mix: {method: safe_mix, budget: 10, fast_lns: true}
+  lns: {method: safe_plan, budget: 10, fast_lns: true}
+  lns2: {method: collision_search, budget: 10, fast_lns: true, method_share: 0.5}

@@ -32,8 +32,10 @@ from rail_recovery.adapters.flatland.scenarios import (  # noqa: E402
     generate_disruption_scenario,
     load_scenario_config,
 )
+from rail_recovery.adapters.lns.pricing import solve_priced  # noqa: E402
 from rail_recovery.adapters.lns.solver import solve  # noqa: E402
 from rail_recovery.core.domain import Neighbourhood, ReplanOrder  # noqa: E402
+from rail_recovery.core.pricing import PricedRepairSettings, PricingSettings  # noqa: E402
 from rail_recovery.core.settings import SearchSettings  # noqa: E402
 from rail_recovery.experiments.sweep.config import load_sweep_config  # noqa: E402
 from rail_recovery.experiments.sweep.runner import run_sweep  # noqa: E402
@@ -136,6 +138,20 @@ def test_repaired_plan_runs_exactly_in_flatland(smoke_scenario_config, neighbour
         for agent, path in zip(env.agents, result.paths, strict=True):
             if path is not None and path.arrival_time <= executor.time:
                 assert agent.arrival_time == path.arrival_time
+
+
+@pytest.mark.parametrize("pricing", [PricingSettings.paper(), PricingSettings.trains()])
+def test_priced_plan_runs_exactly_in_flatland(smoke_scenario_config, pricing):
+    for start_seed in (1, 30):
+        scenario = first_scenario(smoke_scenario_config, start_seed, keep_environment=True)
+        result, runs = solve_priced(scenario.problem, PricedRepairSettings(0.5, pricing))
+        assert all(run.feasible for run in runs)
+        env = scenario.environment
+        env.malfunction_generator = NoMalfunctionGen()
+        executor = PlanExecutor(env)
+        while not executor.episode_done:
+            report = executor.step(result.paths)
+            assert not report.is_disrupted, report
 
 
 def test_smoke_sweep_writes_table_and_figure(tmp_path):

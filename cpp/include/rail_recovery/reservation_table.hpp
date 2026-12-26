@@ -33,12 +33,17 @@
 
 namespace rail_recovery {
 
+class PriceTable;
+
 class ReservationTable {
  public:
   explicit ReservationTable(int num_cells, bool stay_at_target = false);
 
   void add_path(int agent, const Path& path);
   void remove_path(int agent, const Path& path);
+
+  // While set, every path added or removed here is also added to or removed from `mirror`.
+  void set_mirror(PriceTable* mirror) { mirror_ = mirror; }
 
   // Agent occupying `cell` at `time` (a moving path or, in stay mode, an agent that has
   // finished there), or -1.
@@ -72,6 +77,7 @@ class ReservationTable {
   std::vector<int> goal_agent_;  // stay mode: that agent
   std::map<int, int> arrivals_;  // arrival time -> number of stored paths arriving then
   bool stay_at_target_;
+  PriceTable* mirror_ = nullptr;
 };
 
 }  // namespace rail_recovery

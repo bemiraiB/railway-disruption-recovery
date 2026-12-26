@@ -58,6 +58,7 @@ class InitialSolution(enum.Enum):
 
     PRIORITIZED_PLANNING = "prioritized_planning"
     DELAY_PROPAGATION = "delay_propagation"
+    PUSH_AND_SWAP = "push_and_swap"  # classic MAPF grids only (MAPF-LNS "PPS")
 
 
 class Neighbourhood(enum.Enum):
@@ -68,6 +69,7 @@ class Neighbourhood(enum.Enum):
     AGENT_BASED = "agent_based"  # MAPF-LNS agent-based rule (random walks of a delayed train)
     MAP_BASED = "map_based"  # MAPF-LNS map-based rule (trains at nearby intersections)
     ADAPTIVE = "adaptive"  # MAPF-LNS adaptive LNS over agent-based, map-based and random
+    DELAY_WALK = "delay_walk"  # random walks of a train drawn in proportion to its delay
 
 
 class SearchMode(enum.Enum):

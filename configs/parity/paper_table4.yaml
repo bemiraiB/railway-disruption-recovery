@@ -2,7 +2,10 @@
 # Every row uses the paper's map, number of agents and neighbourhood size N, all 25
 # "random" scenarios, a 60 s limit, PP repairs and adaptive LNS. The reference program
 # builds its first plan with the paper's solver for that row (Table 1, column "In":
-# EECBS, PPS or PP); our engine always uses PP (we have no EECBS or PPS).
+# EECBS, PPS or PP). Our engine starts from the same solver of the original code
+# (ours_init: same, which needs the optional _mapf_lns module) and then runs its own
+# repair loop; the first plan's time counts against the 60 s. Set ours_init: PP or PPS
+# to use our own first-plan solvers instead.
 # `paper` holds the published averages: sum of delays of the first and final plan,
 # and the suboptimality upper bound.
 # Left out: empty-8-8 with 40 and 48 agents. The benchmark files hold only 32 agents,
@@ -11,6 +14,7 @@
 
 data_dir: ${PARITY_DATA_DIR}
 reference_binary: ${PARITY_REFERENCE_BIN}
+ours_init: same
 
 maps:
   - {map: empty-8-8, agents: 16, group_size: 16, reference_init: EECBS, paper: {initial: 7, final: 3, subopt: 1.03}}
