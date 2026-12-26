@@ -1,0 +1,21 @@
+# Headroom check v0.2, part A: seed sweep on 50 fresh test scenarios.
+# Copied from configs/sweeps/baseline.yaml; fixed before any run (pre-registered).
+#   python scripts/run_baseline_sweep.py --config configs/headroom_v02/sweep.yaml \
+#       --workers 16 --output results/headroom_v02/sweep
+
+scenario_config: ../scenarios/baseline.yaml   # relative to this file
+
+scenarios:
+  count: 50
+  base_seed: 4000         # fresh seeds: 1000s, 2000s and 3000s were used before
+  max_seed_attempts: 5
+
+policy:
+  group_sizes: [8, 16, 32]
+  neighbourhood: delay_based
+  engine: legacy               # legacy = rules used for this run; original = MAPF-LNS
+  replan_order: random
+
+time_budgets_seconds: [1, 5, 10, 15, 20, 30, 60]
+solver_seeds: [0, 1, 2, 3, 4]   # search seed = solver seed + scenario index
+workers: 16
