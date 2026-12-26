@@ -75,6 +75,12 @@ def test_headers_exempt_package_markers():
     assert headers.is_checked("cpp/src/lns_session.cpp")
 
 
+def test_code_kept_as_it_ran_is_exempt():
+    for path in ("research/2026-12-23-train-order/an.py", "solvers/displib/cpp/lns.cpp"):
+        assert not length.is_checked(path)
+        assert not headers.is_checked(path)
+
+
 def test_repository_passes_both_checks():
     cwd = os.getcwd()
     os.chdir(ROOT)

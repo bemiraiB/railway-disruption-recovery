@@ -25,6 +25,6 @@ results 5 to 15 % worse, so no fixed share suits both. Probing gave no reliable 
 
 *   One setting for all problems: windows of 5 %, a least gain of 0.5 % of the avoidable lateness.
 *   The rule doesn't depend on the route repair, so the rivals can use it too, and gain from it too.
-    The order search is a known idea; only its combination with safe-mix is ours.
+    The order search is a known idea; it is not claimed as new.
 *   In the simulator the 30 % kept for the order search costs a little when route repair never stalls.
 *   Code: `adapters/lns/handover.py`; settings: `HandoverSettings`.

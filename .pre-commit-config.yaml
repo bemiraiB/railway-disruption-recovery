@@ -1,4 +1,6 @@
 # Install the hooks once with: pre-commit install
+# Code and results kept exactly as they ran must not be reformatted (ADR-0013).
+exclude: ^(research/|solvers/displib/|docs/results/.*/(frozen\.sha256|pass-rule\.md|runs.*))
 repos:
   - repo: https://github.com/pre-commit/pre-commit-hooks
     rev: v6.0.0

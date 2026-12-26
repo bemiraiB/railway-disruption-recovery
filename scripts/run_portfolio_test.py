@@ -113,7 +113,9 @@ def main() -> None:
     parser.add_argument("--max-procs", type=int, default=16)
     args = parser.parse_args()
     config = load_sweep_config(args.config)
-    policy = FixedPolicy(args.group_size, config.neighbourhood, config.replan_orders[0], config.mode)
+    policy = FixedPolicy(
+        args.group_size, config.neighbourhood, config.replan_orders[0], config.mode
+    )
 
     with ProcessPoolExecutor(max_workers=args.max_procs) as pool:
         made = list(

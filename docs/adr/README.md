@@ -17,3 +17,5 @@ Each record explains one decision, the options weighed and the consequences
 | [0010](0010-adaptive-resource-pricing.md) | Adaptive resource pricing (MAPF-ARP) before LNS | Proposed |
 | [0011](0011-safe-mix-recovery.md) | Safe-mix as the first plan after a breakdown | Proposed |
 | [0012](0012-handover-to-order-search.md) | Hand over to the train-order search when route repair stalls | Proposed |
+| [0013](0013-keep-evidence-as-it-ran.md) | Keep the evidence of a test exactly as it ran | Proposed |
+| [0014](0014-separate-displib-solver.md) | A separate solver for DISPLIB cases | Proposed |

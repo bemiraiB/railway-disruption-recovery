@@ -30,7 +30,8 @@ Flatland 2020 winner and the prices method are kept as rivals behind the same in
 *   The collision search of MAPF-LNS2 is also used inside safe-mix to prepare further mixes. The
     comparison with the rival therefore shows what the guarantee and the repetition add.
 *   Repeating, pushing and falling back to a safe path are published for robots (MD-PIBT, EPIBT,
-    PUSH, Compass). Only the combination for trains is claimed as new.
+    PUSH, Compass). No part is claimed as new; what this
+    project adds is the combination for trains with a timetable, and its test.
 *   The recovery test counts only the lateness a breakdown adds to a good timetable. Earlier
     results on trains counted delay that was in the timetable before the breakdown.
 *   Details: [design](../design/safe-mix.md).
