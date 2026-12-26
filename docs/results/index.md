@@ -49,7 +49,7 @@ about recovery.
 ## Known gaps
 
 *   Tests 1 to 7 have no `pass-rule.md`. Their rules are in the design documents, configs or scripts, as each page states.
-*   In test 20, two source files don't match the frozen list, one map is missing and three runs of a rival were slow; its page
-    has the details.
+*   In test 20, two source files were edited just after the freeze and before the runs they affect, one map could not be
+    prepared and three runs of a rival were slow; its page has the details.
 *   The input problems of several tests are not published ([data and licences](../explanation/data-and-licences.md)), so
     those tests can be checked from their run tables but not repeated from this repository alone.

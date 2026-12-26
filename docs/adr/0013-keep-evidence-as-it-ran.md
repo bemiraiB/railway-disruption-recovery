@@ -29,8 +29,8 @@ A failed test gets the same folder as a passed one.
 
 ## Consequences
 
-*   `sha256sum` on a listed file shows whether it is the tested one. Two known differences are stated in the
-    [SPRINT-Rail result](../results/2026-12-25-sprint-rail/index.md).
+*   `sha256sum` on a listed file shows whether it is the tested one. Two known differences are explained in a
+    [note](../results/2026-12-25-sprint-rail/frozen-note.md).
 *   Scripts in `research/` contain paths of the machines they ran on and may need changes to run elsewhere.
 *   `ruff`, the length check and the header check skip these folders. The solver has its own CI job.
 *   Data that may not be republished stays out ([data and licences](../explanation/data-and-licences.md)).

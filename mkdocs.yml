@@ -154,6 +154,7 @@ nav:
       - "Against PUSH, DISPLIB, 25 Dec": results/2026-12-25-push-displib/index.md
       - "Indian lines, 25 Dec": results/2026-12-25-indian-lines/index.md
       - "SPRINT-Rail final test, 25 Dec": results/2026-12-25-sprint-rail/index.md
+      - "SPRINT-Rail, note on the freeze": results/2026-12-25-sprint-rail/frozen-note.md
       - "Controller's rules, 26 Dec": results/2026-12-26-controller-rules/index.md
       - Pass rules:
           - "MAPF-ARP on trains, 23 Dec": results/2026-12-23-mapf-arp-trains/pass-rule.md

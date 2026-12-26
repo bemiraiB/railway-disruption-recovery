@@ -49,10 +49,11 @@ The 3.2 to 4.8 % is the average per line. By total minutes over all lines it is 
 *   Goods trains, signals and breakdowns on the Indian lines are assumed; see the
     [first Indian test](../2026-12-25-indian-lines/index.md).
 *   PUSH and MAPF-LNS2 are our own versions for trains.
-*   The rule planned 15 maps with 200 trains. Seed 8810 is missing from the runs, and the reason was not recorded.
-*   **Two files differ from the frozen list.** `core/recovery.py` and `experiments/recovery/config.py` in the saved
-    simulator code don't match `frozen.sha256`. The frozen versions were not kept, so what changed is not known. All
-    other listed source files match.
+*   The rule planned 15 maps with 200 trains. Map 8810 could not be prepared, because one train had no route, so 14 were
+    used.
+*   Two simulator files were edited 23 seconds after the freeze and before the simulator runs. One edit fixed how the version
+    without the order search is switched on; the other is a comment. Undoing them gives the frozen hashes again: see the
+    [note](frozen-note.md). All other listed source files match.
 
 ## Files
 
