@@ -69,7 +69,22 @@ enum class InitialSolution : int {
 
 enum class NeighbourhoodStrategy : int {
   kRandom = 0,      // uniformly random trains
-  kDelayBased = 1,  // a delayed train together with the trains on its shortest route
+  kDelayBased = 1,  // our own rule: a delayed train and the trains on its shortest route
+  kAgentBased = 2,  // MAPF-LNS agent-based rule: most delayed train plus restricted random walks
+  kMapBased = 3,    // MAPF-LNS map-based rule: trains that visit nearby intersections
+  kAdaptive = 4,    // MAPF-LNS adaptive LNS: roulette over agent-based, map-based and random
+};
+
+// Which search rules the LNS loop follows.
+//   kOriginal: the rules of MAPF-LNS (Li et al., IJCAI 2021) as its reference code behaves:
+//     keep a new group plan only when it is strictly cheaper, stop replanning a group as
+//     soon as its partial cost reaches the old cost, honour a per-iteration time limit,
+//     and build a prioritized first plan from random orders until one succeeds.
+//   kLegacy: the rules this project used before (keep a plan that is not worse, no
+//     per-iteration limit, heuristic first order then at most 10 random orders).
+enum class SearchMode : int {
+  kOriginal = 0,
+  kLegacy = 1,
 };
 
 enum class ReplanOrder : int {
@@ -84,8 +99,12 @@ struct LnsSettings {
   double time_budget_seconds = 1.0;  // <= 0 means no time limit
   int max_iterations = -1;           // < 0 means no iteration limit
   int group_size = 8;                // number of trains replanned per iteration
-  NeighbourhoodStrategy neighbourhood = NeighbourhoodStrategy::kRandom;
+  NeighbourhoodStrategy neighbourhood = NeighbourhoodStrategy::kAdaptive;
   ReplanOrder replan_order = ReplanOrder::kRandom;
+  SearchMode mode = SearchMode::kOriginal;
+  // Time limit of one iteration's replanning. < 0: automatic, which is a hundredth of the
+  // time budget in kOriginal mode (as in MAPF-LNS) and no limit in kLegacy mode.
+  double replan_seconds = -1.0;
   std::uint64_t seed = 0;
   bool stop_at_zero_delay = true;  // stop early once no train is delayed (proven optimal)
   int max_expansions_per_search = 2000000;
@@ -102,8 +121,10 @@ struct AnytimePoint {
 // One LNS segment: run iterations with a fixed action until a limit is reached.
 struct SegmentRequest {
   int group_size = 8;
-  NeighbourhoodStrategy neighbourhood = NeighbourhoodStrategy::kDelayBased;
+  NeighbourhoodStrategy neighbourhood = NeighbourhoodStrategy::kAdaptive;
   ReplanOrder order = ReplanOrder::kRandom;
+  SearchMode mode = SearchMode::kOriginal;
+  double replan_seconds = std::numeric_limits<double>::infinity();  // per iteration
   double max_seconds = std::numeric_limits<double>::infinity();  // <= 0: run no iteration
   int max_iterations = -1;                                       // < 0: no iteration limit
   bool stop_at_zero_delay = true;
@@ -114,7 +135,8 @@ struct SegmentRequest {
 struct SegmentResult {
   int iterations = 0;
   int accepted = 0;
-  int failed = 0;
+  int failed = 0;   // not kept: planning failed, or (kOriginal) stopped once it could not win
+  int skipped = 0;  // iterations whose neighbourhood rule found no usable group
   long long delay_before = 0;
   long long delay_after = 0;
   double seconds = 0.0;

@@ -13,6 +13,7 @@ scenarios:
 policy:
   group_sizes: [2, 4, 8, 16, 32]
   neighbourhood: delay_based
+  engine: legacy               # legacy = rules used for the earlier results; original = MAPF-LNS
   replan_orders: [random]   # add orders here only if Gate 1 says they matter
 
 time_budgets_seconds: [1, 5, 10, 30, 60]

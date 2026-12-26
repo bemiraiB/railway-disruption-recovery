@@ -29,6 +29,7 @@ from typing import Any
 
 from rail_recovery.adapters.flatland.scenarios import DisruptionScenario, load_scenario_config
 from rail_recovery.adapters.lns.session import CppLnsSession
+from rail_recovery.core.domain import Neighbourhood, SearchMode
 from rail_recovery.core.session import SearchSession
 from rail_recovery.experiments.common.splits import scenario_for_slot
 
@@ -79,4 +80,12 @@ def load_scenario(
 
 def session_factory(scenario: DisruptionScenario, seed: int) -> Callable[[], SearchSession]:
     """Factory that builds a fresh C++ session (and its safe plan) for ``scenario``."""
-    return lambda: CppLnsSession.create(scenario.problem, seed=seed)
+    # The controller studies so far ran on the earlier rules; keep them so their
+    # results stay reproducible. Switch to the defaults (MAPF-LNS rules) when the
+    # controller is re-run on the new base.
+    return lambda: CppLnsSession.create(
+        scenario.problem,
+        seed=seed,
+        neighbourhood=Neighbourhood.DELAY_BASED,
+        mode=SearchMode.LEGACY,
+    )

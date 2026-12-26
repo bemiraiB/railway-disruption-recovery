@@ -2,7 +2,8 @@
 //
 // Purpose:
 //   Pick which trains are replanned together (the neighbourhood) and the
-//   order in which they are replanned.
+//   order in which they are replanned. The MAPF-LNS rules are dispatched from
+//   here and live in neighbourhood_mapf_lns.cpp.
 //
 // Inputs:
 //   The group size, a NeighbourhoodStrategy or ReplanOrder, the current plans
@@ -14,7 +15,8 @@
 //
 // Example:
 //   // Inside LnsSession::run():
-//   std::vector<int> group = select_neighbourhood(8, NeighbourhoodStrategy::kDelayBased);
+//   std::vector<int> group = select_neighbourhood(8, NeighbourhoodStrategy::kDelayBased,
+//                                              SearchMode::kOriginal);
 //   order_group(group, ReplanOrder::kLongestRouteFirst);
 
 #include <algorithm>
@@ -24,7 +26,26 @@
 
 namespace rail_recovery {
 
-std::vector<int> LnsSession::select_neighbourhood(int size, NeighbourhoodStrategy strategy) {
+std::vector<int> LnsSession::select_neighbourhood(int size, NeighbourhoodStrategy strategy,
+                                                  SearchMode mode) {
+  switch (strategy) {
+    case NeighbourhoodStrategy::kAgentBased:
+      return agent_based_neighbourhood(size);
+    case NeighbourhoodStrategy::kMapBased:
+      return map_based_neighbourhood(size);
+    case NeighbourhoodStrategy::kAdaptive:
+      last_rule_ = choose_adaptive_rule();
+      if (last_rule_ == kRuleAgentBased) return agent_based_neighbourhood(size);
+      if (last_rule_ == kRuleMapBased) return map_based_neighbourhood(size);
+      return random_neighbourhood(size);
+    case NeighbourhoodStrategy::kRandom:
+      if (mode == SearchMode::kOriginal) return random_neighbourhood(size);
+      break;
+    case NeighbourhoodStrategy::kDelayBased:
+      break;
+  }
+
+  // Our own rules (kDelayBased in any mode, kRandom in legacy mode).
   std::vector<int> group;
   std::vector<char> chosen(agents_.size(), 0);
 

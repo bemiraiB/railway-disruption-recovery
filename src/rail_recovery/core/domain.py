@@ -64,7 +64,24 @@ class Neighbourhood(enum.Enum):
     """How each LNS iteration chooses the group of trains to replan."""
 
     RANDOM = "random"
-    DELAY_BASED = "delay_based"
+    DELAY_BASED = "delay_based"  # our own rule (used before the MAPF-LNS rules were added)
+    AGENT_BASED = "agent_based"  # MAPF-LNS agent-based rule (random walks of a delayed train)
+    MAP_BASED = "map_based"  # MAPF-LNS map-based rule (trains at nearby intersections)
+    ADAPTIVE = "adaptive"  # MAPF-LNS adaptive LNS over agent-based, map-based and random
+
+
+class SearchMode(enum.Enum):
+    """Which LNS rules the solver follows.
+
+    ``ORIGINAL`` follows MAPF-LNS (Li et al., IJCAI 2021): keep a group's new
+    plan only when strictly cheaper, a per-iteration time limit of a hundredth
+    of the budget, and a prioritized first plan from random orders.
+    ``LEGACY`` is the project's earlier behaviour (keep a plan that is not
+    worse, no per-iteration limit), kept to reproduce earlier results.
+    """
+
+    ORIGINAL = "original"
+    LEGACY = "legacy"
 
 
 class ReplanOrder(enum.Enum):

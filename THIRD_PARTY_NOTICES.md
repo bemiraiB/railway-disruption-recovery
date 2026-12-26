@@ -15,6 +15,12 @@ The MIT License in [`LICENSE`](LICENSE) covers only the code written by this pro
 
 The C++ replanner in `cpp/` was written for this project and is covered by the MIT License. It implements methods described in published papers (prioritized planning, MAPF-LNS, and the minimum communication policy for delay propagation, as combined by the 2020 Flatland Challenge winners), but it contains no code from MAPF-LNS, MAPF-LNS2 or the Flatland 2020 solution, so their license terms do not apply to it.
 
+Its MAPF-LNS mode (`SearchMode::kOriginal`: the agent-based, map-based and random neighbourhoods, adaptive LNS, strict acceptance) was re-implemented from the MAPF-LNS paper and from the observed behaviour of the reference program, without copying its source.
+
+### The parity check
+
+`scripts/run_parity.py` compares our engine with the MAPF-LNS reference program. That program is **not** built, linked or shipped by this repository: each user builds it locally from the `third_party/mapf_lns` submodule, outside the repository (with a one-line local change so it accepts a random seed), and uses it only as a reference for research. Its USC Research License terms apply to that local build. The benchmark maps and scenarios come from the MovingAI MAPF benchmark (https://movingai.com/benchmarks/mapf/index.html) and are downloaded by the user; they are not included here.
+
 ---
 
 ## MAPF-LNS and MAPF-LNS2

@@ -7,7 +7,9 @@ Purpose:
 Inputs:
     A YAML file. Its ``scenario_config`` path is relative to the file. The
     policy block accepts ``replan_orders`` (a list) or the older single
-    ``replan_order``.
+    ``replan_order``, a ``neighbourhood`` rule (default ``adaptive``) and an
+    ``engine`` (``original`` = MAPF-LNS rules, the default; ``legacy`` = the
+    rules of the earlier results).
 
 Outputs:
     A frozen :class:`SweepConfig`.
@@ -27,7 +29,7 @@ from typing import Any
 import yaml
 
 from rail_recovery.adapters.flatland.scenarios import ScenarioConfig, load_scenario_config
-from rail_recovery.core.domain import Neighbourhood, ReplanOrder
+from rail_recovery.core.domain import Neighbourhood, ReplanOrder, SearchMode
 
 
 @dataclass(frozen=True)
@@ -39,7 +41,8 @@ class SweepConfig:
     base_seed: int
     group_sizes: tuple[int, ...]
     time_budgets_seconds: tuple[float, ...]
-    neighbourhood: Neighbourhood = Neighbourhood.DELAY_BASED
+    neighbourhood: Neighbourhood = Neighbourhood.ADAPTIVE
+    mode: SearchMode = SearchMode.ORIGINAL
     replan_orders: tuple[ReplanOrder, ...] = (ReplanOrder.RANDOM,)
     solver_seed: int = 0
     max_seed_attempts: int = 5
@@ -73,6 +76,7 @@ class SweepConfig:
             "replan_orders": [order.value for order in self.replan_orders],
             "time_budgets_seconds": list(self.time_budgets_seconds),
             "neighbourhood": self.neighbourhood.value,
+            "engine": self.mode.value,
             "solver_seed": self.solver_seed,
             "max_seed_attempts": self.max_seed_attempts,
             "workers": self.workers,
@@ -95,7 +99,8 @@ def load_sweep_config(path: str | Path) -> SweepConfig:
         base_seed=int(scenarios.get("base_seed", 0)),
         max_seed_attempts=int(scenarios.get("max_seed_attempts", 5)),
         group_sizes=tuple(int(g) for g in policy["group_sizes"]),
-        neighbourhood=Neighbourhood(policy.get("neighbourhood", "delay_based")),
+        neighbourhood=Neighbourhood(policy.get("neighbourhood", "adaptive")),
+        mode=SearchMode(policy.get("engine", "original")),
         replan_orders=tuple(ReplanOrder(order) for order in orders),
         time_budgets_seconds=tuple(float(b) for b in data["time_budgets_seconds"]),
         solver_seed=int(data.get("solver_seed", 0)),

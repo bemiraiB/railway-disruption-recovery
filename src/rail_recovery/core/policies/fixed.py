@@ -4,7 +4,9 @@ The fixed policy uses the same group size, neighbourhood rule and replanning
 order in every LNS iteration, whatever the remaining time budget. Because it
 ignores the budget, one run with the largest budget also gives the result for
 every smaller budget: the incumbent at time ``b`` is exactly what a run stopped
-at ``b`` would return.
+at ``b`` would return. (In ``ORIGINAL`` mode the per-iteration time limit is a
+hundredth of the budget, so this holds as long as no single iteration hits that
+limit, which is the normal case on our scenarios.)
 
 Purpose:
     Describe the fixed-policy baseline for one-shot solver runs: one group size,
@@ -27,7 +29,7 @@ from __future__ import annotations
 from dataclasses import dataclass
 from typing import ClassVar
 
-from rail_recovery.core.domain import Neighbourhood, ReplanOrder
+from rail_recovery.core.domain import Neighbourhood, ReplanOrder, SearchMode
 from rail_recovery.core.settings import SearchSettings
 
 
@@ -36,8 +38,9 @@ class FixedPolicy:
     """MAPF-LNS with a constant group size and replanning order."""
 
     group_size: int
-    neighbourhood: Neighbourhood = Neighbourhood.DELAY_BASED
+    neighbourhood: Neighbourhood = Neighbourhood.ADAPTIVE
     replan_order: ReplanOrder = ReplanOrder.RANDOM
+    mode: SearchMode = SearchMode.ORIGINAL
 
     #: The policy's choices do not depend on the time budget.
     budget_aware: ClassVar[bool] = False
@@ -59,4 +62,5 @@ class FixedPolicy:
             neighbourhood=self.neighbourhood,
             replan_order=self.replan_order,
             seed=seed,
+            mode=self.mode,
         )

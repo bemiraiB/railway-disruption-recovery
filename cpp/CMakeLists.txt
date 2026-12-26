@@ -27,8 +27,10 @@ add_library(rail_recovery_core STATIC
   src/space_time_astar.cpp
   src/delay_propagation.cpp
   src/lns_session.cpp
+  src/lns_loop.cpp
   src/initial_solution.cpp
   src/neighbourhood.cpp
+  src/neighbourhood_mapf_lns.cpp
   src/repair_solver.cpp)
 target_include_directories(rail_recovery_core PUBLIC include)
 set_target_properties(rail_recovery_core PROPERTIES POSITION_INDEPENDENT_CODE ON)

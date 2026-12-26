@@ -6,6 +6,28 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 
 ## [Unreleased]
 
+### Changed
+
+- The LNS engine now follows MAPF-LNS (Li et al., IJCAI 2021) by default: agent-based,
+  map-based and random neighbourhoods chosen by adaptive LNS, strictly-better acceptance with
+  early stop, a per-iteration time limit of a hundredth of the budget, random A\* tie-breaking
+  and a random-order prioritized first plan. The earlier rules are kept as
+  `SearchMode.LEGACY` (`engine: legacy` in sweep configs); the existing sweep configs, the
+  scenario generator and the controller experiments are pinned to it, so earlier results
+  reproduce exactly.
+
+### Added
+
+- Classic MAPF mode (agents stay at their targets) and a MovingAI map reader
+  (`rail_recovery.adapters.movingai`).
+- Exact reproduction of the MAPF-LNS paper's Table 4 (`configs/parity/paper_table4.yaml`):
+  per-row neighbourhood size and reference first-plan solver, runs that find no plan recorded
+  as unsolved, a paper-comparison table, and the results page
+  `docs/results/2026-12-22-mapf-lns-table4/`.
+- Parity check against the MAPF-LNS reference program (`scripts/run_parity.py`,
+  `configs/parity/paper_maps.yaml`), its how-to guide, an explanation page listing every
+  difference, and the results page `docs/results/2026-12-21-mapf-lns-parity/`.
+
 ## [controller-v0.1.0] - 2026-12-20
 
 First complete version of the controller, evaluated in one full run on 50 unseen

@@ -5,6 +5,7 @@ Command-line entry points. Scripts stay thin: they parse arguments, load a confi
 | Script | Purpose |
 |---|---|
 | `run_baseline_sweep.py` | Sweep repair-group sizes and time budgets for the fixed-policy baseline; writes CSV tables and a figure |
+| `run_parity.py` | Run the original MAPF-LNS program and our engine on the same MovingAI benchmarks and compare them (see `docs/how-to/run-the-parity-check.md`) |
 
 ```bash
 python scripts/run_baseline_sweep.py --config configs/sweeps/smoke.yaml

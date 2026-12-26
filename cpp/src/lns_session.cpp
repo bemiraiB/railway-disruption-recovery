@@ -1,9 +1,9 @@
-// LnsSession: construction, single-train planning, delays and the LNS loop.
+// LnsSession: construction, single-train planning, delays and the first plan.
 //
 // Purpose:
 //   Implement the core of the step-wise search: validate the trains, compute
-//   free-flow arrivals, build the initial plan, and run bounded LNS segments
-//   that keep a new group plan only when total delay does not grow.
+//   free-flow arrivals, single-train planning, delays and the initial plan.
+//   The LNS loop itself is in lns_loop.cpp.
 //
 // Inputs:
 //   See lns_session.hpp: graph, agents, time, horizon, seed, then
@@ -40,16 +40,18 @@ double seconds_since(Clock::time_point start) {
 }  // namespace
 
 LnsSession::LnsSession(std::shared_ptr<const RailGraph> graph, std::vector<AgentSpec> agents,
-                       int current_time, int horizon, std::uint64_t seed)
+                       int current_time, int horizon, std::uint64_t seed,
+                       bool stay_at_target)
     : graph_(std::move(graph)),
       agents_(std::move(agents)),
       current_time_(current_time),
       horizon_(horizon),
-      reservations_(graph_ ? graph_->num_cells() : 0),
+      reservations_(graph_ ? graph_->num_cells() : 0, stay_at_target),
       random_(seed) {
   if (!graph_) throw std::invalid_argument("LnsSession: graph must not be null");
   const int num_agents = static_cast<int>(agents_.size());
   free_flow_.assign(num_agents, -1);
+  tabu_.assign(num_agents, 0);
   paths_.assign(num_agents, Path{});
   auto table = std::make_shared<DistanceTable>();
   for (int i = 0; i < num_agents; ++i) {
@@ -104,6 +106,8 @@ std::optional<Path> LnsSession::plan_single(int agent) {
   request.horizon = horizon_;
   request.distances = &distances(spec.target_cell);
   request.max_expansions = max_expansions_;
+  request.random_ties = random_ties_;
+  if (random_ties_) request.tie_seed = random_.below(UINT64_MAX);
   return find_path(*graph_, reservations_, request);
 }
 
@@ -124,17 +128,19 @@ std::vector<long long> LnsSession::train_delays() const {
   return delays;
 }
 
-void LnsSession::initialize(InitialSolution initial, int max_expansions_per_search) {
+void LnsSession::initialize(InitialSolution initial, int max_expansions_per_search,
+                            SearchMode mode, double max_seconds) {
   if (initialized_) throw std::logic_error("LnsSession: initialize() called twice");
   const Clock::time_point start = Clock::now();
   max_expansions_ = max_expansions_per_search;
+  random_ties_ = mode == SearchMode::kOriginal;
 
   std::string error;
   bool built = false;
   if (initial == InitialSolution::kDelayPropagation) {
     built = build_delay_propagation(&error);
   } else {
-    built = build_prioritized();
+    built = build_prioritized(mode, max_seconds);
     if (!built) error = "prioritized planning found no plan";
   }
   if (!built) throw std::runtime_error(error);
@@ -149,78 +155,6 @@ void LnsSession::initialize(InitialSolution initial, int max_expansions_per_sear
   initialized_ = true;
   initial_delay_ = total_delay();
   initial_seconds_ = seconds_since(start);
-}
-
-SegmentResult LnsSession::run(const SegmentRequest& request) {
-  if (!initialized_) throw std::logic_error("LnsSession: run() before initialize()");
-  if (request.group_size < 1) {
-    throw std::invalid_argument("SegmentRequest: group_size must be >= 1");
-  }
-  const Clock::time_point start = Clock::now();
-  SegmentResult result;
-  long long delay = total_delay();
-  result.delay_before = delay;
-
-  const int group_size = std::min<int>(request.group_size, static_cast<int>(active_.size()));
-  std::vector<Path> saved;
-  while (group_size > 0) {
-    if (request.stop_at_zero_delay && delay == 0) break;
-    if (request.max_iterations >= 0 && result.iterations >= request.max_iterations) break;
-    if (seconds_since(start) >= request.max_seconds) break;
-    ++result.iterations;
-    ++iterations_;
-
-    std::vector<int> group = select_neighbourhood(group_size, request.neighbourhood);
-    order_group(group, request.order);
-
-    long long old_cost = 0;
-    saved.clear();
-    for (const int i : group) {
-      old_cost += paths_[i].arrival_time();
-      saved.push_back(paths_[i]);
-      reservations_.remove_path(i, paths_[i]);
-      paths_[i] = Path{};
-    }
-
-    bool ok = true;
-    long long new_cost = 0;
-    for (const int i : group) {
-      std::optional<Path> path = plan_single(i);
-      if (!path) {
-        ok = false;
-        break;
-      }
-      paths_[i] = std::move(*path);
-      reservations_.add_path(i, paths_[i]);
-      new_cost += paths_[i].arrival_time();
-    }
-
-    if (ok && new_cost <= old_cost) {
-      ++result.accepted;
-      sum_of_costs_ += new_cost - old_cost;
-      if (new_cost < old_cost) {
-        delay = total_delay();
-        const double now = initial_seconds_ + segment_seconds_ + seconds_since(start);
-        result.improvements.push_back({now, iterations_, delay, sum_of_costs_});
-      }
-    } else {
-      if (!ok) ++result.failed;
-      // Remove every new path before restoring any old one.
-      for (const int i : group) {
-        if (!paths_[i].empty()) reservations_.remove_path(i, paths_[i]);
-      }
-      for (std::size_t g = 0; g < group.size(); ++g) {
-        const int i = group[g];
-        paths_[i] = std::move(saved[g]);
-        reservations_.add_path(i, paths_[i]);
-      }
-    }
-  }
-
-  result.delay_after = delay;
-  result.seconds = seconds_since(start);
-  segment_seconds_ += result.seconds;
-  return result;
 }
 
 }  // namespace rail_recovery

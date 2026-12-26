@@ -1,9 +1,11 @@
 // RepairSolver: the one-shot solve() expressed as a single LnsSession segment.
 //
 // Purpose:
-//   Reproduce the original solve() exactly (same random-number use, same
-//   curve and limits) on top of the step-wise session, so the baseline sweep
-//   and its golden tests are unchanged by the session refactor.
+//   Run one whole search (first plan, then LNS until a limit) on top of the
+//   step-wise session. In kLegacy mode it reproduces the earlier solve()
+//   exactly (same random-number use, same curve and limits), so the golden
+//   tests still pin it; in kOriginal mode it also sets the MAPF-LNS
+//   per-iteration time limit (a hundredth of the budget).
 //
 // Inputs:
 //   An InitialSolution choice and LnsSettings.
@@ -36,7 +38,11 @@ SolveResult RepairSolver::solve(InitialSolution initial, const LnsSettings& sett
   LnsSession session = prototype_;
   session.reseed(settings.seed);
   try {
-    session.initialize(initial, settings.max_expansions_per_search);
+    const double initial_limit = settings.time_budget_seconds > 0
+                                     ? settings.time_budget_seconds
+                                     : std::numeric_limits<double>::infinity();
+    session.initialize(initial, settings.max_expansions_per_search, settings.mode,
+                       initial_limit);
   } catch (const std::runtime_error& error) {
     result.success = false;
     result.message = error.what();
@@ -54,6 +60,12 @@ SolveResult RepairSolver::solve(InitialSolution initial, const LnsSettings& sett
   request.group_size = settings.group_size;
   request.neighbourhood = settings.neighbourhood;
   request.order = settings.replan_order;
+  request.mode = settings.mode;
+  if (settings.replan_seconds >= 0) {
+    request.replan_seconds = settings.replan_seconds;
+  } else if (settings.mode == SearchMode::kOriginal && settings.time_budget_seconds > 0) {
+    request.replan_seconds = settings.time_budget_seconds / 100.0;  // as in MAPF-LNS
+  }
   request.max_iterations = settings.max_iterations;
   request.stop_at_zero_delay = settings.stop_at_zero_delay;
   request.max_seconds = settings.time_budget_seconds > 0

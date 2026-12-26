@@ -33,6 +33,7 @@ from rail_recovery.core.domain import (
     Neighbourhood,
     RepairResult,
     ReplanOrder,
+    SearchMode,
     TrainPath,
     TrainSnapshot,
     TrainStatus,
@@ -51,6 +52,13 @@ INITIAL = {
 NEIGHBOURHOOD = {
     Neighbourhood.RANDOM: _lns_core.NeighbourhoodStrategy.RANDOM,
     Neighbourhood.DELAY_BASED: _lns_core.NeighbourhoodStrategy.DELAY_BASED,
+    Neighbourhood.AGENT_BASED: _lns_core.NeighbourhoodStrategy.AGENT_BASED,
+    Neighbourhood.MAP_BASED: _lns_core.NeighbourhoodStrategy.MAP_BASED,
+    Neighbourhood.ADAPTIVE: _lns_core.NeighbourhoodStrategy.ADAPTIVE,
+}
+MODE = {
+    SearchMode.ORIGINAL: _lns_core.SearchMode.ORIGINAL,
+    SearchMode.LEGACY: _lns_core.SearchMode.LEGACY,
 }
 ORDER = {
     ReplanOrder.RANDOM: _lns_core.ReplanOrder.RANDOM,
@@ -91,6 +99,8 @@ def to_core_settings(settings: SearchSettings) -> _lns_core.LnsSettings:
     core.replan_order = ORDER[settings.replan_order]
     core.seed = settings.seed
     core.stop_at_zero_delay = settings.stop_at_zero_delay
+    core.mode = MODE[settings.mode]
+    core.replan_seconds = -1.0 if settings.replan_seconds is None else settings.replan_seconds
     return core
 
 

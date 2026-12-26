@@ -73,7 +73,7 @@ def run_scenario(config: SweepConfig, scenario_index: int) -> ScenarioOutcome:
 
     outcome = ScenarioOutcome(scenario_index, seed)
     for group_size, order in product(config.group_sizes, config.replan_orders):
-        policy = FixedPolicy(group_size, config.neighbourhood, order)
+        policy = FixedPolicy(group_size, config.neighbourhood, order, config.mode)
         settings = policy.search_settings(config.max_budget, config.solver_seed + scenario_index)
         result = solve(scenario.problem, settings, InitialSolution.DELAY_PROPAGATION)
         if not result.success:

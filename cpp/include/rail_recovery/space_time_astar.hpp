@@ -17,6 +17,7 @@
 
 #pragma once
 
+#include <cstdint>
 #include <optional>
 #include <vector>
 
@@ -36,6 +37,10 @@ struct SearchRequest {
   int horizon = 0;              // latest time step the search considers
   const std::vector<int>* distances = nullptr;  // RailGraph::distances_to(target_cell)
   int max_expansions = 2000000;
+  // Among equally good nodes, pick at random (as MAPF-LNS does) instead of by creation
+  // order. `tie_seed` makes the choice reproducible.
+  bool random_ties = false;
+  std::uint64_t tie_seed = 0;
 };
 
 // Returns the earliest-arrival path, or std::nullopt when the target cannot be

@@ -58,11 +58,21 @@ class RailGraph {
   // or kUnreachable. Computed with a backward breadth-first search.
   std::vector<int> distances_to(int target_cell) const;
 
+  // Cells joined to `cell` by a track in either direction, in ascending order. Its size is
+  // the cell's degree; a cell of degree 3 or more is an intersection (MAPF-LNS map rule).
+  const std::vector<int>& cell_neighbours(int cell) const { return cell_neighbours_[cell]; }
+
+  // True when, in every cell, all four headings allow the same moves (an open grid, as in
+  // classic MAPF). The heading then never matters and searches can ignore it.
+  bool heading_free() const { return heading_free_; }
+
  private:
   int height_;
   int width_;
   std::vector<std::vector<int>> successors_;
   std::vector<std::vector<int>> predecessors_;
+  std::vector<std::vector<int>> cell_neighbours_;
+  bool heading_free_ = true;
 };
 
 }  // namespace rail_recovery

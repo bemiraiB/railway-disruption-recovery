@@ -4,7 +4,7 @@ External projects this repository builds on, included as **git submodules pinned
 
 | Path | Upstream | Pinned commit | License | Role |
 |---|---|---|---|---|
-| `mapf_lns/` | [Jiaoyang-Li/MAPF-LNS](https://github.com/Jiaoyang-Li/MAPF-LNS) | `95785de` | USC Research License (non-commercial) | Anytime MAPF-LNS reference implementation; not built or linked |
+| `mapf_lns/` | [Jiaoyang-Li/MAPF-LNS](https://github.com/Jiaoyang-Li/MAPF-LNS) | `95785de` | USC Research License (non-commercial) | Anytime MAPF-LNS reference implementation; not built or linked by this repository. Users may build it locally, outside the repository, for the parity check (see `docs/how-to/run-the-parity-check.md`) |
 | `mapf_lns2/` | [Jiaoyang-Li/MAPF-LNS2](https://github.com/Jiaoyang-Li/MAPF-LNS2) | `1369823` | USC Research License (non-commercial); PIBT code under MIT | LNS-based repair of colliding plans; reference only |
 | `flatland_2020_solution/` | [Jiaoyang-Li/Flatland](https://github.com/Jiaoyang-Li/Flatland/tree/Flatland2020_solution), branch `Flatland2020_solution` | `6667f18` | USC Research License (non-commercial) | Reference for coupling a C++ MAPF-LNS solver to Flatland |
 | `mapf_lns_unified/` | [ChristinaTan0704/mapf-lns-unified](https://github.com/ChristinaTan0704/mapf-lns-unified) | `d8fab81` | No license file found | Reference only; not checked out by default, and no code is used |

@@ -170,6 +170,178 @@
    "iterations": 40,
    "paths": "8214e2b18c87b467"
   },
+  "smoke2-original-adaptive-random-seed0": {
+   "curve": [
+    [
+     0,
+     59
+    ],
+    [
+     3,
+     43
+    ],
+    [
+     5,
+     42
+    ],
+    [
+     8,
+     35
+    ],
+    [
+     30,
+     33
+    ],
+    [
+     35,
+     26
+    ]
+   ],
+   "iterations": 40,
+   "paths": "1392c0cefe1c7604"
+  },
+  "smoke2-original-adaptive-random-seed7": {
+   "curve": [
+    [
+     0,
+     59
+    ],
+    [
+     3,
+     51
+    ],
+    [
+     9,
+     39
+    ],
+    [
+     11,
+     26
+    ]
+   ],
+   "iterations": 40,
+   "paths": "8214e2b18c87b467"
+  },
+  "smoke2-original-agent_based-random-seed0": {
+   "curve": [
+    [
+     0,
+     59
+    ],
+    [
+     9,
+     43
+    ],
+    [
+     27,
+     35
+    ],
+    [
+     33,
+     29
+    ]
+   ],
+   "iterations": 40,
+   "paths": "9df9dac259fee4d4"
+  },
+  "smoke2-original-agent_based-random-seed7": {
+   "curve": [
+    [
+     0,
+     59
+    ],
+    [
+     2,
+     29
+    ],
+    [
+     4,
+     26
+    ]
+   ],
+   "iterations": 40,
+   "paths": "e504158cece26b72"
+  },
+  "smoke2-original-map_based-random-seed0": {
+   "curve": [
+    [
+     0,
+     59
+    ],
+    [
+     1,
+     43
+    ],
+    [
+     5,
+     29
+    ],
+    [
+     17,
+     26
+    ]
+   ],
+   "iterations": 40,
+   "paths": "e504158cece26b72"
+  },
+  "smoke2-original-map_based-random-seed7": {
+   "curve": [
+    [
+     0,
+     59
+    ],
+    [
+     1,
+     43
+    ],
+    [
+     4,
+     38
+    ],
+    [
+     5,
+     26
+    ]
+   ],
+   "iterations": 40,
+   "paths": "e504158cece26b72"
+  },
+  "smoke2-original-random-random-seed0": {
+   "curve": [
+    [
+     0,
+     59
+    ],
+    [
+     1,
+     26
+    ]
+   ],
+   "iterations": 40,
+   "paths": "e504158cece26b72"
+  },
+  "smoke2-original-random-random-seed7": {
+   "curve": [
+    [
+     0,
+     59
+    ],
+    [
+     1,
+     49
+    ],
+    [
+     3,
+     31
+    ],
+    [
+     10,
+     26
+    ]
+   ],
+   "iterations": 40,
+   "paths": "f7458325634d061c"
+  },
   "smoke2-random-agent_id-seed0": {
    "curve": [
     [

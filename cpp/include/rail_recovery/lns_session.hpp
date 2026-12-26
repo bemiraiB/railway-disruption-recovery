@@ -9,8 +9,11 @@
 //
 // Inputs:
 //   A rail graph, one AgentSpec per train, the current time step, a search
-//   horizon and a random seed; then an InitialSolution choice and a sequence
-//   of SegmentRequests.
+//   horizon, a random seed and whether agents stay at their targets (classic
+//   MAPF; false for Flatland trains, which leave the map); then an
+//   InitialSolution choice and a sequence of SegmentRequests. The adaptive
+//   neighbourhood weights and the agent-based tabu list live in the session,
+//   so they carry over from one segment to the next.
 //
 // Outputs:
 //   A SegmentResult per run() call, and accessors for the current plans,
@@ -19,7 +22,7 @@
 // Example:
 //   LnsSession session(graph, agents, /*current_time=*/12, /*horizon=*/600, /*seed=*/0);
 //   session.initialize(InitialSolution::kDelayPropagation, 2000000);
-//   SegmentRequest request;
+//   SegmentRequest request;  // MAPF-LNS rules (adaptive neighbourhoods) by default
 //   request.group_size = 8;
 //   request.max_seconds = 0.125;
 //   SegmentResult result = session.run(request);
@@ -27,9 +30,12 @@
 
 #pragma once
 
+#include <array>
 #include <cstdint>
 #include <memory>
+#include <limits>
 #include <optional>
+#include <set>
 #include <string>
 #include <unordered_map>
 #include <vector>
@@ -45,11 +51,15 @@ class LnsSession {
  public:
   // Throws std::invalid_argument when a train's target or start is invalid or unreachable.
   LnsSession(std::shared_ptr<const RailGraph> graph, std::vector<AgentSpec> agents,
-             int current_time, int horizon, std::uint64_t seed);
+             int current_time, int horizon, std::uint64_t seed, bool stay_at_target = false);
 
   // Builds the first feasible plan and starts the session clock. Throws
   // std::runtime_error when no plan is found and std::logic_error when called twice.
-  void initialize(InitialSolution initial, int max_expansions_per_search);
+  // `mode` and `max_seconds` only matter for prioritized planning: kOriginal retries
+  // random orders until one succeeds or `max_seconds` pass.
+  void initialize(InitialSolution initial, int max_expansions_per_search,
+                  SearchMode mode = SearchMode::kOriginal,
+                  double max_seconds = std::numeric_limits<double>::infinity());
 
   // Runs LNS iterations with one action until a limit is reached. Throws
   // std::logic_error before initialize() and std::invalid_argument for group_size < 1.
@@ -72,6 +82,9 @@ class LnsSession {
   const std::vector<Path>& paths() const { return paths_; }
   const std::vector<int>& free_flow() const { return free_flow_; }
   const std::vector<AgentSpec>& agents() const { return agents_; }
+  bool stay_at_target() const { return reservations_.stay_at_target(); }
+  // Adaptive LNS weights of the agent-based, map-based and random rules.
+  const std::array<double, 3>& adaptive_weights() const { return adaptive_weights_; }
 
  private:
   using DistanceTable = std::unordered_map<int, std::vector<int>>;
@@ -82,12 +95,28 @@ class LnsSession {
   long long delay_of(int agent) const;
 
   // initial_solution.cpp
-  bool build_prioritized();
+  bool build_prioritized(SearchMode mode, double max_seconds);
   bool build_delay_propagation(std::string* error);
 
-  // neighbourhood.cpp
-  std::vector<int> select_neighbourhood(int size, NeighbourhoodStrategy strategy);
+  // lns_loop.cpp: replan `group` in order; true and `new_cost` when it is kept.
+  bool replan_group(const std::vector<int>& group, const SegmentRequest& request,
+                    long long old_cost, long long* new_cost, bool* failed);
+
+  // neighbourhood.cpp (our own rules)
+  std::vector<int> select_neighbourhood(int size, NeighbourhoodStrategy strategy,
+                                        SearchMode mode);
   void order_group(std::vector<int>& group, ReplanOrder order);
+
+  // neighbourhood_mapf_lns.cpp (the MAPF-LNS rules); an empty group means "no usable group"
+  enum AdaptiveRule : int { kRuleAgentBased = 0, kRuleMapBased = 1, kRuleRandom = 2 };
+  int choose_adaptive_rule();
+  void update_adaptive_weight(int rule, long long improvement, int group_size);
+  std::vector<int> agent_based_neighbourhood(int size);
+  std::vector<int> map_based_neighbourhood(int size);
+  std::vector<int> random_neighbourhood(int size);
+  int most_delayed_outside_tabu();
+  void random_walk(int agent, int index, std::set<int>& group, int size);
+  void collect_intersection_agents(int cell, std::set<int>& group, int size);
 
   std::shared_ptr<const RailGraph> graph_;
   std::shared_ptr<const DistanceTable> distances_;
@@ -108,6 +137,14 @@ class LnsSession {
   int iterations_ = 0;
   int max_expansions_ = 2000000;
   bool initialized_ = false;
+  bool random_ties_ = false;  // break A* ties at random (kOriginal mode)
+
+  // MAPF-LNS state that persists across iterations and segments.
+  std::array<double, 3> adaptive_weights_{{1.0, 1.0, 1.0}};
+  int last_rule_ = -1;
+  std::vector<char> tabu_;  // agent-based rule: trains recently used as the seed train
+  int tabu_count_ = 0;
+  std::vector<int> intersections_;  // cells of degree >= 3, filled on first use
 };
 
 }  // namespace rail_recovery
