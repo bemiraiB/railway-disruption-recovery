@@ -1,0 +1,781 @@
+{
+ "smi_close_0": {
+  "best": 679,
+  "source": "DISPLIB list",
+  "proven": true,
+  "DISPLIB list": 679
+ },
+ "smi_close_1": {
+  "best": 4316,
+  "source": "DISPLIB list",
+  "proven": true,
+  "DISPLIB list": 4316
+ },
+ "smi_close_2": {
+  "best": 1331,
+  "source": "DISPLIB list",
+  "proven": true,
+  "DISPLIB list": 1331
+ },
+ "smi_close_3": {
+  "best": 1860,
+  "source": "DISPLIB list",
+  "proven": true,
+  "DISPLIB list": 1860
+ },
+ "smi_close_4": {
+  "best": 24225,
+  "source": "DISPLIB list",
+  "proven": true,
+  "DISPLIB list": 24225
+ },
+ "smi_close_5": {
+  "best": 314,
+  "source": "DISPLIB list",
+  "proven": true,
+  "DISPLIB list": 314
+ },
+ "smi_close_6": {
+  "best": 21034,
+  "source": "DISPLIB list",
+  "proven": true,
+  "DISPLIB list": 21034
+ },
+ "smi_close_7": {
+  "best": 582,
+  "source": "DISPLIB list",
+  "proven": true,
+  "DISPLIB list": 582
+ },
+ "smi_close_8": {
+  "best": 3413,
+  "source": "DISPLIB list",
+  "proven": true,
+  "DISPLIB list": 3413
+ },
+ "smi_headway_0": {
+  "best": 1483,
+  "source": "DISPLIB list",
+  "proven": true,
+  "DISPLIB list": 1483
+ },
+ "smi_headway_1": {
+  "best": 5040,
+  "source": "DISPLIB list",
+  "proven": true,
+  "DISPLIB list": 5040
+ },
+ "smi_headway_2": {
+  "best": 2888,
+  "source": "DISPLIB list",
+  "proven": true,
+  "DISPLIB list": 2888
+ },
+ "smi_headway_3": {
+  "best": 3552,
+  "source": "DISPLIB list",
+  "proven": true,
+  "DISPLIB list": 3552
+ },
+ "smi_headway_4": {
+  "best": 24797,
+  "source": "DISPLIB list",
+  "proven": true,
+  "DISPLIB list": 24797
+ },
+ "smi_headway_5": {
+  "best": 869,
+  "source": "DISPLIB list",
+  "proven": true,
+  "DISPLIB list": 869
+ },
+ "smi_headway_6": {
+  "best": 22236,
+  "source": "DISPLIB list",
+  "proven": true,
+  "DISPLIB list": 22236
+ },
+ "smi_headway_7": {
+  "best": 1150,
+  "source": "DISPLIB list",
+  "proven": true,
+  "DISPLIB list": 1150
+ },
+ "smi_headway_8": {
+  "best": 5159,
+  "source": "DISPLIB list",
+  "proven": true,
+  "DISPLIB list": 5159
+ },
+ "smi_headway_9": {
+  "best": 16006,
+  "source": "DISPLIB list",
+  "proven": true,
+  "DISPLIB list": 16006
+ },
+ "smi_headway_10": {
+  "best": 9007,
+  "source": "DISPLIB list",
+  "proven": true,
+  "DISPLIB list": 9007
+ },
+ "smi_headway_11": {
+  "best": 5579,
+  "source": "DISPLIB list",
+  "proven": true,
+  "DISPLIB list": 5579
+ },
+ "nor1_critical_0": {
+  "best": 4133,
+  "source": "DISPLIB list",
+  "proven": true,
+  "DISPLIB list": 4133
+ },
+ "nor1_critical_1": {
+  "best": 2416,
+  "source": "DISPLIB list",
+  "proven": true,
+  "DISPLIB list": 2416
+ },
+ "nor1_critical_2": {
+  "best": 3775,
+  "source": "DISPLIB list",
+  "proven": true,
+  "DISPLIB list": 3775
+ },
+ "nor1_critical_3": {
+  "best": 8016,
+  "source": "DISPLIB list",
+  "proven": true,
+  "DISPLIB list": 8016
+ },
+ "nor1_critical_4": {
+  "best": 1506,
+  "source": "DISPLIB list",
+  "proven": true,
+  "DISPLIB list": 1506
+ },
+ "nor1_critical_5": {
+  "best": 2677,
+  "source": "DISPLIB list",
+  "proven": true,
+  "DISPLIB list": 2677
+ },
+ "nor1_critical_6": {
+  "best": 4491,
+  "source": "DISPLIB list",
+  "proven": true,
+  "DISPLIB list": 4491
+ },
+ "nor1_critical_7": {
+  "best": 4137,
+  "source": "DISPLIB list",
+  "proven": true,
+  "DISPLIB list": 4137
+ },
+ "nor1_critical_8": {
+  "best": 3836,
+  "source": "DISPLIB list",
+  "proven": true,
+  "DISPLIB list": 3836
+ },
+ "nor1_critical_9": {
+  "best": 5488,
+  "source": "DISPLIB list",
+  "proven": true,
+  "DISPLIB list": 5488
+ },
+ "nor1_full_0": {
+  "best": 3299,
+  "source": "DISPLIB list",
+  "proven": true,
+  "DISPLIB list": 3299
+ },
+ "nor1_full_1": {
+  "best": 2486,
+  "source": "DISPLIB list",
+  "proven": true,
+  "DISPLIB list": 2486
+ },
+ "nor1_full_2": {
+  "best": 6046,
+  "source": "DISPLIB list",
+  "proven": true,
+  "DISPLIB list": 6046
+ },
+ "nor1_full_3": {
+  "best": 2658,
+  "source": "DISPLIB list",
+  "proven": true,
+  "DISPLIB list": 2658
+ },
+ "nor1_full_4": {
+  "best": 5358,
+  "source": "DISPLIB list",
+  "proven": true,
+  "DISPLIB list": 5358
+ },
+ "nor1_full_5": {
+  "best": 3732,
+  "source": "DISPLIB list",
+  "proven": true,
+  "DISPLIB list": 3732
+ },
+ "nor1_full_6": {
+  "best": 5262,
+  "source": "DISPLIB list",
+  "proven": true,
+  "DISPLIB list": 5262
+ },
+ "nor1_full_7": {
+  "best": 1012,
+  "source": "DISPLIB list",
+  "proven": true,
+  "DISPLIB list": 1012
+ },
+ "nor1_full_8": {
+  "best": 5370,
+  "source": "DISPLIB list",
+  "proven": true,
+  "DISPLIB list": 5370
+ },
+ "nor1_full_9": {
+  "best": 6076,
+  "source": "DISPLIB list",
+  "proven": true,
+  "DISPLIB list": 6076
+ },
+ "nor2_1": {
+  "best": 4937,
+  "source": "DISPLIB list",
+  "proven": true,
+  "DISPLIB list": 4937
+ },
+ "nor2_2": {
+  "best": 4619,
+  "source": "DISPLIB list",
+  "proven": true,
+  "DISPLIB list": 4619
+ },
+ "nor2_3": {
+  "best": 5500,
+  "source": "DISPLIB list",
+  "proven": true,
+  "DISPLIB list": 5500
+ },
+ "nor2_4": {
+  "best": 6186,
+  "source": "DISPLIB list",
+  "proven": true,
+  "DISPLIB list": 6186
+ },
+ "nor2_5": {
+  "best": 5416,
+  "source": "DISPLIB list",
+  "proven": true,
+  "DISPLIB list": 5416
+ },
+ "nor3_1": {
+  "best": 3667,
+  "source": "DISPLIB list",
+  "proven": true,
+  "DISPLIB list": 3667
+ },
+ "nor3_2": {
+  "best": 5740,
+  "source": "DISPLIB list",
+  "proven": true,
+  "DISPLIB list": 5740
+ },
+ "nor3_3": {
+  "best": 5562,
+  "source": "DISPLIB list",
+  "proven": true,
+  "DISPLIB list": 5562
+ },
+ "nor3_4": {
+  "best": 4605,
+  "source": "DISPLIB list",
+  "proven": true,
+  "DISPLIB list": 4605
+ },
+ "nor3_5": {
+  "best": 2923,
+  "source": "DISPLIB list",
+  "proven": true,
+  "DISPLIB list": 2923
+ },
+ "nor4_large_1": {
+  "best": 9551,
+  "source": "DISPLIB list",
+  "proven": true,
+  "DISPLIB list": 9551
+ },
+ "nor4_large_2": {
+  "best": 8439,
+  "source": "DISPLIB list",
+  "proven": true,
+  "DISPLIB list": 8439
+ },
+ "nor4_large_3": {
+  "best": 11985,
+  "source": "DISPLIB list",
+  "proven": true,
+  "DISPLIB list": 11985
+ },
+ "nor4_large_4": {
+  "best": 13260,
+  "source": "ATMOS 2026",
+  "proven": true,
+  "DISPLIB list": 13261,
+  "ATMOS 2026": 13260
+ },
+ "nor4_large_5": {
+  "best": 8043,
+  "source": "DISPLIB list",
+  "proven": true,
+  "DISPLIB list": 8043
+ },
+ "nor4_small_1": {
+  "best": 8972,
+  "source": "DISPLIB list",
+  "proven": true,
+  "DISPLIB list": 8972
+ },
+ "nor4_small_2": {
+  "best": 11217,
+  "source": "DISPLIB list",
+  "proven": true,
+  "DISPLIB list": 11217
+ },
+ "nor4_small_3": {
+  "best": 7924,
+  "source": "DISPLIB list",
+  "proven": true,
+  "DISPLIB list": 7924
+ },
+ "nor4_small_4": {
+  "best": 8189,
+  "source": "DISPLIB list",
+  "proven": true,
+  "DISPLIB list": 8189
+ },
+ "nor4_small_5": {
+  "best": 12144,
+  "source": "DISPLIB list",
+  "proven": true,
+  "DISPLIB list": 12144
+ },
+ "nor5_large_1": {
+  "best": 72713,
+  "source": "ATMOS 2026",
+  "proven": false,
+  "DISPLIB list": 72799,
+  "ATMOS 2026": 72713
+ },
+ "nor5_large_2": {
+  "best": 76410,
+  "source": "ATMOS 2026",
+  "proven": false,
+  "DISPLIB list": 77118,
+  "ATMOS 2026": 76410
+ },
+ "nor5_large_3": {
+  "best": 69910,
+  "source": "ATMOS 2026",
+  "proven": false,
+  "DISPLIB list": 70026,
+  "ATMOS 2026": 69910
+ },
+ "nor5_large_4": {
+  "best": 69519,
+  "source": "DISPLIB list",
+  "proven": false,
+  "DISPLIB list": 69519,
+  "ATMOS 2026": 69519
+ },
+ "nor5_large_5": {
+  "best": 67277,
+  "source": "ATMOS 2026",
+  "proven": false,
+  "DISPLIB list": 67312,
+  "ATMOS 2026": 67277
+ },
+ "nor5_small_1": {
+  "best": 57443,
+  "source": "ATMOS 2026",
+  "proven": false,
+  "DISPLIB list": 57554,
+  "ATMOS 2026": 57443
+ },
+ "nor5_small_2": {
+  "best": 66751,
+  "source": "DISPLIB list",
+  "proven": false,
+  "DISPLIB list": 66751,
+  "ATMOS 2026": 66751
+ },
+ "nor5_small_3": {
+  "best": 57446,
+  "source": "DISPLIB list",
+  "proven": true,
+  "DISPLIB list": 57446,
+  "ATMOS 2026": 57446
+ },
+ "nor5_small_4": {
+  "best": 57361,
+  "source": "ATMOS 2026",
+  "proven": true,
+  "DISPLIB list": 58484,
+  "ATMOS 2026": 57361
+ },
+ "nor5_small_5": {
+  "best": 62744,
+  "source": "DISPLIB list",
+  "proven": false,
+  "DISPLIB list": 62744,
+  "ATMOS 2026": 62744
+ },
+ "swi_1": {
+  "best": 0,
+  "source": "DISPLIB list",
+  "proven": true,
+  "DISPLIB list": 0
+ },
+ "swi_2": {
+  "best": 0,
+  "source": "DISPLIB list",
+  "proven": true,
+  "DISPLIB list": 0
+ },
+ "swi_3": {
+  "best": 0,
+  "source": "DISPLIB list",
+  "proven": true,
+  "DISPLIB list": 0
+ },
+ "swi_4": {
+  "best": 0,
+  "source": "DISPLIB list",
+  "proven": true,
+  "DISPLIB list": 0
+ },
+ "swi_5": {
+  "best": 0,
+  "source": "DISPLIB list",
+  "proven": true,
+  "DISPLIB list": 0
+ },
+ "swi_6": {
+  "best": 0,
+  "source": "DISPLIB list",
+  "proven": true,
+  "DISPLIB list": 0
+ },
+ "swi_7": {
+  "best": 0,
+  "source": "DISPLIB list",
+  "proven": true,
+  "DISPLIB list": 0
+ },
+ "swi_8": {
+  "best": 0,
+  "source": "DISPLIB list",
+  "proven": true,
+  "DISPLIB list": 0
+ },
+ "swi_9": {
+  "best": 0,
+  "source": "DISPLIB list",
+  "proven": true,
+  "DISPLIB list": 0
+ },
+ "wab_large_1": {
+  "best": 129289,
+  "source": "ETH 1 h",
+  "proven": false,
+  "DISPLIB list": 151279,
+  "ATMOS 2026": 141607,
+  "ETH 10 min": 148862,
+  "ETH 1 h": 129289
+ },
+ "wab_large_2": {
+  "best": 144017,
+  "source": "DISPLIB list",
+  "proven": false,
+  "DISPLIB list": 144017,
+  "ATMOS 2026": 145791,
+  "ETH 10 min": 164869,
+  "ETH 1 h": 144324
+ },
+ "wab_large_3": {
+  "best": 121948,
+  "source": "ATMOS 2026",
+  "proven": false,
+  "DISPLIB list": 152642,
+  "ATMOS 2026": 121948,
+  "ETH 10 min": 144652,
+  "ETH 1 h": 129241
+ },
+ "wab_large_4": {
+  "best": 133630,
+  "source": "DISPLIB list",
+  "proven": false,
+  "DISPLIB list": 133630,
+  "ATMOS 2026": 138726,
+  "ETH 10 min": 140267,
+  "ETH 1 h": 150694
+ },
+ "wab_large_5": {
+  "best": 129493,
+  "source": "ATMOS 2026",
+  "proven": false,
+  "DISPLIB list": 143886,
+  "ATMOS 2026": 129493,
+  "ETH 10 min": 146609,
+  "ETH 1 h": 131238
+ },
+ "wab_large_6": {
+  "best": 127624,
+  "source": "ATMOS 2026",
+  "proven": false,
+  "DISPLIB list": 134923,
+  "ATMOS 2026": 127624,
+  "ETH 10 min": 146285,
+  "ETH 1 h": 128161
+ },
+ "wab_large_7": {
+  "best": 125082,
+  "source": "ETH 1 h",
+  "proven": false,
+  "DISPLIB list": 146501,
+  "ATMOS 2026": 125161,
+  "ETH 10 min": 136442,
+  "ETH 1 h": 125082
+ },
+ "wab_large_8": {
+  "best": 100352,
+  "source": "ATMOS 2026",
+  "proven": false,
+  "DISPLIB list": 117051,
+  "ATMOS 2026": 100352,
+  "ETH 10 min": 119587,
+  "ETH 1 h": 106498
+ },
+ "wab_large_9": {
+  "best": 112732,
+  "source": "ETH 10 min",
+  "proven": false,
+  "DISPLIB list": 123528,
+  "ATMOS 2026": 113191,
+  "ETH 10 min": 112732,
+  "ETH 1 h": 117674
+ },
+ "wab_large_10": {
+  "best": 119841,
+  "source": "ETH 1 h",
+  "proven": false,
+  "DISPLIB list": 127116,
+  "ATMOS 2026": 130166,
+  "ETH 10 min": 129704,
+  "ETH 1 h": 119841
+ },
+ "wab_large_11": {
+  "best": 117077,
+  "source": "ETH 1 h",
+  "proven": false,
+  "DISPLIB list": 127862,
+  "ATMOS 2026": 140696,
+  "ETH 10 min": 122636,
+  "ETH 1 h": 117077
+ },
+ "wab_large_12": {
+  "best": 111613,
+  "source": "ETH 1 h",
+  "proven": false,
+  "DISPLIB list": 130225,
+  "ATMOS 2026": 133456,
+  "ETH 10 min": 125812,
+  "ETH 1 h": 111613
+ },
+ "wab_large_13": {
+  "best": 91603,
+  "source": "ATMOS 2026",
+  "proven": false,
+  "DISPLIB list": 117875,
+  "ATMOS 2026": 91603,
+  "ETH 10 min": 112263,
+  "ETH 1 h": 111539
+ },
+ "wab_large_14": {
+  "best": 113559,
+  "source": "ETH 10 min",
+  "proven": false,
+  "DISPLIB list": 123753,
+  "ATMOS 2026": 122546,
+  "ETH 10 min": 113559,
+  "ETH 1 h": 117243
+ },
+ "wab_large_15": {
+  "best": 111023,
+  "source": "ETH 1 h",
+  "proven": false,
+  "DISPLIB list": 129949,
+  "ATMOS 2026": 124887,
+  "ETH 10 min": 126544,
+  "ETH 1 h": 111023
+ },
+ "wab_large_16": {
+  "best": 107823,
+  "source": "ATMOS 2026",
+  "proven": false,
+  "DISPLIB list": 128082,
+  "ATMOS 2026": 107823,
+  "ETH 10 min": 137132,
+  "ETH 1 h": 119814
+ },
+ "wab_small_1": {
+  "best": 17055,
+  "source": "DISPLIB list",
+  "proven": false,
+  "DISPLIB list": 17055,
+  "ATMOS 2026": 18003,
+  "ETH 10 min": 18746,
+  "ETH 1 h": 21119
+ },
+ "wab_small_2": {
+  "best": 16156,
+  "source": "ATMOS 2026",
+  "proven": false,
+  "DISPLIB list": 16478,
+  "ATMOS 2026": 16156,
+  "ETH 10 min": 17994,
+  "ETH 1 h": 18793
+ },
+ "wab_small_3": {
+  "best": 18767,
+  "source": "DISPLIB list",
+  "proven": false,
+  "DISPLIB list": 18767,
+  "ATMOS 2026": 19179,
+  "ETH 10 min": 19001,
+  "ETH 1 h": 19917
+ },
+ "wab_small_4": {
+  "best": 20165,
+  "source": "DISPLIB list",
+  "proven": false,
+  "DISPLIB list": 20165,
+  "ATMOS 2026": 21103,
+  "ETH 10 min": 33430,
+  "ETH 1 h": 22607
+ },
+ "wab_small_5": {
+  "best": 24915,
+  "source": "ETH 1 h",
+  "proven": false,
+  "DISPLIB list": 25255,
+  "ATMOS 2026": 25298,
+  "ETH 10 min": 32830,
+  "ETH 1 h": 24915
+ },
+ "wab_small_6": {
+  "best": 21632,
+  "source": "ETH 1 h",
+  "proven": false,
+  "DISPLIB list": 23318,
+  "ATMOS 2026": 22540,
+  "ETH 10 min": 27993,
+  "ETH 1 h": 21632
+ },
+ "wab_small_7": {
+  "best": 21274,
+  "source": "ATMOS 2026",
+  "proven": false,
+  "DISPLIB list": 26486,
+  "ATMOS 2026": 21274,
+  "ETH 10 min": 21340,
+  "ETH 1 h": 21572
+ },
+ "wab_small_8": {
+  "best": 20138,
+  "source": "DISPLIB list",
+  "proven": false,
+  "DISPLIB list": 20138,
+  "ATMOS 2026": 27450,
+  "ETH 10 min": 22496,
+  "ETH 1 h": 21304
+ },
+ "wab_small_9": {
+  "best": 20601,
+  "source": "ATMOS 2026",
+  "proven": false,
+  "DISPLIB list": 24116,
+  "ATMOS 2026": 20601,
+  "ETH 10 min": 23560,
+  "ETH 1 h": 23074
+ },
+ "wab_small_10": {
+  "best": 24877,
+  "source": "ETH 1 h",
+  "proven": false,
+  "DISPLIB list": 28750,
+  "ATMOS 2026": 26768,
+  "ETH 10 min": 27073,
+  "ETH 1 h": 24877
+ },
+ "wab_small_11": {
+  "best": 23579,
+  "source": "ETH 1 h",
+  "proven": false,
+  "DISPLIB list": 24189,
+  "ATMOS 2026": 23676,
+  "ETH 10 min": 25752,
+  "ETH 1 h": 23579
+ },
+ "wab_small_12": {
+  "best": 22557,
+  "source": "ETH 1 h",
+  "proven": false,
+  "DISPLIB list": 22571,
+  "ATMOS 2026": 24214,
+  "ETH 10 min": 30739,
+  "ETH 1 h": 22557
+ },
+ "wab_small_13": {
+  "best": 19064,
+  "source": "DISPLIB list",
+  "proven": false,
+  "DISPLIB list": 19064,
+  "ATMOS 2026": 19324,
+  "ETH 10 min": 20131,
+  "ETH 1 h": 19856
+ },
+ "wab_small_14": {
+  "best": 19532,
+  "source": "ETH 1 h",
+  "proven": false,
+  "DISPLIB list": 19938,
+  "ATMOS 2026": 19626,
+  "ETH 10 min": 25833,
+  "ETH 1 h": 19532
+ },
+ "wab_small_15": {
+  "best": 20035,
+  "source": "ATMOS 2026",
+  "proven": false,
+  "DISPLIB list": 21392,
+  "ATMOS 2026": 20035,
+  "ETH 10 min": 22344,
+  "ETH 1 h": 22994
+ },
+ "wab_small_16": {
+  "best": 15742,
+  "source": "ATMOS 2026",
+  "proven": false,
+  "DISPLIB list": 19015,
+  "ATMOS 2026": 15742,
+  "ETH 10 min": 19514,
+  "ETH 1 h": 16090
+ }
+}

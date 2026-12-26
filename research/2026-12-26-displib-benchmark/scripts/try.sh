@@ -1,0 +1,2 @@
+cd /tmp/w; o="$2"
+for f in ${3:-txtm/*.txt}; do n=$(basename $f .txt); taskset -c 3 multi/solve_multi $f tm/$n.json seconds=$1 $o > tm/$n.log 2>&1; v=$(python3 -I ver/displib_verify.py $(find prob -name $n.json) tm/$n.json 2>&1 | grep -oE 'objective value [0-9]+|Error.*|WARN.*'); echo "$n | $v | $(grep -oE '"(score|seconds|first|after_mix|after_repair)": [0-9.]+|"(moves|moves_accepted)": [^]]*|"error.*|solve_multi.*' tm/$n.log | tr '\n' ' ')"; done
