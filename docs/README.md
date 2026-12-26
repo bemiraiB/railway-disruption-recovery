@@ -13,7 +13,8 @@ Then open http://127.0.0.1:8000. The pages follow the Diátaxis structure:
 |---|---|
 | `tutorials/` | Learning by doing, from zero to a first repaired plan |
 | `how-to/` | Step-by-step recipes for each pipeline stage |
-| `reference/` | Code reference (generated from docstrings), configs and output files |
+| `reference/` | Code reference (generated from docstrings), configs, output files and the test catalogue |
 | `explanation/` | Architecture (C4 diagrams), the controller and the test bench |
-| `design/` | The controller design document, its plan, contracts and Goldfish reviews |
+| `design/` | One design document per module: SPRINT-Rail, its parts, the DISPLIB solver, the controller |
 | `adr/` | Architecture decision records |
+| `results/` | Register of experiments, work log, and one folder per experiment |

@@ -9,10 +9,10 @@ hide:
 <div class="rr-home" markdown>
 
 <div class="rr-stats">
-  <div class="rr-stat"><span class="rr-stat__value">50</span><span class="rr-stat__label">unseen test scenarios, 40 trains each, budgets 1 to 60 s</span></div>
-  <div class="rr-stat"><span class="rr-stat__value rr-stat__value--signal">+4.0%</span><span class="rr-stat__label">headroom over the best fixed setting (hindsight oracle)</span></div>
-  <div class="rr-stat"><span class="rr-stat__value">−1.25%</span><span class="rr-stat__label">learned controller v0.1 at short budgets, not yet significant</span></div>
-  <div class="rr-stat"><span class="rr-stat__value">102</span><span class="rr-stat__label">automated tests, strict typing and CI on every change</span></div>
+  <div class="rr-stat"><span class="rr-stat__value">21</span><span class="rr-stat__label">experiments on record, the failed ones included</span></div>
+  <div class="rr-stat"><span class="rr-stat__value rr-stat__value--signal">3.2 to 4.8%</span><span class="rr-stat__label">less lateness than rivals without an order search, average over 9 Indian lines</span></div>
+  <div class="rr-stat"><span class="rr-stat__value">−1.25%</span><span class="rr-stat__label">learned controller against a fixed setting; stopped after three more checks</span></div>
+  <div class="rr-stat"><span class="rr-stat__value">313</span><span class="rr-stat__label">automated tests, strict typing and CI on every change</span></div>
 </div>
 
 ## The problem
@@ -21,16 +21,18 @@ When a train breaks down, every train behind it is delayed. **MAPF-LNS** (multi-
 finding with large neighbourhood search) repairs the timetable by repeatedly replanning a small
 group of trains and keeping any improvement. How many trains to replan at once, and in which
 order, decides how fast the delay falls, and the best choice depends on **how much computing
-time is left**. Today that choice is fixed in advance. This project learns to make it during the
-search.
+time is left**. This project first learned to make that choice
+during the search. It did not pay off, so the work turned to the repair method itself:
+**[SPRINT-Rail](design/sprint-rail.md)**.
 
 ```mermaid
 flowchart LR
     F[Flatland 3 scenario<br/>with a breakdown] --> S[Safe first plan]
-    S --> L[LNS search<br/>replan a group of trains]
+    S --> M[Safe-mix<br/>new routes for late trains]
+    M --> L[LNS search<br/>replan a group of trains]
     L -->|better plan| L
-    C[Controller<br/>group size and order] -->|every epoch| L
-    L --> R[Best plan when<br/>time runs out]
+    L -->|stalls| O[Train-order search<br/>who goes first]
+    O --> R[Best plan when<br/>time runs out]
 ```
 
 ## Explore the documentation
@@ -73,9 +75,9 @@ flowchart LR
 
     ---
 
-    The full evaluation against fixed settings, a schedule, bandits, a teacher and an oracle.
+    Every experiment with its rule, runs and verdict, passed or failed.
 
-    [:octicons-arrow-right-24: Full run, 20 Dec 2026](results/2026-12-20-full-run/index.md)
+    [:octicons-arrow-right-24: Register of experiments](results/index.md)
 
 -   :material-scale-balance:{ .lg .middle } **Design and decisions**
 

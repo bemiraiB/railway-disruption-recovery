@@ -1,5 +1,8 @@
 # Safe-mix recovery
 
+Safe-mix is the route-repair stage of the method now called
+[SPRINT-Rail](sprint-rail.md). Code and earlier results keep the old name.
+
 *   **Status:** Built; the final test is described in the
     [pass rule](../results/2026-12-24-safe-mix/pass-rule.md)
 *   **Decision record:** [ADR-0011](../adr/0011-safe-mix-recovery.md)
@@ -79,8 +82,8 @@ cell before the repair time. The rival from MAPF-LNS2 gets the same information.
 | Safe plan | `delay_propagation` | known: keep routes and order |
 | Late timetable | `pricing/timetable_start` | known: keep the running plan |
 | Route search with walls and prices | `pricing/interval_search` | safe-interval search with prices |
-| Board and guarantee | `recovery/mix_board` | **new combination** |
-| First mix | `recovery/safe_mix` | **new combination** |
+| Board and guarantee | `recovery/mix_board` | known parts (MD-PIBT), combined for trains |
+| First mix | `recovery/safe_mix` | known parts (MD-PIBT), combined for trains |
 | Repeated safe-mix | `recovery/mix_improver` | close to PUSH, EPIBT and Compass |
 | Rival: PUSH for trains | `recovery/push_repair` | PUSH (arXiv 2608.06702), adapted |
 | Clash removal before further mixes | `recovery/collision_search` | MAPF-LNS2 (AAAI 2022), rebuilt |

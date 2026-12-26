@@ -1,5 +1,5 @@
 site_name: Railway disruption recovery
-site_description: Budget-conditioned search control for MAPF-LNS on Flatland 3
+site_description: Repairing railway timetables after a breakdown, tested on Flatland 3 and real railway cases
 site_url: https://bemiraib.github.io/railway-disruption-recovery/
 repo_url: https://github.com/bemiraiB/railway-disruption-recovery
 repo_name: bemiraiB/railway-disruption-recovery
@@ -131,27 +131,60 @@ nav:
       - Experiments: reference/python-experiments.md
       - Configs: reference/configs.md
       - Output files: reference/outputs.md
+      - Automated tests: reference/automated-tests.md
   - Results:
-      - Full run, 20 Dec 2026: results/2026-12-20-full-run/index.md
-      - MAPF-LNS parity, 21 Dec 2026: results/2026-12-21-mapf-lns-parity/index.md
-      - MAPF-LNS paper benchmark, 22 Dec 2026: results/2026-12-22-mapf-lns-table4/index.md
-      - MAPF-ARP on trains, 23 Dec 2026: results/2026-12-23-mapf-arp-trains/index.md
-      - Faster clash repair, 23 Dec 2026: results/2026-12-23-mapf-arp-repair/index.md
-      - Safe-mix after breakdowns, 24 Dec 2026: results/2026-12-24-safe-mix/index.md
-      - Safe-mix pass rule, 24 Dec 2026: results/2026-12-24-safe-mix/pass-rule.md
-      - Safe-mix against PUSH, 25 Dec 2026: results/2026-12-25-push/index.md
+      - Register of experiments: results/index.md
+      - Work log: results/work-log.md
+      - "Full controller run, 20 Dec": results/2026-12-20-full-run/index.md
+      - "Group size, 40 trains, 20 Dec": results/2026-12-20-headroom-40-trains/index.md
+      - "Controller data again, 20 Dec": results/2026-12-20-controller-reanalysis/index.md
+      - "MAPF-LNS parity, 21 Dec": results/2026-12-21-mapf-lns-parity/index.md
+      - "MAPF-LNS Table 4, 22 Dec": results/2026-12-22-mapf-lns-table4/index.md
+      - "Group size, 200-400 trains, 22 Dec": results/2026-12-22-headroom-large/index.md
+      - "Replanning order, 22 Dec": results/2026-12-22-replan-order/index.md
+      - "MAPF-ARP on trains, 23 Dec": results/2026-12-23-mapf-arp-trains/index.md
+      - "Faster clash repair, 23 Dec": results/2026-12-23-mapf-arp-repair/index.md
+      - "DISPLIB cases, 23 Dec": results/2026-12-23-displib/index.md
+      - "Order search on DISPLIB, 23 Dec": results/2026-12-23-displib-order/index.md
+      - "Order search in the simulator, 24 Dec": results/2026-12-23-train-order/index.md
+      - "Recovery measure, 24 Dec": results/2026-12-24-recovery-measure/index.md
+      - "Safe-mix, simulator, 24 Dec": results/2026-12-24-safe-mix/index.md
+      - "Safe-mix, DISPLIB, 25 Dec": results/2026-12-24-safe-mix-displib/index.md
+      - "Against PUSH, simulator, 25 Dec": results/2026-12-25-push/index.md
+      - "Against PUSH, DISPLIB, 25 Dec": results/2026-12-25-push-displib/index.md
+      - "Indian lines, 25 Dec": results/2026-12-25-indian-lines/index.md
+      - "SPRINT-Rail final test, 25 Dec": results/2026-12-25-sprint-rail/index.md
+      - "Controller's rules, 26 Dec": results/2026-12-26-controller-rules/index.md
+      - Pass rules:
+          - "MAPF-ARP on trains, 23 Dec": results/2026-12-23-mapf-arp-trains/pass-rule.md
+          - "Faster clash repair, 23 Dec": results/2026-12-23-mapf-arp-repair/pass-rule.md
+          - "DISPLIB cases, 23 Dec": results/2026-12-23-displib/pass-rule.md
+          - "Order search on DISPLIB, 23 Dec": results/2026-12-23-displib-order/pass-rule.md
+          - "Order search in the simulator, 24 Dec": results/2026-12-23-train-order/pass-rule.md
+          - "Safe-mix, simulator, 24 Dec": results/2026-12-24-safe-mix/pass-rule.md
+          - "Safe-mix, DISPLIB, 25 Dec": results/2026-12-24-safe-mix-displib/pass-rule.md
+          - "Against PUSH, simulator, 25 Dec": results/2026-12-25-push/pass-rule.md
+          - "Against PUSH, DISPLIB, 25 Dec": results/2026-12-25-push-displib/pass-rule.md
+          - "Indian lines, 25 Dec": results/2026-12-25-indian-lines/pass-rule.md
+          - "SPRINT-Rail final test, 25 Dec": results/2026-12-25-sprint-rail/pass-rule.md
+          - "Controller's rules, 26 Dec": results/2026-12-26-controller-rules/pass-rule.md
   - Explanation:
       - Architecture (C4): explanation/architecture.md
       - The controller: explanation/controller.md
+      - Data and licences: explanation/data-and-licences.md
       - The test bench: explanation/test-bench.md
       - Matching the original MAPF-LNS: explanation/mapf-lns-parity.md
+      - Better Indian railway data: explanation/indian-railway-data.md
   - Design:
-      - Design document: design/budget-controller.md
+      - SPRINT-Rail: design/sprint-rail.md
+      - Controller design: design/budget-controller.md
       - Implementation plan: design/budget-controller-implementation.md
       - Contracts: design/budget-controller-contracts.md
       - Goldfish reviews: design/reviews/README.md
       - MAPF-ARP for trains: design/mapf-arp-trains.md
       - Safe-mix recovery: design/safe-mix.md
+      - Train-order search: design/train-order-search.md
+      - DISPLIB solver: design/displib-solver.md
   - Decisions (ADRs):
       - adr/README.md
       - adr/0001-record-architecture-decisions.md
@@ -166,3 +199,5 @@ nav:
       - adr/0010-adaptive-resource-pricing.md
       - adr/0011-safe-mix-recovery.md
       - adr/0012-handover-to-order-search.md
+      - adr/0013-keep-evidence-as-it-ran.md
+      - adr/0014-separate-displib-solver.md

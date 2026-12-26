@@ -6,6 +6,13 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 
 ## [Unreleased]
 
+### Results
+
+- 21 experiments are recorded in `docs/results/index.md`, each with its verdict. The learned controller and three headroom checks
+  failed; SPRINT-Rail passed its rule on Indian lines and failed its rule in the simulator.
+- Correction: the gains of MAPF-ARP on trains (23 December) came mostly from improving a poor timetable, not from
+  recovery. The pages carry a warning.
+
 ### Changed
 
 - The LNS engine now follows MAPF-LNS (Li et al., IJCAI 2021) by default: agent-based,
@@ -18,6 +25,12 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 
 ### Added
 
+- SPRINT-Rail: safe-mix recovery, handover to a train-order search, and the rivals MAPF-LNS2, PUSH and partial replanning for trains
+  (`scripts/run_recovery_check.py`, `docs/design/sprint-rail.md`).
+- `solvers/displib/`: a second solver for public railway cases, with 12 tests, an independent plan checker and a CI job.
+- `research/`: one-off scripts kept as they ran (ADR-0013).
+- Documentation: architecture on the arc42 outline, design pages for SPRINT-Rail and the DISPLIB solver, register of experiments, work
+  log, catalogue of automated tests, data and licences, ADRs 0010 to 0014.
 - First-plan solvers from MAPF-LNS: Push and Swap in our engine
   (`InitialSolution.PUSH_AND_SWAP`, adapted from Okumura's MIT-licensed PPS code), and an
   optional module `rail_recovery._mapf_lns` that compiles the original EECBS, PPS and PP
