@@ -1,0 +1,80 @@
+54 problems, 648 runs, errors 0 , bad plans 0 []
+longest run {'sprint': 9.994, 'today': 10.052, 'lns': 9.99, 'lns2': 9.993, 'push': 10.0, 'sprintSF': 9.985}
+
+LINES: 36 problems
+  sprint vs rules    weights 16,8,4,1:  -28.8% (-46.6 to -14.6), better on 9/9 places; by minutes -20.5%
+  sprint vs fcfs     weights 16,8,4,1:  -48.9% (-63.0 to -32.8), better on 9/9 places; by minutes -44.3%
+  sprint vs rules2   weights 16,8,4,1:  -22.3% (-39.3 to -9.5), better on 9/9 places; by minutes -13.3%
+  sprint vs today    weights 16,8,4,1:   -8.1% (-13.7 to -4.0), better on 9/9 places; by minutes -5.1%
+  sprint vs lns      weights 16,8,4,1:    0.0% (-0.1 to 0.2), better on 4/9 places; by minutes 0.0%
+  sprint vs lns2     weights 16,8,4,1:    0.7% (-0.0 to 1.9), better on 3/9 places; by minutes 0.1%
+  sprint vs push     weights 16,8,4,1:    0.5% (-0.2 to 1.7), better on 3/9 places; by minutes 0.0%
+  sprint vs rules    weights 1,1/2,1/3,1/4:  -30.6% (-49.0 to -15.8), better on 9/9 places; by minutes -23.0%
+  sprint vs fcfs     weights 1,1/2,1/3,1/4:  -37.9% (-50.0 to -23.7), better on 9/9 places; by minutes -34.6%
+  sprint vs rules2   weights 1,1/2,1/3,1/4:  -27.1% (-46.8 to -11.5), better on 9/9 places; by minutes -18.8%
+  sprint vs today    weights 1,1/2,1/3,1/4:    5.0% (0.8 to 13.2), better on 0/9 places; by minutes 1.7%
+  sprint vs rules    equal weights:  -30.8% (-49.1 to -16.0), better on 9/9 places; by minutes -24.5%
+  sprint vs today    equal weights:   13.7% (5.1 to 30.1), better on 0/9 places; by minutes 7.6%
+  sprintSF vs rulesSF  superfast in class 1:  -27.6% (-45.4 to -13.3), better on 9/9 places; by minutes -19.2%
+  Rajdhani, Shatabdi, Duronto   288 trains, minutes late: {'sprint': 19.9, 'rules': 28.3, 'rules2': 20.0, 'fcfs': 73.0, 'today': 22.0, 'lns': 20.0, 'lns2': 20.0, 'push': 19.9}
+      vs rules     -29.6% (-41.0 to -1.3)
+      vs rules2     -0.5% (-2.6 to 2.2)
+  superfast, mail, express     2016 trains, minutes late: {'sprint': 37.9, 'rules': 45.9, 'rules2': 42.9, 'fcfs': 64.7, 'today': 41.3, 'lns': 37.9, 'lns2': 37.9, 'push': 38.0}
+      vs rules     -17.3% (-29.5 to -9.8)
+      vs rules2    -11.5% (-22.1 to -3.7)
+  passenger, MEMU               100 trains, minutes late: {'sprint': 53.2, 'rules': 64.4, 'rules2': 55.3, 'fcfs': 57.5, 'today': 61.1, 'lns': 52.7, 'lns2': 53.4, 'push': 53.5}
+      vs rules     -17.4% (-34.7 to -4.1)
+      vs rules2     -3.8% (-17.0 to 5.6)
+  goods                        1980 trains, minutes late: {'sprint': 52.8, 'rules': 74.5, 'rules2': 76.3, 'fcfs': 44.2, 'today': 41.9, 'lns': 52.8, 'lns2': 52.3, 'push': 52.4}
+      vs rules     -29.1% (-49.6 to -12.0)
+      vs rules2    -30.7% (-53.4 to -8.7)
+  superfast in class 1:
+  Rajdhani, Shatabdi, Duronto  1336 trains, minutes late: {'sprintSF': 29.7, 'rulesSF': 36.6}
+      vs rulesSF   -18.9% (-32.4 to -6.6)
+  superfast, mail, express      968 trains, minutes late: {'sprintSF': 44.0, 'rulesSF': 52.7}
+      vs rulesSF   -16.5% (-25.9 to -12.4)
+  passenger, MEMU               100 trains, minutes late: {'sprintSF': 53.2, 'rulesSF': 65.0}
+      vs rulesSF   -18.1% (-35.9 to -4.1)
+  goods                        1980 trains, minutes late: {'sprintSF': 54.2, 'rulesSF': 76.1}
+      vs rulesSF   -28.7% (-49.1 to -10.7)
+  passenger-carrying trains more than 15 min late, %: {'sprint': 44.8, 'rules': 50.0, 'rules2': 51.0, 'fcfs': 76.5, 'today': 49.4}
+  passenger-carrying trains more than 3 min late, %: {'sprint': 73.2, 'rules': 75.1, 'rules2': 75.5, 'fcfs': 88.7, 'today': 80.0}
+
+NETWORKS: 18 problems
+  sprint vs rules    weights 16,8,4,1:  -25.9% (-37.5 to -11.6), better on 6/6 places; by minutes -16.5%
+  sprint vs fcfs     weights 16,8,4,1:  -50.8% (-64.9 to -30.6), better on 6/6 places; by minutes -38.9%
+  sprint vs rules2   weights 16,8,4,1:  -21.2% (-31.6 to -9.5), better on 6/6 places; by minutes -12.7%
+  sprint vs today    weights 16,8,4,1:  -22.5% (-35.4 to -7.9), better on 6/6 places; by minutes -14.0%
+  sprint vs lns      weights 16,8,4,1:    0.2% (-0.4 to 0.8), better on 2/6 places; by minutes 0.1%
+  sprint vs lns2     weights 16,8,4,1:    0.4% (-0.4 to 1.4), better on 3/6 places; by minutes 0.1%
+  sprint vs push     weights 16,8,4,1:    2.1% (0.9 to 3.2), better on 1/6 places; by minutes 0.9%
+  sprint vs rules    weights 1,1/2,1/3,1/4:  -28.3% (-39.7 to -14.2), better on 6/6 places; by minutes -22.5%
+  sprint vs fcfs     weights 1,1/2,1/3,1/4:  -33.1% (-44.1 to -18.8), better on 6/6 places; by minutes -25.7%
+  sprint vs rules2   weights 1,1/2,1/3,1/4:  -26.8% (-38.9 to -13.4), better on 6/6 places; by minutes -21.2%
+  sprint vs today    weights 1,1/2,1/3,1/4:    1.1% (-0.1 to 2.3), better on 2/6 places; by minutes 1.0%
+  sprint vs rules    equal weights:  -30.1% (-41.5 to -16.6), better on 6/6 places; by minutes -26.9%
+  sprint vs today    equal weights:   21.7% (8.7 to 36.7), better on 0/6 places; by minutes 16.7%
+  sprintSF vs rulesSF  superfast in class 1:  -24.9% (-36.5 to -11.1), better on 6/6 places; by minutes -15.2%
+  Rajdhani, Shatabdi, Duronto   253 trains, minutes late: {'sprint': 49.5, 'rules': 49.6, 'rules2': 48.9, 'fcfs': 104.5, 'today': 58.6, 'lns': 49.5, 'lns2': 49.4, 'push': 49.3}
+      vs rules      -0.4% (-4.7 to 1.4)
+      vs rules2      1.2% (0.4 to 3.5)
+  superfast, mail, express     2593 trains, minutes late: {'sprint': 49.5, 'rules': 58.1, 'rules2': 53.8, 'fcfs': 88.9, 'today': 63.9, 'lns': 49.5, 'lns2': 49.4, 'push': 49.9}
+      vs rules     -14.9% (-36.6 to -4.8)
+      vs rules2     -8.1% (-21.6 to -2.5)
+  passenger, MEMU               301 trains, minutes late: {'sprint': 90.2, 'rules': 106.3, 'rules2': 108.5, 'fcfs': 90.7, 'today': 87.6, 'lns': 92.1, 'lns2': 91.1, 'push': 89.9}
+      vs rules     -15.2% (-34.5 to -6.7)
+      vs rules2    -16.9% (-35.2 to -9.0)
+  goods                        1230 trains, minutes late: {'sprint': 142.4, 'rules': 222.6, 'rules2': 232.0, 'fcfs': 76.7, 'today': 70.9, 'lns': 138.5, 'lns2': 142.1, 'push': 125.5}
+      vs rules     -36.0% (-46.6 to -21.3)
+      vs rules2    -38.6% (-49.6 to -22.4)
+  superfast in class 1:
+  Rajdhani, Shatabdi, Duronto  1593 trains, minutes late: {'sprintSF': 51.9, 'rulesSF': 57.0}
+      vs rulesSF    -8.9% (-29.5 to -1.7)
+  superfast, mail, express     1253 trains, minutes late: {'sprintSF': 47.8, 'rulesSF': 59.4}
+      vs rulesSF   -19.6% (-37.1 to -8.2)
+  passenger, MEMU               301 trains, minutes late: {'sprintSF': 92.3, 'rulesSF': 117.3}
+      vs rulesSF   -21.3% (-43.4 to -9.2)
+  goods                        1230 trains, minutes late: {'sprintSF': 151.0, 'rulesSF': 233.3}
+      vs rulesSF   -35.3% (-46.1 to -19.9)
+  passenger-carrying trains more than 15 min late, %: {'sprint': 49.8, 'rules': 54.8, 'rules2': 55.0, 'fcfs': 78.1, 'today': 62.3}
+  passenger-carrying trains more than 3 min late, %: {'sprint': 66.4, 'rules': 68.0, 'rules2': 68.4, 'fcfs': 88.1, 'today': 81.0}
