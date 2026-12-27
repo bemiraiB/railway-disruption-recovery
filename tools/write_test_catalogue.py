@@ -38,7 +38,7 @@ Every automated test of the Python package and its C++ core, with the result of 
 {run}: **{passed} of {total} passed**. A test that runs with several inputs counts once per
 input. The page is written by `tools/write_test_catalogue.py`; don't edit it by hand.
 
-The [DISPLIB solver](../design/displib-solver.md#checks) has 12 more tests of its own, run by CI.
+The [DISPLIB solver](../design/displib-solver.md#checks) has 17 more tests of its own, run by CI.
 Experiments, which compare methods, are in the [register](../results/index.md).
 """
 

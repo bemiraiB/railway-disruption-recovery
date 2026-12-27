@@ -8,8 +8,13 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 
 ### Results
 
-- 21 experiments are recorded in `docs/results/index.md`, each with its verdict. The learned controller and three headroom checks
+- 25 experiments and analyses are recorded in `docs/results/index.md`, each with its verdict. The learned controller and three headroom checks
   failed; SPRINT-Rail passed its rule on Indian lines and failed its rule in the simulator.
+- Train priority passed its rule: 28.8 % (lines) and 25.9 % (networks) less weighted lateness than a model of the controller's rules. Rivals with the
+  same additions are level or better.
+- All 112 DISPLIB cases: 3 wins, 55 ties and 54 losses against the best known scores at 60 s.
+- Correction: against the better of the rules and doing nothing, the gain on lines is 27.1 %. The 36 and 39 % of the first comparison with the
+  rules came from a wrong 30-minute limit and are replaced.
 - Correction: the gains of MAPF-ARP on trains (23 December) came mostly from improving a poor timetable, not from
   recovery. The pages carry a warning.
 
@@ -27,6 +32,9 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 
 - SPRINT-Rail: safe-mix recovery, handover to a train-order search, and the rivals MAPF-LNS2, PUSH and partial replanning for trains
   (`scripts/run_recovery_check.py`, `docs/design/sprint-rail.md`).
+- Train priority in the DISPLIB solver: weighted lateness, set in `solvers/displib/config/india.priority`, with 5 tests (ADR-0015).
+- A solver variant for the Siemens and Swiss DISPLIB cases (`research/2026-12-26-displib-benchmark/`, ADR-0016).
+- Source of the demo page, without its line data (`research/2026-12-27-demo/`).
 - `solvers/displib/`: a second solver for public railway cases, with 12 tests, an independent plan checker and a CI job.
 - `research/`: one-off scripts kept as they ran (ADR-0013).
 - Documentation: architecture on the arc42 outline, design pages for SPRINT-Rail and the DISPLIB solver, register of experiments, work

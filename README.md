@@ -34,7 +34,7 @@ advance. See the [design](docs/design/sprint-rail.md) and the closest published 
 
 ## Results so far
 
-All 21 experiments, failed ones included, are in the **[register of experiments](docs/results/index.md)**.
+All 25 experiments and analyses, failed ones included, are in the **[register of experiments](docs/results/index.md)**.
 
 | Question | Answer |
 |---|---|
@@ -43,6 +43,8 @@ All 21 experiments, failed ones included, are in the **[register of experiments]
 | Does our engine match the original MAPF-LNS? | Yes: level after equal iterations, and level or better on all 28 rows of the paper's Table 4 |
 | Does SPRINT-Rail beat rivals without an order search on 9 Indian lines? | Yes, by 3.2 to 4.8 % (average per line; 1.6 to 2.8 % by total minutes) |
 | And rivals with the same order search? | **No**: they tie or do about 1 % better there |
+| Can it follow India's official train priority? | Yes: 26 to 29 % less weighted lateness than our model of the rules (27 % on lines against the better of the rules and doing nothing). Goods trains wait longer, and rivals with the same additions do as well |
+| How far is it from the best known DISPLIB scores? | 3 wins, 55 ties and 54 losses on 112 cases (60 s, one core); weak on the Wabtec cases |
 | Does the order search help in the simulator? | **No**: 1.5 to 4.4 % worse than without it |
 
 Goods trains, signals and breakdowns on the Indian lines are assumed. Nothing here has been compared with real controllers.
@@ -68,7 +70,8 @@ the [decision records](docs/adr/README.md) give the reasons.
 | 3 | Baselines: fixed settings, schedule, bandits | Done |
 | 4 | Learned controller | Done, stopped after its checks failed |
 | 5 | SPRINT-Rail, rivals and tests on three kinds of networks | Done, method frozen on 25 December 2026 |
-| 6 | Better data for Indian lines, final report | Next |
+| 6 | Train priority, all DISPLIB cases, demo page | Done on 27 December 2026 |
+| 7 | Better data for Indian lines, final report | Next |
 
 ## Repository layout
 

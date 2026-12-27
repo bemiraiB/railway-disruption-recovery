@@ -9,10 +9,10 @@ hide:
 <div class="rr-home" markdown>
 
 <div class="rr-stats">
-  <div class="rr-stat"><span class="rr-stat__value">21</span><span class="rr-stat__label">experiments on record, the failed ones included</span></div>
+  <div class="rr-stat"><span class="rr-stat__value">25</span><span class="rr-stat__label">experiments and analyses on record, the failed ones included</span></div>
   <div class="rr-stat"><span class="rr-stat__value rr-stat__value--signal">3.2 to 4.8%</span><span class="rr-stat__label">less lateness than rivals without an order search, average over 9 Indian lines</span></div>
   <div class="rr-stat"><span class="rr-stat__value">−1.25%</span><span class="rr-stat__label">learned controller against a fixed setting; stopped after three more checks</span></div>
-  <div class="rr-stat"><span class="rr-stat__value">313</span><span class="rr-stat__label">automated tests, strict typing and CI on every change</span></div>
+  <div class="rr-stat"><span class="rr-stat__value">318</span><span class="rr-stat__label">automated tests, strict typing and CI on every change</span></div>
 </div>
 
 ## The problem
