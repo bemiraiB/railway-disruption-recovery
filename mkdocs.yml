@@ -156,6 +156,10 @@ nav:
       - "SPRINT-Rail final test, 25 Dec": results/2026-12-25-sprint-rail/index.md
       - "SPRINT-Rail, note on the freeze": results/2026-12-25-sprint-rail/frozen-note.md
       - "Controller's rules, 26 Dec": results/2026-12-26-controller-rules/index.md
+      - "Train priority, 26 Dec": results/2026-12-26-train-priority/index.md
+      - "All DISPLIB cases, 26 Dec": results/2026-12-26-displib-benchmark/index.md
+      - "Wabtec diagnosis, 26 Dec": results/2026-12-26-wabtec-diagnosis/index.md
+      - "Demo checks, 27 Dec": results/2026-12-27-demo/index.md
       - Pass rules:
           - "MAPF-ARP on trains, 23 Dec": results/2026-12-23-mapf-arp-trains/pass-rule.md
           - "Faster clash repair, 23 Dec": results/2026-12-23-mapf-arp-repair/pass-rule.md
@@ -169,6 +173,9 @@ nav:
           - "Indian lines, 25 Dec": results/2026-12-25-indian-lines/pass-rule.md
           - "SPRINT-Rail final test, 25 Dec": results/2026-12-25-sprint-rail/pass-rule.md
           - "Controller's rules, 26 Dec": results/2026-12-26-controller-rules/pass-rule.md
+          - "Train priority, 26 Dec": results/2026-12-26-train-priority/pass-rule.md
+          - "All DISPLIB cases, protocol, 26 Dec": results/2026-12-26-displib-benchmark/pass-rule.md
+          - "Wabtec diagnosis, plan, 26 Dec": results/2026-12-26-wabtec-diagnosis/pass-rule.md
   - Explanation:
       - Architecture (C4): explanation/architecture.md
       - The controller: explanation/controller.md
@@ -202,3 +209,5 @@ nav:
       - adr/0012-handover-to-order-search.md
       - adr/0013-keep-evidence-as-it-ran.md
       - adr/0014-separate-displib-solver.md
+      - adr/0015-weighted-lateness-for-train-priority.md
+      - adr/0016-variant-for-several-tracks.md
