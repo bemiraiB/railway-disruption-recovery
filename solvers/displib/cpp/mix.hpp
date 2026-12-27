@@ -47,7 +47,7 @@ class SafeMix {
   // total. False when it gave up or the time was over.
   bool settle(std::vector<int> waiting, bool bounded, const Deadline& clock, double until,
               MixStats& stats);
-  long long least_change() const;  // of the summed exit times, with waiting trains at their best
+  long long least_change() const;  // of the weighted sum of exit times, with waiting trains at their best
   void finish(bool keep);          // makes the new plan the safe plan, or goes back to it
   void round(int train, const Deadline& clock, double until, MixStats& stats);
   // Takes out the trains in the way of `plan`; false when one of them is on its safe way.

@@ -23,6 +23,7 @@ struct Operation {
 struct Train {
   std::vector<Operation> ops;
   int due = 0;        // the score counts seconds after this at the exit
+  int weight = 1;     // what one second late costs (see priority.hpp)
   int solo_exit = 0;  // earliest exit without other trains that still counts
   // Exits before this second count as this second (0: every second earlier is a gain).
   int counts_from = 0;
@@ -48,6 +49,11 @@ using Plan = std::vector<Step>;
 // When the train exits, as the searches count it.
 inline int counted_exit(const Train& train, const Plan& plan) {
   return std::max(plan.back().start, train.counts_from);
+}
+
+// What that exit costs. Only differences between plans of the same trains mean something.
+inline long long exit_cost(const Train& train, int exit) {
+  return static_cast<long long>(train.weight) * exit;
 }
 
 Problem load_problem(const std::string& file);

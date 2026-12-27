@@ -169,6 +169,7 @@ class OrderSearch {
   const Problem& problem_;
   Random& random_;
   int release_ = 0;
+  double typical_ = 1.0;     // mean weight: turns the settings in seconds into costs
   std::vector<int> base_;    // first node of each train
   std::vector<int> room_;    // nodes reserved for each train
   std::vector<Cell> cells_;  // the nodes

@@ -1,0 +1,8 @@
+solver_seeds: [0, 1, 2]
+breakdowns:
+  big: {trains: 5, steps: 100}
+methods:
+  sprint:
+    {method: safe_mix, budget: 10, fast_lns: true, handover: {},
+     mixes: 20, max_pushes: 3, patience: 50, method_share: 0.4, improve_share: 0.2}
+  dec23: {method: arp, budget: 10, fast_lns: true, ordering: {}}

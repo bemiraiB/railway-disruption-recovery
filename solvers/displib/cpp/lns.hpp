@@ -28,10 +28,13 @@ class Lns {
   std::vector<int> random_group(std::size_t size);
   void walk(int train, std::size_t step, std::size_t size, std::vector<int>& group);
   void collect(int track, std::size_t size, std::vector<int>& group);
-  int delay(int train) const {
-    return counted_exit(problem_.trains[static_cast<std::size_t>(train)],
-                        plans_[static_cast<std::size_t>(train)]) -
-           problem_.trains[static_cast<std::size_t>(train)].solo_exit;
+  long long cost(int train, const Plan& plan) const {
+    const Train& spec = problem_.trains[static_cast<std::size_t>(train)];
+    return exit_cost(spec, counted_exit(spec, plan));
+  }
+  long long delay(int train) const {  // weighted
+    const Train& spec = problem_.trains[static_cast<std::size_t>(train)];
+    return exit_cost(spec, counted_exit(spec, plans_[static_cast<std::size_t>(train)]) - spec.solo_exit);
   }
 
   const Problem& problem_;

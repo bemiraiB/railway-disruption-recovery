@@ -1,0 +1,62 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<title>SPRINT-Rail live demo</title>
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Condensed:wght@500;600&family=IBM+Plex+Sans:wght@400;500;600&display=swap">
+<link rel="stylesheet" href="style.css">
+</head><body data-mode="story">
+<header>
+<div class="brand"><b>SPRINT-Rail</b><span>Dhaulpur to Jhansi, 160 km. Research demo, private preview</span></div>
+<nav aria-label="Views"><a href="#story" id="nav-story">Guided story</a><a href="#control-room" id="nav-room">Control room</a></nav>
+<output id="clock" aria-label="Time in the demo">00:00</output>
+</header>
+<main>
+<section id="caption" aria-live="polite">
+<ol id="steps" aria-label="Steps of the story"></ol>
+<h1 id="title">Loading the line</h1>
+<p id="text"></p>
+<div id="stat"></div>
+<div id="extra"></div>
+<div class="row" id="storybuttons"><button id="prev">Back</button><button id="pause">Pause</button><button class="go" id="forward">Next</button></div>
+</section>
+<section id="room" aria-label="Choose what goes wrong">
+<h1>Control room</h1>
+<form id="form">
+<div class="f1"><label for="train">Train that breaks down</label><select id="train"></select></div>
+<div class="f2"><label for="when">Place and time: <span id="place"></span></label><input type="range" id="when" min="0" max="100" value="50"></div>
+<div><label for="mins">Stands for</label><select id="mins"><option value="30">30 minutes</option><option value="60">60 minutes</option><option value="90">90 minutes</option><option value="120">120 minutes</option></select></div>
+<div><label for="other">Compare with</label><select id="other"></select></div>
+<div class="row"><button type="button" id="random">Random</button><button class="go" id="go">Stop this train</button></div>
+</form>
+<div class="row transport"><button id="play" class="go">Play</button><button id="toincident">Go to the breakdown</button><input type="range" id="time" aria-label="Time" min="0" max="1000" value="0"><label for="speed" class="inline">Speed</label><select id="speed"><option value="300">5 min a second</option><option value="600" selected>10 min a second</option><option value="1200">20 min a second</option></select></div>
+</section>
+<section id="stage">
+<div class="key" id="key"></div>
+<div id="panes"></div>
+<div id="graphs"></div>
+<div class="row" id="graphbar"><p id="picked">Click any train on the map or the graph to follow it.</p><button id="stophere" hidden></button><span class="end row"><button id="back">Earlier</button><button id="later">Later</button></span></div>
+</section>
+</main>
+<section id="results">
+<div><h2 id="verdict"></h2><p id="verdicttext"></p><div class="scroll"><table id="plans"></table></div>
+<p class="note">Weighted lateness: one late minute counts 16 for a Rajdhani, 8 for an express, 4 for a passenger train and 1 for a goods train. The order of the classes is official, the numbers are our choice. More than 15 minutes late at the end is the official limit for a late train.</p></div>
+<div><h2>Trains that change most</h2><div class="scroll"><table id="worst"></table></div></div>
+</section>
+<section id="notes">
+<div><h2>What is real and what is assumed</h2><ul>
+<li><b>Real:</b> stations and passenger train times, from a <a href="https://github.com/datameet/railways">public timetable of about 2016</a>. Station tracks are counted from the map © <a href="https://www.openstreetmap.org/copyright">OpenStreetMap contributors</a>, and drawn here as a simple sketch.</li>
+<li><b>Assumed:</b> all 77 goods trains, the signals (one every 2 km or so), 7% spare running time, which passenger trains run on this day, and every breakdown.</li>
+<li><b>Not used:</b> records of real train delays, because their licence doesn’t let us show them. All trains are on time until you stop one.</li>
+<li>Every plan knows at once how long the train will stand. In real life nobody knows this exactly.</li>
+<li><b>Known weakness:</b> SPRINT-Rail often moves trains to another station track without need, because our score doesn’t count such changes. A real controller would want fewer.</li></ul></div>
+<div><h2>What we compare with</h2><ul>
+<li><b>Nobody replans:</b> every train keeps its planned track and its place in the queue.</li>
+<li><b>Controller’s rules:</b> our model of the written rules (South Central Railway Operating Manual 2023, page 61), not a real controller. It draws the whole chart again, so for a small delay it can be worse than doing nothing. For this page we changed it so that it can start in the middle of the day.</li>
+<li><b>Older methods:</b> with our train weights and our train-order step added, they come out about level with SPRINT-Rail on lines in our full test, and PUSH was 2% better on junction networks. MAPF-LNS as published doesn’t know our weights: on the 40 random breakdowns SPRINT-Rail was better 34 times, equal 3 times and worse 3 times. The example in the story is one where it is about level.</li>
+<li><b>Full test:</b> on 54 other problems, SPRINT-Rail had 29% less weighted lateness than the rules model on lines and 26% less on junction networks. It had 10 seconds there and has 5 here.</li></ul></div>
+</section>
+<script src="engine.js"></script>
+<script src="line.js"></script>
+<script src="draw.js"></script>
+<script src="app.js"></script>
+</body></html>

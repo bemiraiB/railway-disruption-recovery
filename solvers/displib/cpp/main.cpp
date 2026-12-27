@@ -7,12 +7,15 @@
 //   order_group push cap margin check=1
 //   switch=0.005 (hand over to the order search when a window of route repair gains less; order is
 //   then its least share) window=0.05 (share of the time)
+//   priority=FILE classes=FILE  (weights per train class, see priority.hpp; without them all trains count alike)
+//   chart=1 (with a priority: also try the plan that places the trains class by class)
 //   starts race kick kick_steps kick_cost lazy
 //   price_share=0.9 restart_share=0.7 base increment unit slot stagnation timetable=1
 // Prints one JSON line with the score and what the run did. The clock starts after
 // the case has been read and includes everything up to the tightened plan.
 #include <algorithm>
 #include <cstdio>
+#include <exception>
 #include <map>
 #include <memory>
 #include <numeric>
@@ -24,6 +27,7 @@
 #include "mix.hpp"
 #include "order_search.hpp"
 #include "pricing.hpp"
+#include "priority.hpp"
 #include "push.hpp"
 #include "schedule.hpp"
 
@@ -33,9 +37,7 @@ double exit_reserve(const Problem& problem) {  // time kept for tightening
   return 0.02 + 0.0001 * static_cast<double>(problem.trains.size());
 }
 
-}  // namespace
-
-int main(int argc, char** argv) {
+int run(int argc, char** argv) {
   if (argc < 3) return 2;
   std::map<std::string, std::string> option;
   for (int i = 3; i < argc; ++i) {
@@ -47,6 +49,11 @@ int main(int argc, char** argv) {
     return option.count(name) ? std::stod(option[name]) : fallback;
   };
   Problem problem = load_problem(argv[1]);
+  if (option.count("priority") != option.count("classes")) return 2;
+  if (option.count("priority") > 0) {
+    apply_priority(PriorityPolicy::load(option["priority"]),
+                   load_classes(option["classes"], problem.trains.size()), problem);
+  }
   const std::string method = option["method"];
   const bool arp = method != "lns" && method != "mix" && method != "lns2" && method != "push";
   const double seconds = number("seconds", 10);
@@ -63,7 +70,8 @@ int main(int argc, char** argv) {
     RouteSearch alone(problem, empty);
     for (std::size_t i = 0; i < problem.trains.size(); ++i) {
       problem.trains[i].solo_exit = alone.find(static_cast<int>(i), true, 0).back().start;
-      floor += std::max(0, problem.trains[i].solo_exit - problem.trains[i].due);
+      const Train& train = problem.trains[i];
+      floor += exit_cost(train, std::max(0, train.solo_exit - train.due));
     }
   }
   // With a running timetable only lateness against it counts.
@@ -94,6 +102,17 @@ int main(int argc, char** argv) {
   if (follow) plans = follow_timetable(problem, option["timetable_file"]);
   const bool planned = follow || plan_in_order(problem, order, random, clock, first_end, plans);
   if (!planned) plans.clear();
+  if (planned && number("chart", 0) > 0) {
+    std::vector<int> by_class = order;
+    std::stable_sort(by_class.begin(), by_class.end(), [&](int a, int b) {
+      return problem.trains[static_cast<std::size_t>(a)].weight > problem.trains[static_cast<std::size_t>(b)].weight;
+    });
+    std::vector<Plan> chart(problem.trains.size());
+    if (plan_in_order(problem, by_class, random, clock, clock.seconds() + first_end, chart) &&
+        score(problem, chart) < score(problem, plans)) {
+      plans = std::move(chart);
+    }
+  }
   const long long first = planned ? score(problem, plans) : -1;
   const double first_seconds = clock.seconds();
 
@@ -127,7 +146,7 @@ int main(int argc, char** argv) {
       }
       ++attempts;
       if (found.empty()) continue;
-      if (plans.empty() || exit_sum(found) < exit_sum(plans)) plans = found;
+      if (plans.empty() || exit_sum(problem, found) < exit_sum(problem, plans)) plans = found;
       others.push_back(std::move(found));
     } while (clock.seconds() < last_start);
   }
@@ -255,4 +274,15 @@ int main(int argc, char** argv) {
       collisions.pairs_at_start, collisions.pairs_at_end, collisions.rounds, collisions.solved_seconds,
       pushed.calls, pushed.better, pushed.searches, pushed.pushes, pushed.failed_pushes);
   return 0;
+}
+
+}  // namespace
+
+int main(int argc, char** argv) {
+  try {
+    return run(argc, argv);
+  } catch (const std::exception& error) {
+    std::fprintf(stderr, "solve: %s\n", error.what());
+    return 1;
+  }
 }

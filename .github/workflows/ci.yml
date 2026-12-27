@@ -71,10 +71,12 @@ jobs:
         run: g++ -std=c++20 -O3 -o solve cpp/*.cpp
         working-directory: solvers/displib
       - name: Test, with every plan checked independently of the solver
-        run: python -I tests/test_solver.py
+        run: python -I tests/test_priority.py  # includes the tests of test_solver.py
         working-directory: solvers/displib
         env:
           DISPLIB_CHECKER: tests/plan_checker.py
+      - name: Build the variant for several tracks per step
+        run: g++ -std=c++20 -O2 -o /tmp/solve_multi research/2026-12-26-displib-benchmark/multi/cpp/*.cpp
 
   docs:
     name: Docs site

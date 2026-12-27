@@ -5,16 +5,16 @@
 #include <fstream>
 #include <stdexcept>
 
-long long exit_sum(const std::vector<Plan>& plans) {
+long long exit_sum(const Problem& problem, const std::vector<Plan>& plans) {
   long long sum = 0;
-  for (const Plan& plan : plans) sum += plan.back().start;
+  for (std::size_t i = 0; i < plans.size(); ++i) sum += exit_cost(problem.trains[i], plans[i].back().start);
   return sum;
 }
 
 long long score(const Problem& problem, const std::vector<Plan>& plans) {
   long long sum = 0;
   for (std::size_t i = 0; i < plans.size(); ++i) {
-    sum += std::max(0, plans[i].back().start - problem.trains[i].due);
+    sum += exit_cost(problem.trains[i], std::max(0, plans[i].back().start - problem.trains[i].due));
   }
   return sum;
 }

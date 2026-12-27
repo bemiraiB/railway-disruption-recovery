@@ -12,10 +12,12 @@ What was done on which day (IST). Numbers refer to the [register of experiments]
 | 23 Dec | MAPF-ARP on trains, faster clash repair; solver for public railway cases; train-order search | 8, 9, 10, 11 |
 | 24 Dec | Order search fails in the simulator; **flaw in the recovery measure found**; safe-mix built and tested | 12, 13, 14 |
 | 25 Dec | Safe-mix on public cases; search for closest published work; PUSH as a rival; Indian lines built, **test failed**, cause found; handover to the order search; final test, method frozen | 15 to 20 |
-| 26 Dec | Comparison with a model of a controller's rules; everything brought into this repository with its documentation | 21 |
+| 26 Dec | Comparison with a model of a controller's rules; everything of 22 to 26 December brought into this repository; train priority built and tested; all 112 DISPLIB cases run; Wabtec diagnosis; first version of the demo | 21 to 24 |
+| 27 Dec | Demo redesigned as a guided story and a control room; correction of the comparison with the rules; this work brought into the repository | 25 |
 
 ## How the commits were made
 
-The work of 22 to 26 December was done outside this repository and committed here on 26 December. Each commit has the day and time
+The work of 22 December up to the morning of 26 December was done outside this repository and committed here on 26 December; the work after that
+was committed on 27 December. Each commit has the day and time
 the work was finished as its **author date**; its commit date is the day it was really added. `git log --format='%h %ad %s'` shows the
 author dates. GitHub's history page may group commits by the later date.

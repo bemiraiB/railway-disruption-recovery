@@ -134,7 +134,7 @@ in [SPRINT-Rail](../design/sprint-rail.md).
 | Where | What ran there |
 |---|---|
 | Windows 11 laptop (Intel Core Ultra 7 155H) | parity, Table 4, 40-train headroom |
-| Linux cloud machines (one run per core) | tests of 22 to 26 December |
+| Linux cloud machines (one run per core) | tests of 22 to 27 December |
 | Google Compute Engine, `infra/` and `scripts/cloud/` | full controller run of 20 December |
 | GitHub Actions | lint, types, tests, both C++ builds, documentation |
 
@@ -153,7 +153,7 @@ in [SPRINT-Rail](../design/sprint-rail.md).
 
 ```mermaid
 flowchart TB
-    a[18 experiments and 3 analyses,<br/>see the register] --> b[End to end: pipeline smoke test,<br/>Flatland replays repaired plans]
+    a[21 experiments and 4 analyses,<br/>see the register] --> b[End to end: pipeline smoke test,<br/>Flatland replays repaired plans]
     b --> c[Golden: fixed seeds, fixed digests]
     c --> d[Component: solvers on tiny networks,<br/>random cases, full recalculation]
     d --> e[Unit: metrics, statistics, features, rules]
@@ -172,4 +172,6 @@ the [register](../results/index.md).
 | PUSH and MAPF-LNS2 are our own versions for trains | open; differences are listed in the [design](../design/safe-mix.md) |
 | All simulator maps come from one generator | open |
 | One golden test depends on the machine | known; it is skipped on GitHub's runners |
+| Station tracks are changed more often than needed | open; the score doesn't count it |
+| Train priority exists only in the DISPLIB solver | accepted ([ADR-0015](../adr/0015-weighted-lateness-for-train-priority.md)) |
 | Two solvers can drift apart | accepted ([ADR-0014](../adr/0014-separate-displib-solver.md)) |

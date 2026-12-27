@@ -15,5 +15,9 @@ formatted, and contain paths of the machines they ran on.
 | `2026-12-25-indian-lines-diagnosis/` | Found out why that test failed | [page](../docs/results/2026-12-25-indian-lines/index.md) |
 | `2026-12-25-sprint-rail/` | Problems and analysis of the final test | [page](../docs/results/2026-12-25-sprint-rail/index.md) |
 | `2026-12-26-controller-rules/` | Model of a controller's published rules | [page](../docs/results/2026-12-26-controller-rules/index.md) |
+| `2026-12-26-train-priority/` | Corrected model of the rules, practice runs and analysis for train priority | [page](../docs/results/2026-12-26-train-priority/index.md) |
+| `2026-12-26-displib-benchmark/` | Solver variant and scripts for all 112 DISPLIB cases | [page](../docs/results/2026-12-26-displib-benchmark/index.md) |
+| `2026-12-26-wabtec-diagnosis/` | Swapped parts of the solver to explain the Wabtec cases | [page](../docs/results/2026-12-26-wabtec-diagnosis/index.md) |
+| `2026-12-27-demo/` | Source of the demo page, without its line data | [page](../docs/results/2026-12-27-demo/index.md) |
 
 A new one-off analysis goes into `research/<date>-<topic>/`. Code that will be used again belongs in `src/` with tests.

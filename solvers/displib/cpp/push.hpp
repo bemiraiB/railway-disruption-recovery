@@ -108,8 +108,9 @@ class PushRepair {
   bool push_plan(int train, long long& slack, const Deadline& clock, double until, PushStats& stats);
   void put(int train, Plan plan);
   void take_out(int train);
-  int lateness(std::size_t i) const {
-    return counted_exit(problem_.trains[i], plans_[i]) - problem_.trains[i].solo_exit;
+  long long lateness(std::size_t i) const {  // weighted
+    const Train& train = problem_.trains[i];
+    return exit_cost(train, counted_exit(train, plans_[i]) - train.solo_exit);
   }
   int draw();
 

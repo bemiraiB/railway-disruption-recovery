@@ -16,8 +16,8 @@ SafeMix::SafeMix(const Problem& problem, std::vector<Plan>& plans, Random& rando
 int SafeMix::draw_late_train() {
   long long total = 0;
   const auto late = [&](std::size_t i) {
-    return static_cast<long long>(counted_exit(problem_.trains[i], safe_[i]) -
-                                  problem_.trains[i].solo_exit);
+    const Train& train = problem_.trains[i];
+    return exit_cost(train, counted_exit(train, safe_[i]) - train.solo_exit);
   };
   for (std::size_t i = 0; i < safe_.size(); ++i) total += late(i);
   if (total <= 0) return -1;
@@ -70,8 +70,8 @@ long long SafeMix::least_change() const {
   for (const int train : changed_) {
     const std::size_t i = static_cast<std::size_t>(train);
     const Train& spec = problem_.trains[i];
-    change += (now_[i].empty() ? spec.solo_exit : counted_exit(spec, now_[i])) -
-              counted_exit(spec, safe_[i]);
+    change += exit_cost(spec, (now_[i].empty() ? spec.solo_exit : counted_exit(spec, now_[i])) -
+                                  counted_exit(spec, safe_[i]));
   }
   return change;
 }

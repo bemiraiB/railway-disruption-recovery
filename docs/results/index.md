@@ -25,7 +25,11 @@ pass rule that was written before the runs. A dash means that there was no pass 
 | 18 | 25 Dec | [Safe-mix on 9 Indian lines](2026-12-25-indian-lines/index.md) | 864 | **Fail** | ties, 0.7 % worse than PUSH |
 | 19 | 25 Dec | [Why did it fail there?](2026-12-25-indian-lines/index.md) | 1,296 and more | - | train order: the search cuts 6 % |
 | 20 | 25 Dec | [SPRINT-Rail with the order search](2026-12-25-sprint-rail/index.md) | 1,452 | Railway rule pass, simulator rule **fail** | 3.2 to 4.8 % less; +1.5 and +4.4 % |
-| 21 | 26 Dec | [Against a model of a controller's rules](2026-12-26-controller-rules/index.md) | 216 plans | - | 35.6 % less, almost all goods trains |
+| 21 | 26 Dec | [Against a model of a controller's rules](2026-12-26-controller-rules/index.md) | 216 plans | - | 35.6 % less, almost all goods trains; replaced by test 22 |
+| 22 | 26 Dec | [Train priority against the same rules, corrected](2026-12-26-train-priority/index.md) | 648 | Pass | 28.8 and 25.9 % less weighted lateness; level with rivals |
+| 23 | 26 Dec | [All 112 DISPLIB cases against the best known scores](2026-12-26-displib-benchmark/index.md) | 896 | - | 3 wins, 55 ties, 54 losses at 60 s |
+| 24 | 26 Dec | [Why is the version of 23 December better on Wabtec?](2026-12-26-wabtec-diagnosis/index.md) | 834 | - | its starting plan: -11.4 % |
+| 25 | 27 Dec | [Is the demo's example typical?](2026-12-27-demo/index.md) | 76 breakdowns | - | median 39 % less than the better of doing nothing and the rules |
 
 Percentages are lateness or delay; minus or "less" means that our method is better. Each page gives intervals, setup and limits.
 
@@ -35,6 +39,12 @@ Tests 1 to 9 and 12 count all delay in the plan, including delay the timetable h
 method won mostly by improving a poor timetable. With a good timetable and only the added lateness counted, it
 [ties with MAPF-LNS](2026-12-24-recovery-measure/index.md). The numbers stay on their pages, but they are not evidence
 about recovery.
+
+## The correction of 27 December
+
+Tests 21 and 22 compare with a model of the controller's rules, which can be worse than not replanning at all. Against the better of the two,
+the gain of test 22 on lines is [27.1 % instead of 28.8 %](2026-12-26-train-priority/index.md#correction-of-27-december-doing-nothing-can-beat-the-rules).
+The networks don't change.
 
 ## How a test works
 
@@ -51,5 +61,7 @@ about recovery.
 *   Tests 1 to 7 have no `pass-rule.md`. Their rules are in the design documents, configs or scripts, as each page states.
 *   In test 20, two source files were edited just after the freeze and before the runs they affect, one map could not be
     prepared and three runs of a rival were slow; its page has the details.
+*   Test 23 has a protocol instead of a pass rule, and none of its cases is unseen. The checks of test 25 had no rule, and only their
+    counts were kept.
 *   The input problems of several tests are not published ([data and licences](../explanation/data-and-licences.md)), so
     those tests can be checked from their run tables but not repeated from this repository alone.

@@ -19,3 +19,5 @@ Each record explains one decision, the options weighed and the consequences
 | [0012](0012-handover-to-order-search.md) | Hand over to the train-order search when route repair stalls | Proposed |
 | [0013](0013-keep-evidence-as-it-ran.md) | Keep the evidence of a test exactly as it ran | Proposed |
 | [0014](0014-separate-displib-solver.md) | A separate solver for DISPLIB cases | Proposed |
+| [0015](0015-weighted-lateness-for-train-priority.md) | Weighted lateness for train priority | Proposed |
+| [0016](0016-variant-for-several-tracks.md) | A separate variant for several tracks per step | Proposed |

@@ -1,5 +1,9 @@
 # SPRINT-Rail against a model of a controller's rules, 26 December 2026
 
+!!! warning "Replaced by a newer test"
+    The model used here applies the 30-minute limit wrongly: to the total wait on all lines instead of one crossing on a single
+    line. Use the numbers of the [test with train priority](../2026-12-26-train-priority/index.md), which corrects this.
+
 **Verdict: less total lateness than both rule models, almost all of it on goods trains. Express trains gain
 nothing.** This is a model of published rules, **not** a comparison with real controllers or with Indian
 Railways. The [rule](pass-rule.md) was fixed before the 54 problems were built. All 216 plans are valid; the longest
@@ -28,7 +32,8 @@ goods trains that wait less, and some passenger classes are later than under the
 
 ## What to keep in mind
 
-*   The class order and the 30-minute limit come from two public web pages. The official manuals could not be opened.
+*   The class order and the 30-minute limit come from two public web pages. The official manuals could not be
+    opened then; they were read for the newer test.
 *   The models know every delay in advance and make no mistakes, which favours them.
 *   Goods trains, signals and breakdowns are assumed, as in the earlier Indian tests.
 *   No public record of controllers' decisions was found, so no claim about them can be made.

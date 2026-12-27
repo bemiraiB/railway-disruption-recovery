@@ -26,6 +26,9 @@ void heap_add(Heap& heap, Item item, Order order) {
 
 OrderSearch::OrderSearch(const Problem& problem, const std::vector<Plan>& plans, Random& random)
     : problem_(problem), random_(random), release_(problem.release) {
+  double weights = 0.0;
+  for (const Train& train : problem.trains) weights += train.weight;
+  typical_ = weights / static_cast<double>(problem.trains.size());
   int nodes = 0;
   for (std::size_t i = 0; i < plans.size(); ++i) {
     // The longest route decides how many nodes a train can need.
@@ -104,7 +107,8 @@ OrderSearch::OrderSearch(const Problem& problem, const std::vector<Plan>& plans,
 // ---------------------------------------------------------------- graph
 
 long long OrderSearch::late(int train) const {
-  return std::max(0, cell(at(last(train))).time - problem_.trains[at(train)].due);
+  const Train& spec = problem_.trains[at(train)];
+  return exit_cost(spec, std::max(0, cell(at(last(train))).time - spec.due));
 }
 
 int OrderSearch::ending(int node) const {
@@ -409,7 +413,7 @@ bool OrderSearch::pick(int cap, int& before, int& after, std::vector<int>& chain
   const auto excess = [&](std::size_t i) {
     const Train& train = problem_.trains[i];
     const int more = cell(at(last(static_cast<int>(i)))).time - std::max(train.due, train.solo_exit);
-    return static_cast<long long>(std::clamp(more, 0, cap));
+    return exit_cost(train, std::clamp(more, 0, cap));
   };
   const auto trains = focus_.empty() ? length_.size() : focus_.size();
   const auto candidate = [&](std::size_t k) { return focus_.empty() ? k : at(focus_[k]); };
@@ -572,10 +576,16 @@ bool OrderSearch::insert(int train, int push) {
     const int next = next_user(track, after);
     return next >= 0 ? cell(at(next)).time - release_ : kFar;
   };
+  // Staying `late` seconds into the time of the next train costs that train's weight.
+  const auto push_cost = [&](int late, int track, int after) {
+    if (late <= 0) return 0.0;
+    const int next = next_user(track, after);
+    return static_cast<double>(late) * problem_.trains[at(cell(at(next)).train)].weight;
+  };
   const auto offer = [&](int op, int after, int start, int parent, double paid, int pushed) {
     const Operation& there = spec.ops[at(op)];
     const int exit = std::max(start + there.to_go, there.exit_floor);
-    const double f = std::max(0, exit - spec.due) + kExitWeight * exit + paid;
+    const double f = spec.weight * (std::max(0, exit - spec.due) + kExitWeight * exit) + paid;
     heap_add(heap_, Entry{f, start, op, after, parent, paid, pushed}, later);
   };
   // Offers the first gap on the track of `next` from the one behind use `after` on that the
@@ -597,7 +607,7 @@ bool OrderSearch::insert(int train, int push) {
       const bool circle =
           pushed >= 0 && after > pushed && cell(at(after)).train == cell(at(pushed)).train;
       if (!circle && (shut >= kFar || start + there.duration <= shut + push)) {
-        offer(next, after, start, from, hop.paid + std::max(0, start - close), pushed);
+        offer(next, after, start, from, hop.paid + push_cost(start - close, op.track, hop.after), pushed);
         return;
       }
       after = next_user(there.track, after);
@@ -640,7 +650,7 @@ bool OrderSearch::insert(int train, int push) {
       if (there.track >= 0 && there.track == op.track) {
         offer(next, entry.after, ready, here, entry.paid, entry.pushed);
       } else if (there.track < 0) {
-        offer(next, kNone, ready, here, entry.paid + std::max(0, ready - close),
+        offer(next, kNone, ready, here, entry.paid + push_cost(ready - close, op.track, entry.after),
               ready > close ? next_user(op.track, entry.after) : entry.pushed);
       } else {
         enter(here, next, locate(there.track, ready, hints[at(next)]));
@@ -665,7 +675,7 @@ bool OrderSearch::step(const OrderSettings& settings, double heat, OrderStats& s
   const double limit = -heat * std::log(1.0 - unit(random_));
   // A move that is already far too expensive is dropped before all times are redone. Trains
   // still to be redone could win some of it back, hence the margin.
-  give_up_ = old + static_cast<long long>(limit) + settings.margin;
+  give_up_ = old + static_cast<long long>(limit) + static_cast<long long>(settings.margin * typical_);
   bool valid = true;
   if (kind == 0) {
     valid = move_order(before, after);
@@ -707,7 +717,7 @@ bool OrderSearch::kick(const OrderSettings& settings, double heat, OrderStats& s
   if (!pick(settings.cap, before, after, chain_)) return false;
   ++stats.kicks;
   const long long old = score_;
-  give_up_ = old + settings.kick_cost;
+  give_up_ = old + static_cast<long long>(settings.kick_cost * typical_);
   if (!move_order(before, after) || score_ > give_up_) {
     undo(0);
     score_ = old;
@@ -744,7 +754,7 @@ void OrderSearch::run(const OrderSettings& settings, const Deadline& clock, doub
     const double now = clock.seconds();
     if (now >= until || score_ == 0) return;
     const double done = (now - begin) / (until - begin);
-    const double heat = settings.hot * std::pow(settings.cold / settings.hot, done);
+    const double heat = typical_ * settings.hot * std::pow(settings.cold / settings.hot, done);
     const bool big = unit(random_) < settings.kick_share;
     if (!(big ? kick(settings, heat, stats) : step(settings, heat, stats))) continue;
     if (!copy_all_) {

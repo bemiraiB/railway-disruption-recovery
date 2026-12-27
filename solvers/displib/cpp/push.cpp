@@ -152,10 +152,10 @@ bool PushRepair::push_plan(int train, long long& slack, const Deadline& clock, d
   while (clock.seconds() < until) {
     ++stats.searches;
     const long long limit =
-        settings_.bounded ? old_exit + slack + (first ? 0 : 1) : std::numeric_limits<long long>::max();
+        settings_.bounded ? old_exit + slack / spec.weight + (first ? 0 : 1) : std::numeric_limits<long long>::max();
     PushSearch::Found found = search_.find(train, protected_, bans, limit, random_());
     if (found.plan.empty()) break;
-    long long left = slack + old_exit - counted_exit(spec, found.plan);
+    long long left = slack + spec.weight * (old_exit - counted_exit(spec, found.plan));
     put(train, std::move(found.plan));
     if (found.met < 0) {
       slack = left;
@@ -215,7 +215,7 @@ void PushRepair::run(const Deadline& clock, double until, double call_seconds, P
     // with a higher priority are protected.
     std::vector<int> order(plans_.size());
     std::iota(order.begin(), order.end(), 0);
-    std::vector<int> late(plans_.size());
+    std::vector<long long> late(plans_.size());
     for (std::size_t i = 0; i < plans_.size(); ++i) late[i] = lateness(i);
     std::stable_sort(order.begin(), order.end(), [&](int a, int b) {
       return late[static_cast<std::size_t>(a)] > late[static_cast<std::size_t>(b)];

@@ -7,7 +7,7 @@ Purpose:
 
 Inputs:
     Two paths: the case and the plan, both DISPLIB JSON. Only the ``op_delay``
-    objective with coefficient 1 is supported, which is all the solver supports.
+    objective is supported: ``coeff`` for each second after ``threshold``.
 
 Outputs:
     ``solution is feasible`` and the objective value, or the first rule that
@@ -57,7 +57,7 @@ def check(case: dict[str, Any], plan: dict[str, Any]) -> str | None:
     score = 0
     for part in case["objective"]:
         reached = dict(events[part["train"]])[part["operation"]]
-        score += max(0, reached - part["threshold"])
+        score += part.get("coeff", 1) * max(0, reached - part["threshold"])
     if score != plan["objective_value"]:
         return f"the score is {score}, not {plan['objective_value']}"
     return None
