@@ -1,0 +1,6 @@
+// published MAPF-LNS against SPRINT-Rail on the 40 saved breakdowns (cand.js), same 4 s
+const cp=require('child_process'),fs=require('fs');const W={1:16,2:8,3:4,4:1};let q=0;const out=[];
+const sc=(d,f)=>{const L=fs.readFileSync(d+'.txt','utf8').split('\n'),k=fs.readFileSync(d+'.classes','utf8').trim().split('\n').map(l=>+l.split(' ')[0]);let i=1;const due=[],last=[];for(const _ of k){const [n,u]=L[i].split(' ').map(Number);due.push(u);last.push(n-1);i+=n+1}
+ let s=0;for(const e of JSON.parse(fs.readFileSync(f)).events)if(e.operation===last[e.train])s+=W[k[e.train]]*Math.max(0,e.time-due[e.train]);return s/60};
+const next=()=>{if(q>=40)return;const j=q++,d='cd/'+j;cp.execFile('./solve',[d+'.txt',d+'pub','seed=0','seconds=4','timetable_file='+d+'.order','method=lns','order=0'],()=>{out[j]=[sc(d,d+'sprint'),sc(d,d+'pub')];next()})};for(let i=0;i<4;i++)next();
+process.on('exit',()=>{const r=out.map(([a,b])=>b?a/b-1:0).sort((x,y)=>x-y);console.log('sprint lower',out.filter(([a,b])=>a<b-.5).length,'equal',out.filter(([a,b])=>Math.abs(a-b)<=.5).length,'higher',out.filter(([a,b])=>a>b+.5).length,'median',(50*(r[19]+r[20])).toFixed(1)+'%','sum',out.reduce((s,x)=>s+x[0],0)/out.reduce((s,x)=>s+x[1],0)-1)});
