@@ -5,7 +5,7 @@ and MAPF-LNS, on the public [DISPLIB](https://displib.github.io/) train dispatch
 Written from scratch; no code of other teams is used. The design is in
 [docs/design/displib-solver.md](../../docs/design/displib-solver.md).
 
-The sources are kept exactly as they were frozen for the last test, so they are exempt from the
+The sources are kept exactly as they were frozen for the last test (train priority, 26 December 2026), so they are exempt from the
 repository's length, header and format rules
 ([ADR-0013](../../docs/adr/0013-keep-evidence-as-it-ran.md)). Tests and their pass rules:
 [register of experiments](../../docs/results/index.md).
@@ -22,6 +22,8 @@ repository's length, header and format rules
 | `scripts/run_test.py`, `scripts/analyse.py` | The frozen test and its evaluation |
 | `cpp/mix.*`, `cpp/collisions.*`, `cpp/push.*` | Safe-mix, and the rivals MAPF-LNS2 and PUSH |
 | `cpp/order_search.*`, `cpp/handover.hpp` | Train-order search, and when it takes over |
+| `cpp/priority.*`, `config/india.priority` | Train priority: classes, weights and their check |
+| `tests/test_priority.py` | 5 more tests, for train priority; runs the 12 below too and needs `g++` |
 | `tests/test_solver.py` | 12 automatic tests on tiny cases; every plan is checked |
 | `tests/plan_checker.py` | Our own plan check, used when DISPLIB's program is not at hand |
 
@@ -29,7 +31,7 @@ repository's length, header and format rules
 g++ -std=c++20 -O3 -march=native -o solve cpp/*.cpp
 python -I scripts/convert.py data CASES/nor*.json
 ./solve data/nor5_large_4.txt plan.json method=arp seconds=10 seed=0
-DISPLIB_CHECKER=tests/plan_checker.py python -I tests/test_solver.py
+DISPLIB_CHECKER=tests/plan_checker.py python -I tests/test_priority.py  # all 17 tests
 ```
 
 `DISPLIB_CHECKER` can also point to DISPLIB's own `displib_verify.py`, downloaded from
